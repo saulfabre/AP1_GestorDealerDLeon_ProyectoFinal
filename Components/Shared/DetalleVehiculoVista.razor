@@ -1,0 +1,169 @@
+﻿
+
+@inject VehiculosServices VehiculoService
+
+<PageTitle>@Titulo</PageTitle>
+
+<div class="container py-4 py-lg-5">
+    @if (!string.IsNullOrWhiteSpace(Mensaje))
+    {
+        <div class="alert alert-danger" role="alert">@Mensaje</div>
+    }
+    else if (Vehiculo is null)
+    {
+        <div class="alert alert-info" role="status">Cargando detalles del vehículo...</div>
+    }
+    else
+    {
+        <a href="@(VistaCatalogo ? "/Vehiculos/Catalogo" : "/#vehiculos")" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> @(VistaCatalogo ? "Volver al catálogo" : "Volver a vehículos")
+        </a>
+
+        <div class="vehicle-detail card border-0 shadow-sm overflow-hidden">
+            <div class="card-body p-3 p-lg-4">
+                <div class="row g-4 g-xl-5">
+                    <div class="col-12 col-lg-6">
+                        <div class="ratio ratio-4x3 bg-light rounded-3 overflow-hidden">
+                            @if (Fotos.Count > 0)
+                            {
+                                <img src="@Fotos[FotoSeleccionada]" alt="@Titulo" class="w-100 h-100 object-fit-cover" />
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-column align-items-center justify-content-center text-secondary h-100">
+                                    <i class="bi bi-car-front display-2" aria-hidden="true"></i>
+                                    <span>Sin fotografías disponibles</span>
+                                </div>
+                            }
+                        </div>
+                        @if (Fotos.Count > 1)
+                        {
+                            <div class="row row-cols-3 row-cols-sm-4 g-2 mt-1" aria-label="Galería de fotografías">
+                                @for (var i = 0; i < Fotos.Count; i++)
+                                {
+                                    var indice = i;
+                                    <div class="col">
+                                        <button type="button"
+                                                class="ratio ratio-4x3 btn p-0 border border-2 rounded-2 overflow-hidden @(FotoSeleccionada == indice ? "border-danger" : "border-light")"
+                                                aria-label="Ver foto @(indice + 1)"
+                                                aria-pressed="@(FotoSeleccionada == indice)"
+                                                @onclick="() => FotoSeleccionada = indice">
+                                            <img src="@Fotos[indice]" alt="@($"{Titulo}, foto {indice + 1}")" class="w-100 h-100 object-fit-cover" />
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <span class="text-danger fw-semibold small text-uppercase">@(Vehiculo.Modelo?.Marca ?? "Vehículo")</span>
+                                <h1 class="h2 fw-bold mb-1">@Vehiculo.Modelo?.Nombre</h1>
+                                <p class="text-secondary mb-0">AÃ±o @Vehiculo.Ano Â· @Vehiculo.Tipo</p>
+                            </div>
+                            <span class="badge rounded-pill @EstadoClase(Vehiculo.Estado) px-3 py-2">@Vehiculo.Estado</span>
+                        </div>
+
+                        <div class="bg-danger-subtle border border-danger-subtle rounded-3 p-3 mb-4">
+                            <span class="small text-secondary">Precio</span>
+                            <div class="d-flex align-items-baseline gap-2 flex-wrap">
+                                <strong class="display-6 fw-bold text-dark">RD$ @Vehiculo.Precio.ToString("N2")</strong>
+                            </div>
+                        </div>
+
+                        <section aria-labelledby="especificaciones-titulo">
+                            <h2 id="especificaciones-titulo" class="h5 fw-bold mb-3">Datos generales</h2>
+                            <dl class="mb-0">
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Matrícula</dt><dd class="col mb-0 text-secondary">@Vehiculo.Matricula</dd></div>
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Color</dt><dd class="col mb-0 text-secondary">@Vehiculo.Color</dd></div>
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Kilometraje</dt><dd class="col mb-0 text-secondary">@Vehiculo.Kilometraje.ToString("N0") km</dd></div>
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Combustible</dt><dd class="col mb-0 text-secondary">@Vehiculo.Combustible</dd></div>
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">TransmisiÃ³n</dt><dd class="col mb-0 text-secondary">@Vehiculo.Transmision</dd></div>
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Tipo</dt><dd class="col mb-0 text-secondary">@Vehiculo.Tipo</dd></div>
+                            </dl>
+                        </section>
+
+                        @if (VistaCatalogo)
+                        {
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+                                <a href="@($"/Vehiculos/Edit/{Vehiculo.VehiculoId}")" class="btn btn-danger px-4">
+                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Editar vehículo
+                                </a>
+                                <a href="/Vehiculos/Catalogo" class="btn btn-outline-secondary px-4">Seguir mirando vehículos</a>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int VehiculoId { get; set; }
+
+    [Parameter]
+    public bool VistaCatalogo { get; set; }
+
+    private Vehiculos? Vehiculo { get; set; }
+    private string? Mensaje { get; set; }
+    private int FotoSeleccionada { get; set; }
+    private string Titulo => $"{Vehiculo?.Ano} {Vehiculo?.Modelo?.Marca} {Vehiculo?.Modelo?.Nombre}".Trim();
+    private List<string> Fotos => ObtenerFotos(Vehiculo?.Foto);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var resultado = await VehiculoService.GetList(v => v.VehiculoId == VehiculoId);
+        if (resultado.IsSuccess)
+        {
+            Vehiculo = resultado.Value.FirstOrDefault();
+            FotoSeleccionada = 0;
+            if (Vehiculo is null)
+            {
+                Mensaje = "No se encontrÃ³ el vehÃ­culo solicitado.";
+            }
+        }
+        else
+        {
+            Mensaje = resultado.Error.Description;
+        }
+    }
+
+    private static List<string> ObtenerFotos(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+        {
+            return new();
+        }
+
+        try
+        {
+            var fotos = System.Text.Json.JsonSerializer.Deserialize<List<string>>(valor);
+            if (fotos is not null)
+            {
+                return fotos.Where(f => !string.IsNullOrWhiteSpace(f)).ToList();
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Compatibilidad con vehÃ­culos que guardaron una sola ruta antes de la galerÃ­a.
+        }
+
+        return new() { valor };
+    }
+
+    private static string EstadoClase(string estado) => estado switch
+    {
+        "Disponible" => "text-bg-success",
+        "Reservado" => "text-bg-warning",
+        "Inactivo" => "text-bg-secondary",
+        "Vendido" => "text-bg-primary",
+        _ => "text-bg-dark"
+    };
+}
+
+

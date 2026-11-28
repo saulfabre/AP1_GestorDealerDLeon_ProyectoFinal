@@ -1,0 +1,13 @@
+@page "/Vehiculos/DetalleCatalogo/{VehiculoId:int}"
+@layout Layout.MainLayout
+
+@rendermode InteractiveServer
+
+<PageTitle>Detalle del vehículo</PageTitle>
+
+<DetalleVehiculoVista VehiculoId="VehiculoId" VistaCatalogo="true" />
+
+@code {
+    [Parameter]
+    public int VehiculoId { get; set; }
+}
