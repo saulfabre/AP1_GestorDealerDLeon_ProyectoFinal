@@ -430,6 +430,8 @@ namespace DLeon.Data.Migrations
                     b.Navigation("Repuesto");
 
                     b.Navigation("Venta");
+                });
+
             modelBuilder.Entity("DLeon.Data.Models.Vehiculos", b =>
                 {
                     b.HasOne("DLeon.Data.Models.Modelos", "Modelo")
@@ -464,6 +466,8 @@ namespace DLeon.Data.Migrations
             modelBuilder.Entity("DLeon.Data.Models.VentasRepuestos", b =>
                 {
                     b.Navigation("Detalles");
+                });
+
             modelBuilder.Entity("DLeon.Data.Models.Modelos", b =>
                 {
                     b.Navigation("Vehiculos");
