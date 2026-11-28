@@ -69,6 +69,25 @@ namespace DLeon.Data.Migrations
                     ALTER TABLE [dbo].[Vehiculos] DROP COLUMN [Marca], [Modelo];
                 END
 
+                IF COL_LENGTH(N'dbo.Vehiculos', N'Matricula') IS NULL
+                    THROW 50001, 'No se encontró la columna Matricula en dbo.Vehiculos.', 1;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM [dbo].[Vehiculos]
+                    WHERE [Matricula] IS NULL
+                       OR DATALENGTH(CONVERT(nvarchar(max), [Matricula])) > 40)
+                    THROW 50002, 'Hay matrículas nulas o con más de 20 caracteres; corríjalas antes de migrar.', 1;
+
+                IF EXISTS (
+                    SELECT [Matricula]
+                    FROM [dbo].[Vehiculos]
+                    GROUP BY [Matricula]
+                    HAVING COUNT(*) > 1)
+                    THROW 50003, 'Hay matrículas duplicadas; corríjalas antes de crear el índice único.', 1;
+
+                ALTER TABLE [dbo].[Vehiculos] ALTER COLUMN [Matricula] nvarchar(20) NOT NULL;
+
                 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = N'IX_Modelos_Marca_Nombre')
                     CREATE UNIQUE INDEX [IX_Modelos_Marca_Nombre] ON [dbo].[Modelos] ([Marca], [Nombre]);
 

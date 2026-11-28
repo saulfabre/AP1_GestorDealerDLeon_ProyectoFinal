@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DLeon.Data.Migrations
 {
     [DbContext(typeof(Contexto))]
-    [Migration("20261128174021_AgregarClientes")]
-    partial class AgregarClientes
+    [Migration("20261128185251_AlinearModeloContexto")]
+    partial class AlinearModeloContexto
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -74,19 +74,16 @@ namespace DLeon.Data.Migrations
 
                     b.Property<string>("NumeroFactura")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Observacion")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProveedorId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Total")
-                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("CompraId");
@@ -111,7 +108,6 @@ namespace DLeon.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Precio")
-                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("RepuestoId")
@@ -148,9 +144,6 @@ namespace DLeon.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("ModeloId");
-
-                    b.HasIndex("Marca", "Nombre")
-                        .IsUnique();
 
                     b.ToTable("Modelos");
                 });
@@ -225,7 +218,6 @@ namespace DLeon.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("PrecioVenta")
-                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("RepuestoId");
@@ -276,7 +268,6 @@ namespace DLeon.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Precio")
-                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Tipo")
@@ -291,12 +282,70 @@ namespace DLeon.Data.Migrations
 
                     b.HasKey("VehiculoId");
 
-                    b.HasIndex("Matricula")
-                        .IsUnique();
-
                     b.HasIndex("ModeloId");
 
                     b.ToTable("Vehiculos");
+                });
+
+            modelBuilder.Entity("DLeon.Data.Models.VentasRepuestos", b =>
+                {
+                    b.Property<int>("VentaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VentaId"));
+
+                    b.Property<int>("ClienteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NumeroFactura")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Observacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("VentaId");
+
+                    b.HasIndex("ClienteId");
+
+                    b.ToTable("VentasRepuestos");
+                });
+
+            modelBuilder.Entity("DLeon.Data.Models.VentasRepuestosDetalles", b =>
+                {
+                    b.Property<int>("DetalleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DetalleId"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("RepuestoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VentaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("DetalleId");
+
+                    b.HasIndex("RepuestoId");
+
+                    b.HasIndex("VentaId");
+
+                    b.ToTable("VentasRepuestosDetalles");
                 });
 
             modelBuilder.Entity("ProveedoresRepuestos", b =>
@@ -319,7 +368,7 @@ namespace DLeon.Data.Migrations
                     b.HasOne("DLeon.Data.Models.Proveedores", "Proveedor")
                         .WithMany()
                         .HasForeignKey("ProveedorId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Proveedor");
@@ -336,7 +385,7 @@ namespace DLeon.Data.Migrations
                     b.HasOne("DLeon.Data.Models.Repuestos", "Repuesto")
                         .WithMany()
                         .HasForeignKey("RepuestoId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Compra");
@@ -349,10 +398,40 @@ namespace DLeon.Data.Migrations
                     b.HasOne("DLeon.Data.Models.Modelos", "Modelo")
                         .WithMany("Vehiculos")
                         .HasForeignKey("ModeloId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Modelo");
+                });
+
+            modelBuilder.Entity("DLeon.Data.Models.VentasRepuestos", b =>
+                {
+                    b.HasOne("DLeon.Data.Models.Clientes", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+                });
+
+            modelBuilder.Entity("DLeon.Data.Models.VentasRepuestosDetalles", b =>
+                {
+                    b.HasOne("DLeon.Data.Models.Repuestos", "Repuesto")
+                        .WithMany()
+                        .HasForeignKey("RepuestoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DLeon.Data.Models.VentasRepuestos", "Venta")
+                        .WithMany("Detalles")
+                        .HasForeignKey("VentaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Repuesto");
+
+                    b.Navigation("Venta");
                 });
 
             modelBuilder.Entity("ProveedoresRepuestos", b =>
@@ -378,6 +457,11 @@ namespace DLeon.Data.Migrations
             modelBuilder.Entity("DLeon.Data.Models.Modelos", b =>
                 {
                     b.Navigation("Vehiculos");
+                });
+
+            modelBuilder.Entity("DLeon.Data.Models.VentasRepuestos", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618
         }
