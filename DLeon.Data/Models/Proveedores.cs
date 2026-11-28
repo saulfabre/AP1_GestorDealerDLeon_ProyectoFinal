@@ -21,4 +21,6 @@ public class Proveedores
     public string Direccion { get; set; } = "";
     
     public bool Activo { get; set; } = true;
+
+    public List<Repuestos> Repuestos { get; set; } = new();
 }

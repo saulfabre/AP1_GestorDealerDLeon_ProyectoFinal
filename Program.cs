@@ -12,6 +12,7 @@ builder.Services.AddScoped<ModelosServices>();
 builder.Services.AddSingleton<ModelosActualizadosNotifier>();
 builder.Services.AddScoped<ProveedoresServices>();
 builder.Services.AddScoped<RepuestosServices>();
+builder.Services.AddScoped<ComprasRepuestosServices>();
 
 builder.Services.AddDbContextFactory<Contexto>(
     o => o.UseSqlServer(

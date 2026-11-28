@@ -1,0 +1,133 @@
+@page "/Clientes/Index"
+
+@rendermode InteractiveServer
+
+@inject ClientesServices ClienteService
+
+<PageTitle>Index</PageTitle>
+
+@*Encabezado de la consulta de clientes*@
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+            <h5 class="mb-0">Consulta de Clientes</h5>
+
+            @*Botón para crear un nuevo cliente*@
+            <a href="/Clientes/Create" class="btn btn-primary">
+                <i class="bi bi-plus"></i>
+                Crear
+            </a>
+        </div>
+
+        @*Cuerpo de la consulta de clientes*@
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-4">
+                @*Filtrar por*@
+                <div>
+                    <label class="form-label"><strong>Filtrar por</strong></label>
+                    <select class="form-select" @bind="Filtro">
+                        <option value="Id">Id</option>
+                        <option value="Nombre">Nombre</option>
+                        <option value="Cedula">Cédula</option>
+                        <option value="Telefono">Teléfono</option>
+                        <option value="Correo">Correo</option>
+                        <option value="Direccion">Dirección</option>
+                    </select>
+                </div>
+
+                @*Búsqueda*@
+                <div>
+                    <label class="form-label"><strong>Búsqueda</strong></label>
+                    <div class="d-flex gap-2">
+                        <input type="text" class="form-control" placeholder="Buscar..." @bind="ValorFiltro" />
+
+                        @*Botón Buscar*@
+                        <button class="btn btn-outline-primary" @onclick="Buscar">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            @*Tabla para consultar información de clientes*@
+            <QuickGrid Items="@Clientes.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+                <PropertyColumn Property="@(c => c.ClienteId)" Title="ID" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Cedula)" Title="Cédula" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Telefono)" Title="Teléfono" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Correo)" Title="Correo" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Direccion)" Title="Dirección" Sortable="true" />
+
+                @*Estado*@
+                <TemplateColumn Title="Estado">
+                    @if (context.Activo)
+                    {
+                        <span class="badge bg-success">Activo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactivo</span>
+                    }
+                </TemplateColumn>
+
+                @*Opciones*@
+                <TemplateColumn Title="Opciones">
+                    <a href="@($"/Clientes/Edit/{context.ClienteId}")" class="btn btn-warning">Editar</a>
+                </TemplateColumn>
+            </QuickGrid>
+        </div>
+
+        @*Footer*@
+        <div class="card-footer">
+            <p class="mb-0"><strong>Cantidad: </strong>@Clientes.Count</p>
+        </div>
+    </div>
+</div>
+
+@code
+{
+    public List<Clientes> Clientes { get; set; } = new();
+
+    public string Filtro = "Id";
+    public string ValorFiltro = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Clientes = (await ClienteService.GetList(c => true)).Value;
+    }
+
+    private async Task Buscar()
+    {
+        if (ValorFiltro.Trim() != "")
+        {
+            if (Filtro == "Id" && int.TryParse(ValorFiltro, out int clienteId))
+            {
+                Clientes = (await ClienteService.GetList(c => c.ClienteId == clienteId)).Value;
+            }
+            else if (Filtro == "Nombre")
+            {
+                Clientes = (await ClienteService.GetList(c => c.Nombre.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+            else if (Filtro == "Cedula")
+            {
+                Clientes = (await ClienteService.GetList(c => c.Cedula.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+            else if (Filtro == "Telefono")
+            {
+                Clientes = (await ClienteService.GetList(c => c.Telefono.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+            else if (Filtro == "Correo")
+            {
+                Clientes = (await ClienteService.GetList(c => c.Correo.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+            else if (Filtro == "Direccion")
+            {
+                Clientes = (await ClienteService.GetList(c => c.Direccion.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+        }
+        else
+        {
+            Clientes = (await ClienteService.GetList(c => true)).Value;
+        }
+    }
+}

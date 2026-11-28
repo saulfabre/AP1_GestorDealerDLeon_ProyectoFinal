@@ -1,0 +1,158 @@
+@page "/Clientes/Edit/{ClienteId:int}"
+
+@rendermode InteractiveServer
+
+@inject NavigationManager Navigation
+@inject ClientesServices ClienteService
+
+<PageTitle>Editar Cliente</PageTitle>
+
+@if (Cliente != null)
+{
+    <EditForm Model="Cliente" OnValidSubmit="Editar">
+
+        <DataAnnotationsValidator />
+
+        @*Encabezado de la edición de clientes*@
+        <div class="container">
+            <div class="card shadow-lg">
+                <div class="card-header d-flex align-items-center" style="height: 50px;">
+                    <h5 class="mb-0">Editar Cliente</h5>
+                </div>
+
+                @*Formulario para la edición de un cliente*@
+                <div class="card-body">
+                    <div class="d-flex flex-column gap-2">
+
+                        @*Nombre*@
+                        <label class="form-label mb-0">
+                            <strong>Nombre</strong>
+                        </label>
+                        <InputText class="form-control" @bind-Value="Cliente.Nombre" placeholder="Ej: Auto Repuestos XYZ"></InputText>
+                        <ValidationMessage For="@(() => Cliente.Nombre)" />
+
+                        <div class="d-flex gap-2">
+                            <div class="flex-fill">
+                                @*Cédula*@
+                                <label class="form-label mb-0">
+                                    <strong>Cédula</strong>
+                                </label>
+                                <InputText class="form-control" @bind-Value="Cliente.Cedula" placeholder="Ej: 000-0000000-0"></InputText>
+                                <ValidationMessage For="@(() => Cliente.Cedula)" />
+                            </div>
+
+                            <div class="flex-fill">
+                                @*Teléfono*@
+                                <label class="form-label mb-0">
+                                    <strong>Teléfono</strong>
+                                </label>
+                                <InputText class="form-control" @bind-Value="Cliente.Telefono" placeholder="Ej: 809-000-0000"></InputText>
+                                <ValidationMessage For="@(() => Cliente.Telefono)" />
+                            </div>
+                        </div>
+
+                        @*Correo*@
+                        <label class="form-label mb-0">
+                            <strong>Correo</strong>
+                        </label>
+                        <InputText class="form-control" @bind-Value="Cliente.Correo" placeholder="Ej: cliente@gmail.com"></InputText>
+                        <ValidationMessage For="@(() => Cliente.Correo)" />
+
+                        @*Dirección*@
+                        <label class="form-label mb-0">
+                            <strong>Dirección</strong>
+                        </label>
+                        <InputText class="form-control" @bind-Value="Cliente.Direccion" placeholder="Ej: Calle Principal #123"></InputText>
+                        <ValidationMessage For="@(() => Cliente.Direccion)" />
+
+                        @*Estado*@
+                        <div class="form-check mt-2">
+                            <InputCheckbox class="form-check-input" @bind-Value="Cliente.Activo" />
+                            <label class="form-check-label"><strong>Activo</strong></label>
+                        </div>
+                    </div>
+                </div>
+
+                @*Botón Editar*@
+                <div class="card-footer d-flex gap-2">
+                    <button type="submit" class="btn btn-warning">
+                        Editar
+                    </button>
+
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                        Eliminar
+                    </button>
+
+                    @*Botón Volver*@
+                    <a href="/Clientes/Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </EditForm>
+
+    @*Modal*@
+    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Desea la eliminación de este cliente?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn btn-danger" @onclick="Eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p>Cliente no encontrado</p>
+}
+
+@code
+{
+    [Parameter]
+    public int ClienteId { get; set; } = new();
+
+    public Clientes? Cliente { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Cliente = (await ClienteService.Buscar(ClienteId)).Value;
+    }
+
+    private async Task Editar()
+    {
+        if (Cliente == null)
+        {
+            return;
+        }
+
+        await ClienteService.Guardar(Cliente);
+        Navigation.NavigateTo("/Clientes/Index");
+    }
+
+    private async Task Eliminar()
+    {
+        if (Cliente == null)
+        {
+            return;
+        }
+
+        await ClienteService.Eliminar(Cliente.ClienteId);
+        Navigation.NavigateTo("/Clientes/Index");
+    }
+}
