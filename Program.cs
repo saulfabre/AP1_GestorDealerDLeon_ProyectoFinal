@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddBlazorBootstrap();
 builder.Services.AddScoped<VehiculosServices>();
 builder.Services.AddScoped<ModelosServices>();
+builder.Services.AddSingleton<ModelosActualizadosNotifier>();
 builder.Services.AddScoped<ProveedoresServices>();
 builder.Services.AddScoped<RepuestosServices>();
 
