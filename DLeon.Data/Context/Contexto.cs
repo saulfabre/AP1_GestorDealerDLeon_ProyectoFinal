@@ -52,6 +52,18 @@ public class Contexto : DbContext
             .Property(d => d.Precio)
             .HasPrecision(18, 2);
 
+        modelBuilder.Entity<Models.ComprasRepuestos>()
+            .HasOne(c => c.Proveedor)
+            .WithMany()
+            .HasForeignKey(c => c.ProveedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Models.ComprasRepuestosDetalles>()
+            .HasOne(d => d.Repuesto)
+            .WithMany()
+            .HasForeignKey(d => d.RepuestoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Models.Vehiculos>()
             .HasOne(v => v.Modelo)
             .WithMany(m => m.Vehiculos)
