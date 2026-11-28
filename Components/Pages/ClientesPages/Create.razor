@@ -1,0 +1,101 @@
+@page "/Clientes/Create"
+
+@rendermode InteractiveServer
+
+@inject ClientesServices ClienteService
+@inject NavigationManager Navigation
+
+<PageTitle>Crear Cliente</PageTitle>
+
+<EditForm Model="Cliente" OnValidSubmit="Guardar">
+
+    <DataAnnotationsValidator />
+
+    @*Encabezado de la creación de clientes*@
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header d-flex align-items-center" style="height: 50px;">
+                <h5 class="mb-0">Crear Cliente</h5>
+            </div>
+
+            @*Formulario para la creación de un cliente*@
+            <div class="card-body">
+                <div class="d-flex flex-column gap-2">
+
+                    @*Nombre*@
+                    <label class="form-label mb-0">
+                        <strong>Nombre</strong>
+                    </label>
+                    <InputText class="form-control" @bind-Value="Cliente.Nombre" placeholder="Ej: Juan Lopez"></InputText>
+                    <ValidationMessage For="@(() => Cliente.Nombre)" />
+
+                    <div class="d-flex gap-2">
+                        <div class="flex-fill">
+                            @*Cédula*@
+                            <label class="form-label mb-0">
+                                <strong>Cédula</strong>
+                            </label>
+                            <InputText class="form-control" @bind-Value="Cliente.Cedula" placeholder="Ej: 000-0000000-0"></InputText>
+                            <ValidationMessage For="@(() => Cliente.Cedula)" />
+                        </div>
+
+                        <div class="flex-fill">
+                            @*Teléfono*@
+                            <label class="form-label mb-0">
+                                <strong>Teléfono</strong>
+                            </label>
+                            <InputText class="form-control" @bind-Value="Cliente.Telefono" placeholder="Ej: 809-000-0000"></InputText>
+                            <ValidationMessage For="@(() => Cliente.Telefono)" />
+                        </div>
+                    </div>
+
+                    @*Correo*@
+                    <label class="form-label mb-0">
+                        <strong>Correo</strong>
+                    </label>
+                    <InputText class="form-control" @bind-Value="Cliente.Correo" placeholder="Ej: cliente@gmail.com"></InputText>
+                    <ValidationMessage For="@(() => Cliente.Correo)" />
+
+                    @*Dirección*@
+                    <label class="form-label mb-0">
+                        <strong>Dirección</strong>
+                    </label>
+                    <InputText class="form-control" @bind-Value="Cliente.Direccion" placeholder="Ej: Calle Principal #123"></InputText>
+                    <ValidationMessage For="@(() => Cliente.Direccion)" />
+
+                    @*Estado*@
+                    <div class="form-check mt-2">
+                        <InputCheckbox class="form-check-input" @bind-Value="Cliente.Activo" />
+                        <label class="form-check-label"><strong>Activo</strong></label>
+                    </div>
+                </div>
+            </div>
+
+            @*Botón Crear*@
+            <div class="card-footer d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus"></i>
+                    Crear
+                </button>
+
+                @*Botón Volver*@
+                <a href="/Clientes/Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code
+{
+    public Clientes Cliente { get; set; } = new();
+
+    private async Task Guardar()
+    {
+        await ClienteService.Guardar(Cliente);
+        Cliente = new();
+        Navigation.NavigateTo("/Clientes/Index");
+    }
+}

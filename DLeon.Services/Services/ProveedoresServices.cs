@@ -21,8 +21,48 @@ public class ProveedoresServices(IDbContextFactory<Contexto> contextFactory
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Proveedores
             .Where(criterio)
+            .Include(p => p.Repuestos)
             .AsNoTracking()
             .ToListAsync();
+    }
+
+    public async Task<bool> AsociarRepuesto(int proveedorId, int repuestoId)
+    {
+        await using var contexto = await contextFactory.CreateDbContextAsync();
+        var proveedor = await contexto.Proveedores
+            .Include(p => p.Repuestos)
+            .FirstOrDefaultAsync(p => p.ProveedorId == proveedorId);
+
+        if (proveedor == null || proveedor.Repuestos.Any(r => r.RepuestoId == repuestoId))
+        {
+            return false;
+        }
+
+        var repuesto = await contexto.Repuestos.FindAsync(repuestoId);
+        if (repuesto == null)
+        {
+            return false;
+        }
+
+        proveedor.Repuestos.Add(repuesto);
+        return await contexto.SaveChangesAsync() > 0;
+    }
+
+    public async Task<bool> DesasociarRepuesto(int proveedorId, int repuestoId)
+    {
+        await using var contexto = await contextFactory.CreateDbContextAsync();
+        var proveedor = await contexto.Proveedores
+            .Include(p => p.Repuestos)
+            .FirstOrDefaultAsync(p => p.ProveedorId == proveedorId);
+        var repuesto = proveedor?.Repuestos.FirstOrDefault(r => r.RepuestoId == repuestoId);
+
+        if (proveedor == null || repuesto == null)
+        {
+            return false;
+        }
+
+        proveedor.Repuestos.Remove(repuesto);
+        return await contexto.SaveChangesAsync() > 0;
     }
 
     public async Task<bool> Existe(int proveedorId)

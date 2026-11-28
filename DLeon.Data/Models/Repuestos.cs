@@ -26,4 +26,6 @@ public class Repuestos
     public string? Imagen { get; set; }
 
     public bool Activo { get; set; } = true;
+
+    public List<Proveedores> Proveedores { get; set; } = new();
 }
