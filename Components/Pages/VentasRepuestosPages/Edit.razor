@@ -1,0 +1,344 @@
+@page "/VentasRepuestos/Edit/{VentaId:int}"
+
+@rendermode InteractiveServer
+
+@inject VentasRepuestosServices VentaService
+@inject ClientesServices ClienteService
+@inject RepuestosServices RepuestoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar venta</PageTitle>
+
+@if (Venta != null)
+{
+    <EditForm Model="Venta" OnValidSubmit="Modificar" FormName="EditarVentaRepuestos">
+
+        <DataAnnotationsValidator />
+
+        @*Encabezado de la edición de ventas de repuestos*@
+        <div class="container">
+            <div class="card shadow-lg">
+                <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+                    <h5 class="mb-0">Editar Venta</h5>
+                </div>
+
+                @*Formulario para la edición de una venta de repuestos*@
+                <div class="card-body">
+                    @*Datos de la venta*@
+                    <div class="d-flex gap-3">
+                        <div class="flex-grow-1 w-50 mb-3">
+                            @*Cliente*@
+                            <label class="form-label"><strong>Cliente</strong></label>
+                            <InputSelect class="form-select" @bind-Value="Venta.ClienteId">
+                                <option value="0" selected disabled>Seleccione un cliente</option>
+                                @foreach (var cliente in Clientes)
+                                {
+                                    <option value="@cliente.ClienteId">@cliente.Nombre</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => Venta.ClienteId)" />
+                        </div>
+
+                        <div class="flex-grow-1 w-50 mb-3">
+                            @*Fecha*@
+                            <label class="form-label"><strong>Fecha</strong></label>
+                            <InputDate class="form-control" @bind-Value="Venta.Fecha" />
+                            <ValidationMessage For="@(() => Venta.Fecha)" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <div class="flex-fill mb-3">
+                            @*Número de factura*@
+                            <label class="form-label"><strong>N.° de factura</strong></label>
+                            <InputText class="form-control" @bind-Value="Venta.NumeroFactura" placeholder="Ej: FAC-001" />
+                            <ValidationMessage For="@(() => Venta.NumeroFactura)" />
+                        </div>
+
+                        <div class="flex-fill mb-3">
+                            @*Observación*@
+                            <label class="form-label"><strong>Observación</strong></label>
+                            <InputText class="form-control" @bind-Value="Venta.Observacion" />
+                            <ValidationMessage For="@(() => Venta.Observacion)" />
+                        </div>
+                    </div>
+
+                    @*Detalles de la venta*@
+                    <div class="border rounded p-3 mt-4">
+                        <h5>Detalles de la Venta</h5>
+                        <hr />
+
+                        <div class="d-flex gap-3 flex-wrap align-items-end">
+                            <div class="flex-grow-1">
+                                @*Repuesto*@
+                                <label class="form-label"><strong>Repuesto</strong></label>
+                                <div class="dropdown position-relative">
+                                    <button type="button" class="form-select text-start"
+                                            @onclick="() => ListaRepuestosAbierta = !ListaRepuestosAbierta">
+                                        @if (RepuestoSeleccionado == null)
+                                        {
+                                            <span class="text-muted">Seleccione un repuesto</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="d-flex align-items-center gap-2">
+                                                @if (!string.IsNullOrWhiteSpace(RepuestoSeleccionado.Imagen))
+                                                {
+                                                    <img src="@RepuestoSeleccionado.Imagen" alt="" class="rounded-circle"
+                                                         style="width: 32px; height: 32px; object-fit: cover;" />
+                                                }
+                                                <span>
+                                                    <span class="d-block">@RepuestoSeleccionado.Nombre</span>
+                                                    <span class="small text-muted">
+                                                        REP-@RepuestoSeleccionado.RepuestoId.ToString("D3") - Existencia:
+                                                        @RepuestoSeleccionado.Existencia
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        }
+                                    </button>
+                                    @if (ListaRepuestosAbierta)
+                                    {
+                                        <div id="repuestosDisponibles" class="dropdown-menu show w-100 p-1"
+                                             style="max-height: 280px; overflow-y: auto;">
+                                            @foreach (var repuesto in Repuestos)
+                                            {
+                                                <button type="button" class="dropdown-item d-flex align-items-center gap-2"
+                                                        @onclick="@(() => { NuevoRepuestoId = repuesto.RepuestoId; ListaRepuestosAbierta = false; })">
+                                                    @if (!string.IsNullOrWhiteSpace(repuesto.Imagen))
+                                                    {
+                                                        <img src="@repuesto.Imagen" alt="" class="rounded-circle"
+                                                             style="width: 36px; height: 36px; object-fit: cover;" />
+                                                    }
+                                                    <span>
+                                                        <span class="d-block">@repuesto.Nombre</span>
+                                                        <span class="small text-muted">
+                                                            REP-@repuesto.RepuestoId.ToString("D3") - Existencia:
+                                                            @repuesto.Existencia
+                                                        </span>
+                                                    </span>
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="w-25">
+                                @*Precio de venta*@
+                                <label class="form-label"><strong>Precio de venta</strong></label>
+                                <InputNumber class="form-control" @bind-Value="NuevoPrecio" />
+                            </div>
+
+                            <div class="w-25">
+                                @*Cantidad*@
+                                <label class="form-label"><strong>Cantidad</strong></label>
+                                <div class="input-group">
+                                    <InputNumber class="form-control" @bind-Value="NuevaCantidad" />
+                                    <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle">
+                                        Agregar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            @*Repuestos agregados a la venta*@
+                            @foreach (var detalle in Venta.Detalles)
+                            {
+                                var repuesto = Repuestos.FirstOrDefault(r => r.RepuestoId == detalle.RepuestoId);
+
+                                <div class="border-bottom py-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(repuesto?.Imagen))
+                                        {
+                                            <img src="@repuesto.Imagen" alt="Imagen de @repuesto.Nombre" class="rounded"
+                                                 style="width: 60px; height: 60px; object-fit: cover;" />
+                                        }
+                                        <div>
+                                            <strong>@repuesto?.Nombre</strong>
+                                            <div class="small text-muted">REP-@detalle.RepuestoId.ToString("D3")</div>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm ms-auto"
+                                                title="Quitar repuesto" @onclick="() => EliminarDetalle(detalle)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="d-flex gap-4 align-items-end mt-3">
+                                        <div class="flex-fill">
+                                            <label class="form-label mb-1"><strong>Precio</strong></label>
+                                            <div>RD$ @detalle.Precio.ToString("N2")</div>
+                                        </div>
+                                        <div class="flex-fill">
+                                            <label class="form-label mb-1"><strong>Cantidad</strong></label>
+                                            <InputNumber class="form-control" @bind-Value="detalle.Cantidad" />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <div class="w-50">
+                                @*Total de la venta*@
+                                <label class="form-label"><strong>Total</strong></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">RD$</span>
+                                    <input class="form-control text-end fw-bold"
+                                           value="@(Venta.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2"))"
+                                           readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @*Botón Guardar cambios*@
+                <div class="card-footer d-flex gap-2">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-check-lg"></i>
+                        Guardar cambios
+                    </button>
+
+                    @*Botón Eliminar*@
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#eliminarVentaModal">
+                        Eliminar
+                    </button>
+
+                    @*Botón Volver*@
+                    <a href="/VentasRepuestos/Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </EditForm>
+
+    @*Modal para confirmar la eliminación de la venta*@
+    <div class="modal fade" id="eliminarVentaModal" tabindex="-1" aria-labelledby="eliminarVentaLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eliminarVentaLabel">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Está seguro de que desea eliminar esta venta? Se agregarán de nuevo al inventario las cantidades registradas.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick="Eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container">
+        <p>Venta no encontrada.</p>
+    </div>
+}
+
+@code
+{
+    [Parameter]
+    public int VentaId { get; set; }
+
+    private VentasRepuestos? Venta { get; set; }
+    private List<Clientes> Clientes { get; set; } = new();
+    private List<Repuestos> Repuestos { get; set; } = new();
+    private int NuevoRepuestoId { get; set; }
+    private int NuevaCantidad { get; set; }
+    private decimal NuevoPrecio { get; set; }
+    private bool ListaRepuestosAbierta { get; set; }
+    private Repuestos? RepuestoSeleccionado => Repuestos.FirstOrDefault(r => r.RepuestoId == NuevoRepuestoId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var clientesResult = await ClienteService.GetList(p => true);
+        if (clientesResult.IsSuccess)
+        {
+            Clientes = clientesResult.Value;
+        }
+
+        var repuestosResult = await RepuestoService.GetList(r => true);
+        if (repuestosResult.IsSuccess)
+        {
+            Repuestos = repuestosResult.Value;
+        }
+
+        var ventaResult = await VentaService.Buscar(VentaId);
+        if (ventaResult.IsSuccess)
+        {
+            Venta = ventaResult.Value;
+        }
+    }
+
+    private void AgregarDetalle()
+    {
+        if (Venta == null)
+        {
+            return;
+        }
+
+        var repuesto = Repuestos.FirstOrDefault(r => r.RepuestoId == NuevoRepuestoId);
+
+        if (repuesto == null)
+        {
+            return;
+        }
+
+        Venta.Detalles.Add(new VentasRepuestosDetalles
+        {
+            RepuestoId = repuesto.RepuestoId,
+            Cantidad = NuevaCantidad,
+            Precio = NuevoPrecio
+        });
+
+        NuevoRepuestoId = 0;
+        NuevaCantidad = 0;
+        NuevoPrecio = 0;
+        ListaRepuestosAbierta = false;
+    }
+
+    private void EliminarDetalle(VentasRepuestosDetalles detalle)
+    {
+        Venta?.Detalles.Remove(detalle);
+    }
+
+    private async Task Modificar()
+    {
+        if (Venta == null)
+        {
+            return;
+        }
+
+        Venta.Total = Venta.Detalles.Sum(d => d.Cantidad * d.Precio);
+        var resultado = await VentaService.Guardar(Venta);
+
+        if (resultado.IsSuccess)
+        {
+            Navigation.NavigateTo("/VentasRepuestos/Index?resultado=actualizada");
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        if (Venta == null)
+        {
+            return;
+        }
+
+        var resultado = await VentaService.Eliminar(Venta.VentaId);
+
+        if (resultado.IsSuccess)
+        {
+            Navigation.NavigateTo("/VentasRepuestos/Index?resultado=eliminada");
+        }
+    }
+}
