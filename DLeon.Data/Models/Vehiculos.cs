@@ -44,7 +44,7 @@ public class Vehiculos
     [StringLength(20)]
     public string Estado { get; set; } = "Disponible";
 
-    [StringLength(500)]
+    [StringLength(4000)]
     public string Foto { get; set; } = "";
 
     [ForeignKey(nameof(ModeloId))]

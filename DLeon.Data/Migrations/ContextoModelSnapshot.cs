@@ -156,8 +156,8 @@ namespace DLeon.Data.Migrations
 
                     b.Property<string>("Foto")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<int>("Kilometraje")
                         .HasColumnType("int");
@@ -213,3 +213,4 @@ namespace DLeon.Data.Migrations
         }
     }
 }
+
