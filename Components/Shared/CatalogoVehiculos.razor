@@ -1,7 +1,6 @@
-@using System.Globalization
+﻿@using System.Globalization
 @using Microsoft.AspNetCore.Components
 
-@rendermode InteractiveServer
 
 @inject VehiculosServices VehiculoService
 
@@ -35,9 +34,19 @@
                     </select>
                 </div>
                 <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
-                    <label for="catalogo-ano" class="form-label fw-semibold">AÃ±o desde</label>
-                    <select id="catalogo-ano" class="form-select" @bind="AnoDesde">
-                        <option value="">Todos</option>
+                    <label for="catalogo-ano-desde" class="form-label fw-semibold">Año desde</label>
+                    <select id="catalogo-ano-desde" class="form-select" @bind="AnoDesde">
+                        <option value="">Cualquier año</option>
+                        @foreach (var ano in AnosDisponibles)
+                        {
+                            <option value="@ano">@ano</option>
+                        }
+                    </select>
+                </div>
+                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                    <label for="catalogo-ano-hasta" class="form-label fw-semibold">Año hasta</label>
+                    <select id="catalogo-ano-hasta" class="form-select" @bind="AnoHasta">
+                        <option value="">Cualquier año</option>
                         @foreach (var ano in AnosDisponibles)
                         {
                             <option value="@ano">@ano</option>
@@ -65,7 +74,7 @@
                     </select>
                 </div>
                 <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
-                    <label for="catalogo-transmision" class="form-label fw-semibold">Transmisiónn</label>
+                    <label for="catalogo-transmision" class="form-label fw-semibold">Transmisión</label>
                     <select id="catalogo-transmision" class="form-select" @bind="Transmision">
                         <option value="">Todas</option>
                         @foreach (var transmision in TransmisionesDisponibles)
@@ -105,10 +114,6 @@
     {
         <div class="alert alert-info">No hay vehículos disponibles que coincidan con los filtros.</div>
     }
-    else
-    {
-        <p class="text-muted">Mostrando @Vehiculos.Count vehículo(s) disponible(s).</p>
-    }
 
     <div class="row g-4">
         @foreach (var vehiculo in Vehiculos)
@@ -116,9 +121,9 @@
             <div class="col-12 col-md-6 col-xl-4">
                 <article class="card shadow-sm h-100 overflow-hidden">
                     <div class="ratio ratio-16x9 bg-light border-bottom">
-                        @if (!string.IsNullOrWhiteSpace(vehiculo.Foto))
+                        @if (!string.IsNullOrWhiteSpace(FotoPrincipal(vehiculo.Foto)))
                         {
-                            <img src="@vehiculo.Foto" alt="@($"{vehiculo.Ano} {vehiculo.Modelo?.Marca} {vehiculo.Modelo?.Nombre}")" class="w-100 h-100 object-fit-cover" />
+                            <img src="@FotoPrincipal(vehiculo.Foto)" alt="@($"{vehiculo.Ano} {vehiculo.Modelo?.Marca} {vehiculo.Modelo?.Nombre}")" class="w-100 h-100 object-fit-cover" />
                         }
                         else
                         {
@@ -145,7 +150,10 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-auto">
                             <strong class="fs-5">RD$@vehiculo.Precio.ToString("N2")</strong>
-                            <a href="@($"/Vehiculos/Detalle/{vehiculo.VehiculoId}")" class="text-danger fw-semibold text-decoration-none">
+                            <a href="@RutaDetalle(vehiculo.VehiculoId)"
+                               target="@(EsVistaHome ? "_blank" : null)"
+                               rel="@(EsVistaHome ? "noopener noreferrer" : null)"
+                               class="text-danger fw-semibold text-decoration-none">
                                 Ver detalles <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                             </a>
                         </div>
@@ -160,11 +168,15 @@
     [Parameter]
     public bool MostrarFiltros { get; set; } = true;
 
+    [Parameter]
+    public bool EsVistaHome { get; set; }
+
     private List<Vehiculos> Vehiculos { get; set; } = new();
     private List<Vehiculos> CatalogoCompleto { get; set; } = new();
     private string Marca { get; set; } = "";
     private string Modelo { get; set; } = "";
     private string AnoDesde { get; set; } = "";
+    private string AnoHasta { get; set; } = "";
     private string PrecioMaximo { get; set; } = "";
     private string Tipo { get; set; } = "";
     private string Transmision { get; set; } = "";
@@ -205,6 +217,7 @@
         Marca = "";
         Modelo = "";
         AnoDesde = "";
+        AnoHasta = "";
         PrecioMaximo = "";
         Tipo = "";
         Transmision = "";
@@ -215,7 +228,8 @@
 
     private void Buscar()
     {
-        var anoDesde = int.TryParse(AnoDesde, out var ano) ? ano : (int?)null;
+        var anoDesde = int.TryParse(AnoDesde, out var desde) ? desde : (int?)null;
+        var anoHasta = int.TryParse(AnoHasta, out var hasta) ? hasta : (int?)null;
         var precioMaximo = decimal.TryParse(PrecioMaximo, NumberStyles.Number,
             CultureInfo.InvariantCulture, out var precio) ? precio : (decimal?)null;
 
@@ -223,9 +237,31 @@
             (Marca == "" || v.Modelo?.Marca == Marca) &&
             (Modelo == "" || v.Modelo?.Nombre == Modelo) &&
             (!anoDesde.HasValue || v.Ano >= anoDesde.Value) &&
+            (!anoHasta.HasValue || v.Ano <= anoHasta.Value) &&
             (!precioMaximo.HasValue || v.Precio <= precioMaximo.Value) &&
             (Tipo == "" || v.Tipo == Tipo) &&
             (Transmision == "" || v.Transmision == Transmision) &&
             (Combustible == "" || v.Combustible == Combustible)).ToList();
     }
+
+    private static string FotoPrincipal(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor)) return "";
+        try
+        {
+            var fotos = System.Text.Json.JsonSerializer.Deserialize<List<string>>(valor);
+            if (fotos?.FirstOrDefault() is { Length: > 0 } primera) return primera;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Los registros anteriores guardaban una ruta Ãºnica en Foto.
+        }
+        return valor;
+    }
+
+    private string RutaDetalle(int vehiculoId) => EsVistaHome
+        ? $"/Vehiculos/Detalle/{vehiculoId}"
+        : $"/Vehiculos/DetalleCatalogo/{vehiculoId}";
 }
+
+

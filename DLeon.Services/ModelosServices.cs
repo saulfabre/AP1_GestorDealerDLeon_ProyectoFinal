@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DLeon.Services;
 
-public class ModelosServices(IDbContextFactory<Contexto> contextFactory
+public class ModelosServices(
+    IDbContextFactory<Contexto> contextFactory,
+    ModelosActualizadosNotifier modelosActualizados
     ) : IServiceResult<Modelos, int>
 {
     public async Task<Result<Modelos?>> Buscar(int modeloId)
@@ -69,6 +71,7 @@ public class ModelosServices(IDbContextFactory<Contexto> contextFactory
         var eliminado = await contexto.Modelos
             .Where(m => m.ModeloId == modeloId && !m.Vehiculos.Any())
             .ExecuteDeleteAsync() > 0;
+        if (eliminado) modelosActualizados.NotifyChanged();
         return Result.Success(eliminado);
     }
 
@@ -78,18 +81,17 @@ public class ModelosServices(IDbContextFactory<Contexto> contextFactory
         var modificado = await contexto.Modelos
             .Where(m => m.ModeloId == modeloId)
             .ExecuteUpdateAsync(s => s.SetProperty(m => m.Activo, activo)) > 0;
+        if (modificado) modelosActualizados.NotifyChanged();
         return Result.Success(modificado);
     }
 
     public async Task<Result> Guardar(Modelos modelo)
     {
-        if (!await Existe(modelo.ModeloId))
-        {
-            return Result.Success(await Insertar(modelo));
-        }
-        else
-        {
-            return Result.Success(await Modificar(modelo));
-        }
+        var guardado = !await Existe(modelo.ModeloId)
+            ? await Insertar(modelo)
+            : await Modificar(modelo);
+
+        if (guardado) modelosActualizados.NotifyChanged();
+        return Result.Success(guardado);
     }
 }
