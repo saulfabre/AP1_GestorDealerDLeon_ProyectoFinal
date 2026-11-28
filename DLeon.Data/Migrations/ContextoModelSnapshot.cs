@@ -29,24 +29,11 @@ namespace DLeon.Data.Migrations
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CompraId"));
-
                 b.Property<DateTime>("Fecha").HasColumnType("datetime2");
-
-                b.Property<string>("NumeroFactura")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<string>("Observacion")
-                    .IsRequired()
-                    .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
-
+                b.Property<string>("NumeroFactura").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");
+                b.Property<string>("Observacion").IsRequired().HasMaxLength(500).HasColumnType("nvarchar(500)");
                 b.Property<int>("ProveedorId").HasColumnType("int");
-
-                b.Property<decimal>("Total")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
+                b.Property<decimal>("Total").HasPrecision(18, 2).HasColumnType("decimal(18,2)");
 
                 b.HasKey("CompraId");
                 b.HasIndex("ProveedorId");
@@ -60,14 +47,9 @@ namespace DLeon.Data.Migrations
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DetalleId"));
-
                 b.Property<int>("Cantidad").HasColumnType("int");
                 b.Property<int>("CompraId").HasColumnType("int");
-
-                b.Property<decimal>("Precio")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
-
+                b.Property<decimal>("Precio").HasPrecision(18, 2).HasColumnType("decimal(18,2)");
                 b.Property<int>("RepuestoId").HasColumnType("int");
 
                 b.HasKey("DetalleId");
@@ -83,18 +65,9 @@ namespace DLeon.Data.Migrations
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ModeloId"));
-
                 b.Property<bool>("Activo").HasColumnType("bit");
-
-                b.Property<string>("Marca")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
-
-                b.Property<string>("Nombre")
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                b.Property<string>("Marca").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");
+                b.Property<string>("Nombre").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");
 
                 b.HasKey("ModeloId");
                 b.HasIndex("Marca", "Nombre").IsUnique();
@@ -108,7 +81,6 @@ namespace DLeon.Data.Migrations
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProveedorId"));
-
                 b.Property<bool>("Activo").HasColumnType("bit");
                 b.Property<string>("Correo").IsRequired().HasColumnType("nvarchar(max)");
                 b.Property<string>("Direccion").IsRequired().HasColumnType("nvarchar(max)");
@@ -127,7 +99,6 @@ namespace DLeon.Data.Migrations
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RepuestoId"));
-
                 b.Property<bool>("Activo").HasColumnType("bit");
                 b.Property<string>("Categoria").IsRequired().HasColumnType("nvarchar(max)");
                 b.Property<string>("Descripcion").IsRequired().HasColumnType("nvarchar(max)");
@@ -135,10 +106,7 @@ namespace DLeon.Data.Migrations
                 b.Property<string>("Imagen").HasColumnType("nvarchar(max)");
                 b.Property<string>("Marca").IsRequired().HasColumnType("nvarchar(max)");
                 b.Property<string>("Nombre").IsRequired().HasColumnType("nvarchar(max)");
-
-                b.Property<decimal>("PrecioVenta")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
+                b.Property<decimal>("PrecioVenta").HasPrecision(18, 2).HasColumnType("decimal(18,2)");
 
                 b.HasKey("RepuestoId");
                 b.ToTable("Repuestos");
@@ -151,7 +119,6 @@ namespace DLeon.Data.Migrations
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VehiculoId"));
-
                 b.Property<int>("Ano").HasColumnType("int");
                 b.Property<string>("Color").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
                 b.Property<string>("Combustible").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
@@ -160,11 +127,7 @@ namespace DLeon.Data.Migrations
                 b.Property<int>("Kilometraje").HasColumnType("int");
                 b.Property<string>("Matricula").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
                 b.Property<int>("ModeloId").HasColumnType("int");
-
-                b.Property<decimal>("Precio")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
-
+                b.Property<decimal>("Precio").HasPrecision(18, 2).HasColumnType("decimal(18,2)");
                 b.Property<string>("Tipo").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
                 b.Property<string>("Transmision").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
 
