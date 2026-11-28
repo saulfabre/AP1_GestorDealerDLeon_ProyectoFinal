@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 
 @inject ProveedoresServices ProveedorService
+@inject RepuestosServices RepuestoService
 
 <PageTitle>Index</PageTitle>
 
@@ -74,7 +75,111 @@
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
                     <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-info"
+                                data-bs-toggle="modal" data-bs-target="#catalogoModal-@context.ProveedorId"
+                                @onclick="() => RepuestosSeleccionados.Clear()">
+                            <i class="bi bi-card-list"></i>
+                            Catálogo
+                        </button>
                         <a href="@($"/Proveedores/Edit/{context.ProveedorId}")" class="btn btn-warning">Editar</a>
+                    </div>
+
+                    @*Modal del catálogo del proveedor*@
+                    <div class="modal fade" id="catalogoModal-@context.ProveedorId" tabindex="-1" role="dialog"
+                         aria-labelledby="catalogoModalLabel-@context.ProveedorId" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="catalogoModalLabel-@context.ProveedorId">@context.Nombre</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="card-body">
+                                    <label class="form-label"><strong>Repuestos asociados</strong></label>
+
+                                    @if (context.Repuestos.Count == 0)
+                                    {
+                                        <p class="text-muted">Este proveedor aún no tiene repuestos asociados.</p>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var repuesto in context.Repuestos)
+                                        {
+                                            <div class="d-flex align-items-center gap-3 border-bottom py-2">
+                                                @if (!string.IsNullOrWhiteSpace(repuesto.Imagen))
+                                                {
+                                                    <img src="@repuesto.Imagen" alt="Imagen de @repuesto.Nombre"
+                                                         class="rounded" style="width: 56px; height: 56px; object-fit: cover;" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="border rounded bg-light d-flex align-items-center justify-content-center"
+                                                         style="width: 56px; height: 56px;">
+                                                        <i class="bi bi-image text-secondary"></i>
+                                                    </div>
+                                                }
+                                                <div class="flex-grow-1">
+                                                    <strong>@repuesto.Nombre</strong>
+                                                    <div class="small text-muted">REP-@repuesto.RepuestoId.ToString("D3")</div>
+                                                </div>
+                                                <button type="button" class="btn btn-outline-danger"
+                                                        aria-label="Desasociar @repuesto.Nombre"
+                                                        @onclick="() => DesasociarRepuesto(context, repuesto)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                    }
+
+                                    <hr />
+                                    <label class="form-label"><strong>Seleccionar repuestos</strong></label>
+                                    @foreach (var repuesto in RepuestosCatalogo
+                                        .Where(r => context.Repuestos.All(asociado => asociado.RepuestoId != r.RepuestoId)))
+                                    {
+                                        <label class="d-flex align-items-center gap-3 border-bottom py-2">
+                                            <input class="form-check-input m-0" type="checkbox"
+                                                   checked="@RepuestosSeleccionados.Contains(repuesto)"
+                                                   @onchange="() =>
+                                                   {
+                                                       if (!RepuestosSeleccionados.Remove(repuesto))
+                                                       {
+                                                           RepuestosSeleccionados.Add(repuesto);
+                                                       }
+                                                   }" />
+                                            @if (!string.IsNullOrWhiteSpace(repuesto.Imagen))
+                                            {
+                                                <img src="@repuesto.Imagen" alt="Imagen de @repuesto.Nombre"
+                                                     class="rounded" style="width: 56px; height: 56px; object-fit: cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="border rounded bg-light d-flex align-items-center justify-content-center"
+                                                     style="width: 56px; height: 56px;">
+                                                    <i class="bi bi-image text-secondary"></i>
+                                                </div>
+                                            }
+                                            <span>
+                                                <strong>@repuesto.Nombre</strong>
+                                                <span class="d-block small text-muted">@repuesto.Categoria</span>
+                                            </span>
+                                        </label>
+                                    }
+                                    @if (!RepuestosCatalogo.Any(r => context.Repuestos.All(asociado => asociado.RepuestoId != r.RepuestoId)))
+                                    {
+                                        <p class="text-muted mb-0">No hay repuestos disponibles para asociar.</p>
+                                    }
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary"
+                                            disabled="@(RepuestosSeleccionados.Count == 0)"
+                                            @onclick="() => AsociarRepuestos(context)">
+                                        Asociar repuestos
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        Cerrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </TemplateColumn>
             </QuickGrid>
@@ -90,13 +195,37 @@
 @code
 {
     public List<Proveedores> Proveedores { get; set; } = new();
+    public List<Repuestos> RepuestosCatalogo { get; set; } = new();
 
     public string Filtro = "Id";
     public string ValorFiltro = "";
+    private List<Repuestos> RepuestosSeleccionados { get; } = new();
 
     protected override async Task OnInitializedAsync()
     {
         Proveedores = (await ProveedorService.GetList(p => true)).Value;
+        RepuestosCatalogo = (await RepuestoService.GetList(r => true)).Value;
+    }
+
+    private async Task AsociarRepuestos(Proveedores proveedor)
+    {
+        foreach (var repuesto in RepuestosSeleccionados)
+        {
+            if (await ProveedorService.AsociarRepuesto(proveedor.ProveedorId, repuesto.RepuestoId))
+            {
+                proveedor.Repuestos.Add(repuesto);
+            }
+        }
+
+        RepuestosSeleccionados.Clear();
+    }
+
+    private async Task DesasociarRepuesto(Proveedores proveedor, Repuestos repuesto)
+    {
+        if (await ProveedorService.DesasociarRepuesto(proveedor.ProveedorId, repuesto.RepuestoId))
+        {
+            proveedor.Repuestos.Remove(repuesto);
+        }
     }
 
     private async Task Buscar()
