@@ -21,6 +21,11 @@
 
         @*Cuerpo de la consulta de proveedores*@
         <div class="card-body">
+            @if (!string.IsNullOrWhiteSpace(Mensaje))
+            {
+                <div class="alert alert-danger" role="alert">@Mensaje</div>
+            }
+
             <div class="d-flex align-items-center gap-4">
                 @*Filtrar por*@
                 <div>
@@ -198,12 +203,20 @@
 
     public string Filtro = "Id";
     public string ValorFiltro = "";
+    public string Mensaje { get; set; } = "";
     private List<Repuestos> RepuestosSeleccionados { get; } = new();
 
     protected override async Task OnInitializedAsync()
     {
-        Proveedores = (await ProveedorService.GetList(p => true)).Value;
-        RepuestosCatalogo = (await RepuestoService.GetList(r => true)).Value;
+        try
+        {
+            Proveedores = (await ProveedorService.GetList(p => true)).Value;
+            RepuestosCatalogo = (await RepuestoService.GetList(r => true)).Value;
+        }
+        catch (Exception)
+        {
+            Mensaje = "No se pudieron cargar los proveedores. Comprueba que SQL Server (LocalDB) esté disponible y que las migraciones estén aplicadas.";
+        }
     }
 
     private async Task AsociarRepuestos(Proveedores proveedor)
