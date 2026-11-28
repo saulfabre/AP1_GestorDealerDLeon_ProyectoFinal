@@ -12,6 +12,9 @@ public class Contexto : DbContext
     public DbSet<Models.Vehiculos> Vehiculos => Set<Models.Vehiculos>();
     public DbSet<Models.Proveedores> Proveedores => Set<Models.Proveedores>();
     public DbSet<Models.Repuestos> Repuestos => Set<Models.Repuestos>();
+    public DbSet<Models.Clientes> Clientes => Set<Models.Clientes>();
+    public DbSet<Models.ComprasRepuestos> ComprasRepuestos => Set<Models.ComprasRepuestos>();
+    public DbSet<Models.ComprasRepuestosDetalles> ComprasRepuestosDetalles => Set<Models.ComprasRepuestosDetalles>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +34,22 @@ public class Contexto : DbContext
 
         modelBuilder.Entity<Models.Repuestos>()
             .Property(r => r.PrecioVenta)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Models.ComprasRepuestos>()
+            .Property(c => c.NumeroFactura)
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Models.ComprasRepuestos>()
+            .Property(c => c.Observacion)
+            .HasMaxLength(500);
+
+        modelBuilder.Entity<Models.ComprasRepuestos>()
+            .Property(c => c.Total)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Models.ComprasRepuestosDetalles>()
+            .Property(d => d.Precio)
             .HasPrecision(18, 2);
 
         modelBuilder.Entity<Models.Vehiculos>()

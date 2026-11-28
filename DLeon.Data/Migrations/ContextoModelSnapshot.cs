@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
@@ -14,7 +13,6 @@ namespace DLeon.Data.Migrations
     [DbContext(typeof(Contexto))]
     partial class ContextoModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
@@ -25,231 +23,230 @@ namespace DLeon.Data.Migrations
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("DLeon.Data.Models.ComprasRepuestos", b =>
-                {
-                    b.Property<int>("CompraId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("CompraId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CompraId"));
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CompraId"));
 
-                    b.Property<DateTime>("Fecha")
-                        .HasColumnType("datetime2");
+                b.Property<DateTime>("Fecha").HasColumnType("datetime2");
 
-                    b.Property<string>("NumeroFactura")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                b.Property<string>("NumeroFactura")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Observacion")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                b.Property<string>("Observacion")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("ProveedorId")
-                        .HasColumnType("int");
+                b.Property<int>("ProveedorId").HasColumnType("int");
 
-                    b.Property<decimal>("Total")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                b.Property<decimal>("Total")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
 
-                    b.HasKey("CompraId");
-
-                    b.HasIndex("ProveedorId");
-
-                    b.ToTable("ComprasRepuestos");
-                });
+                b.HasKey("CompraId");
+                b.HasIndex("ProveedorId");
+                b.ToTable("ComprasRepuestos");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.ComprasRepuestosDetalles", b =>
-                {
-                    b.Property<int>("DetalleId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("DetalleId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DetalleId"));
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DetalleId"));
 
-                    b.Property<int>("Cantidad")
-                        .HasColumnType("int");
+                b.Property<int>("Cantidad").HasColumnType("int");
+                b.Property<int>("CompraId").HasColumnType("int");
 
-                    b.Property<int>("CompraId")
-                        .HasColumnType("int");
+                b.Property<decimal>("Precio")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("Precio")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                b.Property<int>("RepuestoId").HasColumnType("int");
 
-                    b.Property<int>("RepuestoId")
-                        .HasColumnType("int");
+                b.HasKey("DetalleId");
+                b.HasIndex("CompraId");
+                b.HasIndex("RepuestoId");
+                b.ToTable("ComprasRepuestosDetalles");
+            });
 
-                    b.HasKey("DetalleId");
+            modelBuilder.Entity("DLeon.Data.Models.Modelos", b =>
+            {
+                b.Property<int>("ModeloId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    b.HasIndex("CompraId");
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ModeloId"));
 
-                    b.HasIndex("RepuestoId");
+                b.Property<bool>("Activo").HasColumnType("bit");
 
-                    b.ToTable("ComprasRepuestosDetalles");
-                });
+                b.Property<string>("Marca")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.HasKey("ModeloId");
+                b.HasIndex("Marca", "Nombre").IsUnique();
+                b.ToTable("Modelos");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.Proveedores", b =>
-                {
-                    b.Property<int>("ProveedorId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("ProveedorId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProveedorId"));
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProveedorId"));
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("bit");
+                b.Property<bool>("Activo").HasColumnType("bit");
+                b.Property<string>("Correo").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Direccion").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Nombre").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("RNC").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Telefono").IsRequired().HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Correo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Direccion")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RNC")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Telefono")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ProveedorId");
-
-                    b.ToTable("Proveedores");
-                });
+                b.HasKey("ProveedorId");
+                b.ToTable("Proveedores");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.Repuestos", b =>
-                {
-                    b.Property<int>("RepuestoId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("RepuestoId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RepuestoId"));
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RepuestoId"));
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("bit");
+                b.Property<bool>("Activo").HasColumnType("bit");
+                b.Property<string>("Categoria").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Descripcion").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<int>("Existencia").HasColumnType("int");
+                b.Property<string>("Imagen").HasColumnType("nvarchar(max)");
+                b.Property<string>("Marca").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Nombre").IsRequired().HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Categoria")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                b.Property<decimal>("PrecioVenta")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Descripcion")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Existencia")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Imagen")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Marca")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("PrecioVenta")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("RepuestoId");
-
-                    b.ToTable("Repuestos");
-                });
+                b.HasKey("RepuestoId");
+                b.ToTable("Repuestos");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.Vehiculos", b =>
-                {
-                    b.Property<int>("VehiculoId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("VehiculoId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VehiculoId"));
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VehiculoId"));
 
-                    b.Property<int>("Ano")
-                        .HasColumnType("int");
+                b.Property<int>("Ano").HasColumnType("int");
+                b.Property<string>("Color").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
+                b.Property<string>("Combustible").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
+                b.Property<string>("Estado").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
+                b.Property<string>("Foto").IsRequired().HasMaxLength(4000).HasColumnType("nvarchar(4000)");
+                b.Property<int>("Kilometraje").HasColumnType("int");
+                b.Property<string>("Matricula").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
+                b.Property<int>("ModeloId").HasColumnType("int");
 
-                    b.Property<string>("Color")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                b.Property<decimal>("Precio")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Combustible")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                b.Property<string>("Tipo").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
+                b.Property<string>("Transmision").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("Foto")
-                        .IsRequired()
-                        .HasMaxLength(4000).HasColumnType("nvarchar(4000)");
+                b.HasKey("VehiculoId");
+                b.HasIndex("Matricula").IsUnique();
+                b.HasIndex("ModeloId");
+                b.ToTable("Vehiculos");
+            });
 
-                    b.Property<int>("Kilometraje")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Marca")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Matricula")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Modelo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Precio")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Transmision")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("VehiculoId");
-
-                    b.ToTable("Vehiculos");
-                });
+            modelBuilder.Entity("ProveedoresRepuestos", b =>
+            {
+                b.Property<int>("ProveedoresProveedorId").HasColumnType("int");
+                b.Property<int>("RepuestosRepuestoId").HasColumnType("int");
+                b.HasKey("ProveedoresProveedorId", "RepuestosRepuestoId");
+                b.HasIndex("RepuestosRepuestoId");
+                b.ToTable("ProveedoresRepuestos");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.ComprasRepuestos", b =>
-                {
-                    b.HasOne("DLeon.Data.Models.Proveedores", "Proveedor")
-                        .WithMany()
-                        .HasForeignKey("ProveedorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+            {
+                b.HasOne("DLeon.Data.Models.Proveedores", "Proveedor")
+                    .WithMany()
+                    .HasForeignKey("ProveedorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.Navigation("Proveedor");
-                });
+                b.Navigation("Proveedor");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.ComprasRepuestosDetalles", b =>
-                {
-                    b.HasOne("DLeon.Data.Models.ComprasRepuestos", "Compra")
-                        .WithMany("Detalles")
-                        .HasForeignKey("CompraId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+            {
+                b.HasOne("DLeon.Data.Models.ComprasRepuestos", "Compra")
+                    .WithMany("Detalles")
+                    .HasForeignKey("CompraId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
-                    b.HasOne("DLeon.Data.Models.Repuestos", "Repuesto")
-                        .WithMany()
-                        .HasForeignKey("RepuestoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                b.HasOne("DLeon.Data.Models.Repuestos", "Repuesto")
+                    .WithMany()
+                    .HasForeignKey("RepuestoId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
 
-                    b.Navigation("Compra");
+                b.Navigation("Compra");
+                b.Navigation("Repuesto");
+            });
 
-                    b.Navigation("Repuesto");
-                });
+            modelBuilder.Entity("ProveedoresRepuestos", b =>
+            {
+                b.HasOne("DLeon.Data.Models.Proveedores", null)
+                    .WithMany()
+                    .HasForeignKey("ProveedoresProveedorId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("DLeon.Data.Models.Repuestos", null)
+                    .WithMany()
+                    .HasForeignKey("RepuestosRepuestoId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+            modelBuilder.Entity("DLeon.Data.Models.Vehiculos", b =>
+            {
+                b.HasOne("DLeon.Data.Models.Modelos", "Modelo")
+                    .WithMany("Vehiculos")
+                    .HasForeignKey("ModeloId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Modelo");
+            });
 
             modelBuilder.Entity("DLeon.Data.Models.ComprasRepuestos", b =>
-                {
-                    b.Navigation("Detalles");
-                });
+            {
+                b.Navigation("Detalles");
+            });
+
+            modelBuilder.Entity("DLeon.Data.Models.Modelos", b =>
+            {
+                b.Navigation("Vehiculos");
+            });
 #pragma warning restore 612, 618
         }
     }
