@@ -1,0 +1,400 @@
+@page "/Vehiculos/Create"
+
+@implements IDisposable
+
+@inject VehiculosServices VehiculoService
+@inject ModelosServices ModeloService
+@inject ModelosActualizadosNotifier ModelosNotifier
+@inject NavigationManager Navigation
+@inject IWebHostEnvironment Environment
+
+<PageTitle>Crear Vehículo</PageTitle>
+
+<EditForm Model="@Vehiculo" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header d-flex align-items-center py-2">
+                <h5 class="mb-0">Crear Vehículo</h5>
+            </div>
+
+            <div class="card-body d-flex flex-column gap-4">
+                @if (!string.IsNullOrEmpty(Mensaje))
+                {
+                    <div class="alert alert-danger d-flex align-items-center gap-2 mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        @Mensaje
+                    </div>
+                }
+
+                <div class="row g-4">
+                    <div class="col-lg-7 d-flex flex-column gap-3">
+                        <h6 class="border-bottom pb-2 mb-0">Información del vehículo</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="marca" class="form-label"><strong>Marca</strong></label>
+                                <InputSelect id="marca" class="form-select" @bind-Value="MarcaSeleccionada" @bind-Value:after="CambiarMarca">
+                                    <option value="">Seleccione una marca</option>
+                                    @foreach (var marca in Marcas)
+                                    {
+                                        <option value="@marca">@marca</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="modelo" class="form-label">
+                                    <strong>Modelo</strong>
+                                </label>
+                                <InputSelect id="modelo" 
+                                            class="form-select" 
+                                            @bind-Value="Vehiculo.ModeloId">
+
+                                    <option value="0">
+                                        Seleccione un modelo
+                                    </option>
+                                    @foreach (var modelo in ModelosDeMarca)
+                                    {
+                                        <option value="@modelo.ModeloId">@modelo.Nombre</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Vehiculo.ModeloId)" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ano" class="form-label">
+                                    <strong>Año</strong>
+                                </label>
+                                <InputNumber id="ano" 
+                                            class="form-control" 
+                                            @bind-Value="Vehiculo.Ano" />
+
+                                <ValidationMessage For="@(() => Vehiculo.Ano)" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="matricula" class="form-label">
+                                    <strong>Matrícula</strong>
+                                </label>
+                                <InputText id="matricula" 
+                                            class="form-control" 
+                                            @bind-Value="Vehiculo.Matricula" />
+                                <ValidationMessage For="@(() => Vehiculo.Matricula)" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="color" class="form-label">
+                                    <strong>Color</strong>
+                                </label>
+                                <InputText id="color" 
+                                            class="form-control" 
+                                            @bind-Value="Vehiculo.Color" />
+                                <ValidationMessage For="@(() => Vehiculo.Color)" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="precio" class="form-label">
+                                    <strong>Precio</strong>
+                                </label>
+                                <InputNumber id="precio" 
+                                            class="form-control" 
+                                            @bind-Value="Vehiculo.Precio" />
+                                <ValidationMessage For="@(() => Vehiculo.Precio)" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="kilometraje" class="form-label">
+                                    <strong>Kilometraje</strong>
+                                </label>
+                                <InputNumber id="kilometraje" 
+                                            class="form-control" 
+                                            @bind-Value="Vehiculo.Kilometraje" />
+                                <ValidationMessage For="@(() => Vehiculo.Kilometraje)" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="tipo" class="form-label">
+                                    <strong>Tipo</strong>
+                                </label>
+                                <InputSelect id="tipo" class="form-select" @bind-Value="Vehiculo.Tipo">
+                                    <option value="">
+                                        Seleccione un tipo
+                                    </option>
+                                    <option value="Sedan">
+                                        Sedan
+                                    </option>
+                                    <option value="SUV">
+                                        SUV
+                                    </option>
+                                    <option value="Camioneta">
+                                        Camioneta
+                                    </option>
+                                    <option value="Hatchback">
+                                        Hatchback
+                                    </option>
+                                    <option value="Coupé">
+                                        Coupé
+                                    </option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Vehiculo.Tipo)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="combustible" class="form-label">
+                                    <strong>Combustible</strong>
+                                </label>
+                                <InputSelect id="combustible" class="form-select" @bind-Value="Vehiculo.Combustible">
+                                    <option value="">
+                                        Seleccione un combustible
+                                    </option>
+                                    <option value="Gasolina">
+                                        Gasolina
+                                    </option>
+                                    <option value="Gas">
+                                        Gas
+                                    </option>
+                                    <option value="Gas Oil">
+                                        Gas Oil
+                                    </option>
+                                    <option value="Electrico">
+                                        Eléctrico
+                                    </option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Vehiculo.Combustible)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="transmision" class="form-label">
+                                    <strong>Transmisión</strong>
+                                </label>
+                                <InputSelect id="transmision" class="form-select" @bind-Value="Vehiculo.Transmision">
+                                    <option value="">
+                                        Seleccione una transmisión
+                                    </option>
+                                    <option value="Automatico">
+                                        Automático
+                                    </option>
+                                    <option value="Manual">
+                                        Manual
+                                    </option>
+                                    <option value="Hibrido">
+                                        Híbrido
+                                    </option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Vehiculo.Transmision)" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5 d-flex flex-column gap-3">
+                        <h6 class="border-bottom pb-2 mb-0">
+                            Fotografía
+                        </h6>
+                        <label for="fotos" class="form-label">
+                            <strong>Seleccionar fotos</strong>
+                        </label>
+                        <InputFile id="fotos"
+                                   class="form-control"
+                                   accept="image/*"
+                                   multiple
+                                   OnChange="SeleccionarFotos" />
+                        <small class="text-secondary">Puedes elegir hasta 8 fotos. Cada una puede pesar hasta 5 MB.</small>
+                        @if (FotosSeleccionadas.Count > 0)
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var foto in FotosSeleccionadas)
+                                {
+                                    <li class="list-group-item px-0 py-1"><i class="bi bi-image me-2"></i>@foto.Name</li>
+                                }
+                            </ul>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(MensajeImagen))
+                        {
+                            <div class="alert alert-warning mb-0">@MensajeImagen</div>
+                        }
+                        <div class="ratio ratio-16x9 border rounded overflow-hidden">
+                            @if (!string.IsNullOrWhiteSpace(Vehiculo.Foto))
+                            {
+                                <img src="@Vehiculo.Foto" alt="Vista previa del vehículo" class="w-100 h-100 object-fit-cover" />
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center justify-content-center text-secondary">
+                                    <i class="bi bi-image fs-1"></i>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer d-flex gap-2">
+                <button type="submit" 
+                        class="btn btn-primary">
+                    <i class="bi bi-plus"></i>
+                    Crear
+                </button>
+                <a href="/Vehiculos/Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private Vehiculos Vehiculo { get; set; } = new() { Ano = DateTime.Now.Year, Estado = "Disponible" };
+    private List<Modelos> TodosModelos { get; set; } = new();
+    private List<Modelos> ModelosDeMarca { get; set; } = new();
+    private List<string> Marcas { get; set; } = new();
+    private string MarcaSeleccionada { get; set; } = "";
+    private string Mensaje { get; set; } = "";
+    private string MensajeImagen { get; set; } = "";
+    private List<FotoSeleccionada> FotosSeleccionadas { get; set; } = new();
+
+    private sealed record FotoSeleccionada(string Name, string Extension, byte[] Contenido);
+
+    protected override async Task OnInitializedAsync()
+    {
+        ModelosNotifier.Changed += ModelosCambiaron;
+        await RecargarModelos();
+    }
+
+    private async Task RecargarModelos()
+    {
+        var modeloSeleccionado = Vehiculo.ModeloId;
+        TodosModelos = (await ModeloService.GetList(m => m.Activo)).Value;
+        Marcas = TodosModelos.Select(m => m.Marca).Distinct().OrderBy(m => m).ToList();
+
+        var modeloActual = TodosModelos.FirstOrDefault(m => m.ModeloId == modeloSeleccionado);
+        if (modeloActual is not null)
+        {
+            MarcaSeleccionada = modeloActual.Marca;
+        }
+        else if (modeloSeleccionado != 0)
+        {
+            Vehiculo.ModeloId = 0;
+        }
+
+        ModelosDeMarca = TodosModelos
+            .Where(m => string.Equals(m.Marca, MarcaSeleccionada, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(m => m.Nombre)
+            .ToList();
+    }
+
+    private void ModelosCambiaron()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await RecargarModelos();
+            StateHasChanged();
+        });
+    }
+
+    private void CambiarMarca()
+    {
+        Vehiculo.ModeloId = 0;
+        ModelosDeMarca = TodosModelos
+            .Where(m => string.Equals(m.Marca, MarcaSeleccionada, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(m => m.Nombre)
+            .ToList();
+    }
+
+    private async Task SeleccionarFotos(InputFileChangeEventArgs e)
+    {
+        MensajeImagen = "";
+        FotosSeleccionadas.Clear();
+        try
+        {
+            var archivos = e.GetMultipleFiles(100);
+            if (archivos.Count > 8)
+            {
+                MensajeImagen = "Solo puedes seleccionar hasta 8 fotos. Se tomarán las primeras 8.";
+                archivos = archivos.Take(8).ToArray();
+            }
+
+            foreach (var archivo in archivos)
+            {
+                if (archivo.Size > 5 * 1024 * 1024)
+                {
+                    MensajeImagen = $"{archivo.Name} supera el límite de 5 MB y no se agregó.";
+                    continue;
+                }
+
+                var extension = Path.GetExtension(archivo.Name).ToLowerInvariant();
+                if (extension is not ".jpg" and not ".jpeg" and not ".png" and not ".webp" and not ".avif")
+                {
+                    MensajeImagen = $"{archivo.Name} no es un formato permitido (JPG, PNG, WEBP o AVIF).";
+                    continue;
+                }
+
+                await using var origen = archivo.OpenReadStream(5 * 1024 * 1024);
+                using var contenido = new MemoryStream();
+                await origen.CopyToAsync(contenido);
+                FotosSeleccionadas.Add(new(archivo.Name, extension, contenido.ToArray()));
+            }
+
+            if (archivos.Count == 0)
+            {
+                MensajeImagen = "No se seleccionaron fotos.";
+            }
+            else if (FotosSeleccionadas.Count > 0 && string.IsNullOrWhiteSpace(MensajeImagen))
+            {
+                MensajeImagen = $"Se cargaron {FotosSeleccionadas.Count} foto(s).";
+            }
+        }
+        catch (Exception)
+        {
+            FotosSeleccionadas.Clear();
+            MensajeImagen = "No se pudieron leer las fotos seleccionadas. Intenta elegirlas otra vez.";
+        }
+    }
+
+    private async Task<List<string>> GuardarFotosAsync()
+    {
+        var carpeta = Path.Combine(Environment.WebRootPath, "uploads", "vehiculos");
+        Directory.CreateDirectory(carpeta);
+        var rutas = new List<string>();
+
+        foreach (var foto in FotosSeleccionadas)
+        {
+            var nombre = $"{Guid.NewGuid():N}{foto.Extension}";
+            var ruta = Path.Combine(carpeta, nombre);
+            await File.WriteAllBytesAsync(ruta, foto.Contenido);
+            rutas.Add($"/uploads/vehiculos/{nombre}");
+        }
+
+        return rutas;
+    }
+
+    private async Task Guardar()
+    {
+        Mensaje = "";
+        Vehiculo.Matricula = Vehiculo.Matricula.Trim().ToUpperInvariant();
+
+        if (Vehiculo.ModeloId == 0)
+        {
+            Mensaje = "Seleccione una marca y un modelo.";
+            return;
+        }
+
+        if (await VehiculoService.ExisteMatricula(Vehiculo.Matricula))
+        {
+            Mensaje = "Ya existe un vehículo con esa matrícula.";
+            return;
+        }
+
+        try
+        {
+            var rutasFotos = await GuardarFotosAsync();
+            Vehiculo.Foto = rutasFotos.Count == 0
+                ? ""
+                : System.Text.Json.JsonSerializer.Serialize(rutasFotos);
+            await VehiculoService.Guardar(Vehiculo);
+        }
+        catch (Exception)
+        {
+            Mensaje = "No se pudieron guardar las fotos. Revisa los archivos e inténtalo de nuevo.";
+            return;
+        }
+        Navigation.NavigateTo("/Vehiculos/Index");
+    }
+
+    public void Dispose()
+    {
+        ModelosNotifier.Changed -= ModelosCambiaron;
+    }
+}

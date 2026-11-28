@@ -8,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddBlazorBootstrap();
 builder.Services.AddScoped<VehiculosServices>();
+builder.Services.AddScoped<ModelosServices>();
+builder.Services.AddSingleton<ModelosActualizadosNotifier>();
 builder.Services.AddScoped<ProveedoresServices>();
 builder.Services.AddScoped<ClientesServices>();
 builder.Services.AddScoped<RepuestosServices>();
@@ -23,6 +25,21 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
+// Mantiene el esquema de la base de datos sincronizado con las migraciones
+// antes de que las páginas consulten tablas nuevas, como ProveedoresRepuestos.
+try
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var contexto = scope.ServiceProvider.GetRequiredService<Contexto>();
+    await contexto.Database.MigrateAsync();
+}
+catch (Exception ex)
+{
+    // La aplicación puede iniciar para mostrar la página, pero el error queda
+    // registrado con el detalle necesario si SQL Server no está disponible.
+    app.Logger.LogError(ex, "No se pudieron aplicar las migraciones de la base de datos.");
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -33,6 +50,24 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.Value?.EndsWith(".avif", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        context.Response.OnStarting(() =>
+        {
+            if (context.Response.StatusCode == StatusCodes.Status200OK)
+            {
+                context.Response.ContentType = "image/avif";
+            }
+
+            return Task.CompletedTask;
+        });
+    }
+
+    await next();
+});
+app.UseStaticFiles();
 app.UseAntiforgery();
 
 app.MapStaticAssets();

@@ -1,6 +1,5 @@
 @page "/Repuestos/Index"
 
-@rendermode InteractiveServer
 
 @inject RepuestosServices RepuestoService
 
@@ -49,7 +48,8 @@
             </div>
 
             @*Tabla para consultar información de repuestos*@
-            <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+            <div class="table-responsive mt-3">
+            <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-bordered align-middle">
                 <PropertyColumn Property="@(r => r.RepuestoId)" Title="ID" Sortable="true" />
                 <PropertyColumn Property="@(r => r.Nombre)" Title="Nombre" Sortable="true"></PropertyColumn>
                 <PropertyColumn Property="@(r => r.Descripcion)" Title="Descripción" Sortable="true" />
@@ -72,7 +72,7 @@
 
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
-                    <div class="d-flex gap-2">
+                    <div class="d-flex flex-nowrap gap-2">
                         <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId">
                             <i class="bi bi-eye"></i>
                             Consultar
@@ -159,6 +159,7 @@
                     </div>
                 </TemplateColumn>
             </QuickGrid>
+            </div>
         </div>
 
         @*Footer*@

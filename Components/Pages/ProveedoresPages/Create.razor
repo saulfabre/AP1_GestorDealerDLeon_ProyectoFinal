@@ -1,6 +1,5 @@
 @page "/Proveedores/Create"
 
-@rendermode InteractiveServer
 
 @inject ProveedoresServices ProveedorService
 @inject NavigationManager Navigation
@@ -10,6 +9,13 @@
 <EditForm Model="Proveedor" OnValidSubmit="Guardar">
 
     <DataAnnotationsValidator />
+
+    @if (!string.IsNullOrWhiteSpace(Mensaje))
+    {
+        <div class="container mt-3">
+            <div class="alert alert-danger mb-0" role="alert">@Mensaje</div>
+        </div>
+    }
 
     @*Encabezado de la creación de proveedores*@
     <div class="container">
@@ -91,11 +97,25 @@
 @code
 {
     public Proveedores Proveedor { get; set; } = new();
+    private string Mensaje { get; set; } = "";
 
     private async Task Guardar()
     {
-        await ProveedorService.Guardar(Proveedor);
-        Proveedor = new();
-        Navigation.NavigateTo("/Proveedores/Index");
+        Mensaje = "";
+        try
+        {
+            var resultado = await ProveedorService.Guardar(Proveedor);
+            if (!resultado.IsSuccess || Proveedor.ProveedorId <= 0)
+            {
+                Mensaje = "No se pudo guardar el proveedor.";
+                return;
+            }
+
+            Navigation.NavigateTo("/Proveedores/Index");
+        }
+        catch (Exception)
+        {
+            Mensaje = "No se pudo guardar. Comprueba que SQL Server (LocalDB) esté disponible y que las migraciones estén aplicadas.";
+        }
     }
 }
