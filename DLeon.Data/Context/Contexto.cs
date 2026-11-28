@@ -1,81 +1,92 @@
+using DLeon.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DLeon.Data.Context;
 
-public class Contexto : DbContext
+public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
 {
-    public Contexto(DbContextOptions<Contexto> options) : base(options)
-    {
-    }
-
-    public DbSet<Vehiculos> Vehiculos { get; set; }
-    public DbSet<Proveedores> Proveedores { get; set; }
-    public DbSet<Clientes> Clientes { get; set; }
-    public DbSet<Repuestos> Repuestos { get; set; }
-    public DbSet<ComprasRepuestos> ComprasRepuestos { get; set; }
-    public DbSet<ComprasRepuestosDetalles> ComprasRepuestosDetalles { get; set; }
-    public DbSet<VentasRepuestos> VentasRepuestos { get; set; }
-    public DbSet<VentasRepuestosDetalles> VentasRepuestosDetalles { get; set; }
-    public DbSet<Models.Modelos> Modelos => Set<Models.Modelos>();
-    public DbSet<Models.Vehiculos> Vehiculos => Set<Models.Vehiculos>();
-    public DbSet<Models.Proveedores> Proveedores => Set<Models.Proveedores>();
-    public DbSet<Models.Repuestos> Repuestos => Set<Models.Repuestos>();
-    public DbSet<Models.Clientes> Clientes => Set<Models.Clientes>();
-    public DbSet<Models.ComprasRepuestos> ComprasRepuestos => Set<Models.ComprasRepuestos>();
-    public DbSet<Models.ComprasRepuestosDetalles> ComprasRepuestosDetalles => Set<Models.ComprasRepuestosDetalles>();
+    public DbSet<Modelos> Modelos => Set<Modelos>();
+    public DbSet<Vehiculos> Vehiculos => Set<Vehiculos>();
+    public DbSet<Proveedores> Proveedores => Set<Proveedores>();
+    public DbSet<Repuestos> Repuestos => Set<Repuestos>();
+    public DbSet<Clientes> Clientes => Set<Clientes>();
+    public DbSet<ComprasRepuestos> ComprasRepuestos => Set<ComprasRepuestos>();
+    public DbSet<ComprasRepuestosDetalles> ComprasRepuestosDetalles => Set<ComprasRepuestosDetalles>();
+    public DbSet<VentasRepuestos> VentasRepuestos => Set<VentasRepuestos>();
+    public DbSet<VentasRepuestosDetalles> VentasRepuestosDetalles => Set<VentasRepuestosDetalles>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Models.Modelos>()
-            .HasIndex(m => new { m.Marca, m.Nombre })
+        modelBuilder.Entity<Modelos>()
+            .HasIndex(modelo => new { modelo.Marca, modelo.Nombre })
             .IsUnique();
 
-        modelBuilder.Entity<Models.Vehiculos>()
-            .HasIndex(v => v.Matricula)
+        modelBuilder.Entity<Vehiculos>()
+            .HasIndex(vehiculo => vehiculo.Matricula)
             .IsUnique();
 
-        modelBuilder.Entity<Models.Vehiculos>()
-            .Property(v => v.Precio)
+        modelBuilder.Entity<Vehiculos>()
+            .Property(vehiculo => vehiculo.Precio)
             .HasPrecision(18, 2);
 
-        modelBuilder.Entity<Models.Repuestos>()
-            .Property(r => r.PrecioVenta)
+        modelBuilder.Entity<Repuestos>()
+            .Property(repuesto => repuesto.PrecioVenta)
             .HasPrecision(18, 2);
 
-        modelBuilder.Entity<Models.ComprasRepuestos>()
-            .Property(c => c.NumeroFactura)
+        modelBuilder.Entity<ComprasRepuestos>()
+            .Property(compra => compra.NumeroFactura)
             .HasMaxLength(50);
 
-        modelBuilder.Entity<Models.ComprasRepuestos>()
-            .Property(c => c.Observacion)
+        modelBuilder.Entity<ComprasRepuestos>()
+            .Property(compra => compra.Observacion)
             .HasMaxLength(500);
 
-        modelBuilder.Entity<Models.ComprasRepuestos>()
-            .Property(c => c.Total)
+        modelBuilder.Entity<ComprasRepuestos>()
+            .Property(compra => compra.Total)
             .HasPrecision(18, 2);
 
-        modelBuilder.Entity<Models.ComprasRepuestosDetalles>()
-            .Property(d => d.Precio)
+        modelBuilder.Entity<ComprasRepuestosDetalles>()
+            .Property(detalle => detalle.Precio)
             .HasPrecision(18, 2);
 
-        modelBuilder.Entity<Models.ComprasRepuestos>()
-            .HasOne(c => c.Proveedor)
+        modelBuilder.Entity<VentasRepuestos>()
+            .Property(venta => venta.Total)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<VentasRepuestosDetalles>()
+            .Property(detalle => detalle.Precio)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<ComprasRepuestos>()
+            .HasOne(compra => compra.Proveedor)
             .WithMany()
-            .HasForeignKey(c => c.ProveedorId)
+            .HasForeignKey(compra => compra.ProveedorId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<Models.ComprasRepuestosDetalles>()
-            .HasOne(d => d.Repuesto)
+        modelBuilder.Entity<ComprasRepuestosDetalles>()
+            .HasOne(detalle => detalle.Repuesto)
             .WithMany()
-            .HasForeignKey(d => d.RepuestoId)
+            .HasForeignKey(detalle => detalle.RepuestoId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<Models.Vehiculos>()
-            .HasOne(v => v.Modelo)
-            .WithMany(m => m.Vehiculos)
-            .HasForeignKey(v => v.ModeloId)
+        modelBuilder.Entity<VentasRepuestos>()
+            .HasOne(venta => venta.Cliente)
+            .WithMany()
+            .HasForeignKey(venta => venta.ClienteId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<VentasRepuestosDetalles>()
+            .HasOne(detalle => detalle.Repuesto)
+            .WithMany()
+            .HasForeignKey(detalle => detalle.RepuestoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Vehiculos>()
+            .HasOne(vehiculo => vehiculo.Modelo)
+            .WithMany(modelo => modelo.Vehiculos)
+            .HasForeignKey(vehiculo => vehiculo.ModeloId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
