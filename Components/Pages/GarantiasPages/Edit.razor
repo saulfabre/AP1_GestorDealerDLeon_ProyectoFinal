@@ -35,7 +35,7 @@
                                 else
                                 {
                                     <span>
-                                        @VentaSeleccionada.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Vehiculo?.Modelo?.Nombre
+                                        @VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
                                         — @VentaSeleccionada.Cliente?.Nombre — @VentaSeleccionada.Fecha.ToShortDateString()
                                     </span>
                                 }
@@ -47,15 +47,15 @@
                                     @foreach (var venta in Ventas)
                                     {
                                         <button type="button" class="dropdown-item d-flex align-items-center gap-2"
-                                                @onclick="@(() => { Garantia.VentaId = venta.VentaId; ListaVentasAbierta = false; })">
-                                            @if (!string.IsNullOrWhiteSpace(venta.Vehiculo?.Foto))
+                                                @onclick="@(() => { Garantia.VentaVehiculoId = venta.VentaVehiculoId; ListaVentasAbierta = false; })">
+                                            @if (!string.IsNullOrWhiteSpace(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
                                             {
-                                                <img src="@venta.Vehiculo.Foto" alt="" class="rounded"
+                                                <img src="@venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto" alt="" class="rounded"
                                                      style="width: 48px; height: 48px; object-fit: cover;" />
                                             }
                                             <span>
                                                 <span class="d-block fw-semibold">
-                                                    @venta.Vehiculo?.Modelo?.Marca @venta.Vehiculo?.Modelo?.Nombre
+                                                    @venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
                                                 </span>
                                                 <span class="small text-muted">
                                                     @venta.Cliente?.Nombre · @venta.Fecha.ToShortDateString()
@@ -66,20 +66,20 @@
                                 </div>
                             }
                         </div>
-                        <ValidationMessage For="@(() => Garantia.VentaId)" />
+                        <ValidationMessage For="@(() => Garantia.VentaVehiculoId)" />
 
                         @if (VentaSeleccionada != null)
                         {
                             @*Venta seleccionada*@
                             <div class="border rounded p-2 mt-2 d-flex align-items-center gap-3">
-                                @if (!string.IsNullOrWhiteSpace(VentaSeleccionada.Vehiculo?.Foto))
+                                @if (!string.IsNullOrWhiteSpace(VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
                                 {
-                                    <img src="@VentaSeleccionada.Vehiculo.Foto" alt="" class="rounded"
+                                    <img src="@VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Foto" alt="" class="rounded"
                                          style="width: 64px; height: 64px; object-fit: cover;" />
                                 }
                                 <div>
                                     <strong>
-                                        @VentaSeleccionada.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Vehiculo?.Modelo?.Nombre
+                                        @VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
                                     </strong>
                                     <div>@VentaSeleccionada.Cliente?.Nombre</div>
                                     <div class="small text-muted">Venta del @VentaSeleccionada.Fecha.ToShortDateString()</div>
@@ -175,12 +175,21 @@ else
     public bool ListaVentasAbierta { get; set; }
 
     private VentasVehiculos? VentaSeleccionada =>
-        Ventas.FirstOrDefault(venta => venta.VentaId == Garantia?.VentaId);
+        Ventas.FirstOrDefault(v => v.VentaVehiculoId == Garantia?.VentaVehiculoId);
 
     protected override async Task OnInitializedAsync()
     {
-        Garantia = (await GarantiaService.Buscar(GarantiaId)).Value;
-        Ventas = (await VentaService.GetList(venta => true)).Value;
+        var garantiaResult = await GarantiaService.Buscar(GarantiaId);
+        if (garantiaResult.IsSuccess)
+        {
+            Garantia = garantiaResult.Value;
+        }
+
+        var ventasResult = await VentaService.GetList(v => true);
+        if (ventasResult.IsSuccess)
+        {
+            Ventas = ventasResult.Value;
+        }
     }
 
     private async Task Editar()
@@ -190,8 +199,11 @@ else
             return;
         }
 
-        await GarantiaService.Guardar(Garantia);
-        Navigation.NavigateTo("/Garantias/Index");
+        var resultado = await GarantiaService.Guardar(Garantia);
+        if (resultado.IsSuccess)
+        {
+            Navigation.NavigateTo("/Garantias/Index");
+        }
     }
 
     private async Task Eliminar()
@@ -201,7 +213,10 @@ else
             return;
         }
 
-        await GarantiaService.Eliminar(Garantia.GarantiaId);
-        Navigation.NavigateTo("/Garantias/Index");
+        var resultado = await GarantiaService.Eliminar(Garantia.GarantiaId);
+        if (resultado.IsSuccess)
+        {
+            Navigation.NavigateTo("/Garantias/Index");
+        }
     }
 }
