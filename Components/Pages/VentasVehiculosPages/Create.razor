@@ -1,0 +1,220 @@
+@page "/VentasVehiculos/Create"
+@rendermode InteractiveServer
+
+@inject VentasVehiculosServices VentaService
+@inject ClientesServices ClienteService
+@inject NavigationManager Navigation
+
+<PageTitle>Registrar venta de vehículos</PageTitle>
+
+<EditForm Model="Venta" OnValidSubmit="Guardar" FormName="CrearVentaVehiculos">
+    <DataAnnotationsValidator />
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header"><h5 class="mb-0">Registrar venta de vehículos</h5></div>
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(Mensaje))
+                {
+                    <div class="alert alert-danger">@Mensaje</div>
+                }
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="cliente" class="form-label"><strong>Cliente</strong></label>
+                        <InputSelect id="cliente" class="form-select" @bind-Value="Venta.ClienteId">
+                            <option value="0">Seleccione un cliente</option>
+                            @foreach (var cliente in Clientes)
+                            {
+                                <option value="@cliente.ClienteId">@cliente.Nombre</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => Venta.ClienteId)" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="fecha" class="form-label"><strong>Fecha</strong></label>
+                        <InputDate id="fecha" class="form-control" @bind-Value="Venta.Fecha" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="factura" class="form-label"><strong>N.º de factura</strong></label>
+                        <input id="factura" class="form-control" value="@Venta.NumeroFactura" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="observacion" class="form-label"><strong>Observación</strong></label>
+                        <InputText id="observacion" class="form-control" @bind-Value="Venta.Observacion" />
+                    </div>
+                </div>
+
+                <div class="border rounded p-3 mt-4">
+                    <h6>Vehículos de la venta</h6>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-6">
+                            <label for="vehiculo" class="form-label mb-1">Vehículo</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:72px;height:54px">
+                                    @if (VehiculoSeleccionado is { } seleccionado && !string.IsNullOrWhiteSpace(FotoPrincipal(seleccionado.Foto)))
+                                    {
+                                        <img src="@FotoPrincipal(seleccionado.Foto)" alt="@NombreVehiculo(seleccionado)" class="w-100 h-100 object-fit-cover" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-car-front text-secondary fs-3" aria-hidden="true"></i>
+                                    }
+                                </div>
+                            <InputSelect id="vehiculo" class="form-select" @bind-Value="NuevoVehiculoId" @bind-Value:after="ActualizarPrecio">
+                                <option value="0">Seleccione un vehículo disponible</option>
+                                @foreach (var vehiculo in VehiculosDisponibles.Where(v => Venta.Detalles.All(d => d.VehiculoId != v.VehiculoId)))
+                                {
+                                    <option value="@vehiculo.VehiculoId">@NombreVehiculo(vehiculo) — Existencia: @vehiculo.Cantidad</option>
+                                }
+                            </InputSelect>
+                            </div>
+                        </div>
+                        <div class="col-lg-2">
+                            <label for="precio" class="form-label mb-1">Precio unitario</label>
+                            @* Este precio solo se usa al agregar una línea. Al quedar en cero tras agregar,
+                               no debe bloquear el envío del formulario: se valida en AgregarDetalle. *@
+                            <InputNumber id="precio" class="form-control" @bind-Value="NuevoPrecio" min="0" step="0.01" />
+                        </div>
+                        <div class="col-lg-2">
+                            <label for="cantidad" class="form-label mb-1">Cantidad</label>
+                            <InputNumber id="cantidad" class="form-control" @bind-Value="NuevaCantidad" min="1" max="@(VehiculoSeleccionado?.Cantidad ?? 1)" />
+                        </div>
+                        <div class="col-lg-2 d-grid">
+                            <label class="form-label mb-1" aria-hidden="true">&nbsp;</label>
+                            <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle">Agregar</button>
+                        </div>
+                    </div>
+
+                    @if (Venta.Detalles.Count == 0)
+                    {
+                        <p class="text-muted mt-3 mb-0">Agregue al menos un vehículo.</p>
+                    }
+                    @foreach (var detalle in Venta.Detalles)
+                    {
+                        var vehiculo = VehiculosDisponibles.FirstOrDefault(v => v.VehiculoId == detalle.VehiculoId);
+                        <div class="border-bottom py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (vehiculo is not null)
+                                {
+                                    <div class="border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:72px;height:54px">
+                                        @if (!string.IsNullOrWhiteSpace(FotoPrincipal(vehiculo.Foto)))
+                                        {
+                                            <img src="@FotoPrincipal(vehiculo.Foto)" alt="@NombreVehiculo(vehiculo)" class="w-100 h-100 object-fit-cover" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-car-front text-secondary fs-3" aria-hidden="true"></i>
+                                        }
+                                    </div>
+                                }
+                                <div class="flex-grow-1">
+                                    <strong>@(vehiculo is null ? $"Vehículo #{detalle.VehiculoId}" : NombreVehiculo(vehiculo))</strong>
+                                    <div class="small text-muted">Matrícula: @vehiculo?.Matricula · Existencia: @vehiculo?.Cantidad</div>
+                                </div>
+                                <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => QuitarDetalle(detalle)">Quitar</button>
+                            </div>
+                            <div class="row g-3 mt-1 align-items-end">
+                                <div class="col-md-6"><label class="form-label">Precio unitario</label><InputNumber class="form-control" @bind-Value="detalle.Precio" min="0.01" step="0.01" /></div>
+                                <div class="col-md-6"><label class="form-label">Cantidad (máximo @vehiculo?.Cantidad)</label><InputNumber class="form-control" @bind-Value="detalle.Cantidad" min="1" max="@vehiculo?.Cantidad" /></div>
+                            </div>
+                            <div class="text-end mt-2">Subtotal: <strong>RD$ @((detalle.Cantidad * detalle.Precio).ToString("N2"))</strong></div>
+                        </div>
+                    }
+                    <div class="text-end mt-3"><strong>Total: RD$ @Venta.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2")</strong></div>
+                </div>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Guardar venta</button>
+                <a href="/VentasVehiculos/Index" class="btn btn-outline-secondary">Volver</a>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private VentasVehiculos Venta { get; set; } = new();
+    private List<Clientes> Clientes { get; set; } = new();
+    private List<Vehiculos> VehiculosDisponibles { get; set; } = new();
+    private int NuevoVehiculoId { get; set; }
+    private int NuevaCantidad { get; set; } = 1;
+    private decimal NuevoPrecio { get; set; }
+    private string Mensaje { get; set; } = "";
+    private Vehiculos? VehiculoSeleccionado => VehiculosDisponibles.FirstOrDefault(v => v.VehiculoId == NuevoVehiculoId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var clientes = await ClienteService.GetList(cliente => cliente.Activo);
+        if (clientes.IsSuccess) Clientes = clientes.Value;
+        var vehiculos = await VentaService.GetVehiculosDisponibles();
+        if (vehiculos.IsSuccess) VehiculosDisponibles = vehiculos.Value;
+        try
+        {
+            Venta.NumeroFactura = await VentaService.ObtenerSiguienteNumeroFacturaAsync();
+        }
+        catch
+        {
+            Mensaje = "No se pudo generar el número de factura. Compruebe que las migraciones estén aplicadas.";
+        }
+    }
+
+    private static string NombreVehiculo(Vehiculos vehiculo) =>
+        $"{vehiculo.Modelo?.Marca} {vehiculo.Modelo?.Nombre} {vehiculo.Ano} - {vehiculo.Matricula}";
+
+    private static string FotoPrincipal(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor)) return "";
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<string>>(valor)?.FirstOrDefault() ?? valor; }
+        catch (System.Text.Json.JsonException) { return valor; }
+    }
+
+    private void ActualizarPrecio()
+    {
+        NuevoPrecio = VehiculoSeleccionado?.Precio ?? 0;
+        NuevaCantidad = 1;
+    }
+
+    private void AgregarDetalle()
+    {
+        Mensaje = "";
+        var vehiculo = VehiculoSeleccionado;
+        if (vehiculo == null || Venta.Detalles.Any(detalle => detalle.VehiculoId == vehiculo.VehiculoId)
+            || NuevoPrecio <= 0 || NuevaCantidad < 1 || NuevaCantidad > vehiculo.Cantidad)
+        {
+            Mensaje = "Seleccione un vehículo disponible e indique una cantidad dentro de la existencia.";
+            return;
+        }
+
+        Venta.Detalles.Add(new VentasVehiculosDetalles
+        {
+            VehiculoId = vehiculo.VehiculoId,
+            Cantidad = NuevaCantidad,
+            Precio = NuevoPrecio
+        });
+        NuevoVehiculoId = 0;
+        NuevoPrecio = 0;
+        NuevaCantidad = 1;
+    }
+
+    private void QuitarDetalle(VentasVehiculosDetalles detalle) => Venta.Detalles.Remove(detalle);
+
+    private async Task Guardar()
+    {
+        Mensaje = "";
+        if (Venta.Detalles.Count == 0)
+        {
+            Mensaje = "Agregue al menos un vehículo a la venta.";
+            return;
+        }
+
+        if (Venta.Detalles.Any(detalle => detalle.Cantidad < 1 || detalle.Precio <= 0
+            || VehiculosDisponibles.FirstOrDefault(v => v.VehiculoId == detalle.VehiculoId) is not { } vehiculo
+            || detalle.Cantidad > vehiculo.Cantidad))
+        {
+            Mensaje = "La cantidad indicada supera la existencia actual de uno de los vehículos.";
+            return;
+        }
+
+        var resultado = await VentaService.Guardar(Venta);
+        if (resultado.IsSuccess) Navigation.NavigateTo("/VentasVehiculos/Index?resultado=creada");
+        else Mensaje = "No se pudo guardar la venta. Verifique la existencia y el estado de los vehículos.";
+    }
+}

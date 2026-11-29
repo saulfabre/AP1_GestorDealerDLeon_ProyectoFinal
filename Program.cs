@@ -1,4 +1,4 @@
-using AP1_GestorDealer_ProyectoFinal;
+﻿using AP1_GestorDealer_ProyectoFinal;
 using AP1_GestorDealer_ProyectoFinal.Components;
 using DLeon.Data.Context;
 using DLeon.Services;
@@ -10,11 +10,13 @@ builder.Services.AddBlazorBootstrap();
 builder.Services.AddScoped<VehiculosServices>();
 builder.Services.AddScoped<ModelosServices>();
 builder.Services.AddSingleton<ModelosActualizadosNotifier>();
+builder.Services.AddSingleton<InventarioActualizadoNotifier>();
 builder.Services.AddScoped<ProveedoresServices>();
 builder.Services.AddScoped<ClientesServices>();
 builder.Services.AddScoped<RepuestosServices>();
 builder.Services.AddScoped<ComprasRepuestosServices>();
 builder.Services.AddScoped<VentasRepuestosServices>();
+builder.Services.AddScoped<VentasVehiculosServices>();
 builder.Services.AddHostedService<DatabaseMigrationHostedService>();
 
 builder.Services.AddDbContextFactory<Contexto>(options =>

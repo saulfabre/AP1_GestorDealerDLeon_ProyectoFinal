@@ -3,7 +3,9 @@
 @using System.Linq.Expressions
 
 
+@implements IDisposable
 @inject VehiculosServices VehiculoService
+@inject InventarioActualizadoNotifier InventarioNotifier
 
 <PageTitle>Vehículos</PageTitle>
 
@@ -104,6 +106,7 @@
                     <PropertyColumn Property="@(v => v.Ano)" Title="Año" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Matricula)" Title="Matrícula" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Precio)" Title="Precio" Format="N2" Sortable="true" />
+                    <PropertyColumn Property="@(v => v.Cantidad)" Title="Cantidad" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Kilometraje)" Title="Kilometraje" Format="N0" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Tipo)" Title="Tipo" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Combustible)" Title="Combustible" Sortable="true" />
@@ -163,7 +166,25 @@
 
     protected override async Task OnInitializedAsync()
     {
+        InventarioNotifier.Changed += InventarioCambio;
         await Limpiar();
+    }
+
+    private void InventarioCambio()
+    {
+        // Recarga la lista conservando los filtros para que la cantidad sea la misma que en Compras y Modelos.
+        _ = InvokeAsync(async () =>
+        {
+            var todos = await VehiculoService.GetList(v => true);
+            if (todos.IsSuccess) VehiculosDisponibles = todos.Value;
+            await Buscar();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        InventarioNotifier.Changed -= InventarioCambio;
     }
 
     private async Task Limpiar()
