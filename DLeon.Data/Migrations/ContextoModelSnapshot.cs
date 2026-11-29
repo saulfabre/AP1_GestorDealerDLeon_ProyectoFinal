@@ -439,6 +439,11 @@ namespace DLeon.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VentaVehiculoId"));
 
+                    b.Property<string>("ArchivoFactura")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("ClienteId")
                         .HasColumnType("int");
 

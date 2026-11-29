@@ -11,13 +11,14 @@ public class VentasVehiculosServices(
     InventarioActualizadoNotifier inventarioActualizado)
     : IServiceResult<VentasVehiculos, int>
 {
-    public async Task<string> ReservarNumeroFacturaAsync()
+    public async Task<string> ObtenerSiguienteNumeroFacturaAsync()
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-        var siguiente = await contexto.Database
-            .SqlQueryRaw<long>("SELECT NEXT VALUE FOR dbo.NumeroFacturaVehiculoSequence AS [Value]")
-            .SingleAsync();
-        return $"A-{siguiente:D5}";
+        var facturas = await contexto.VentasVehiculos
+            .AsNoTracking()
+            .Select(venta => venta.NumeroFactura)
+            .ToListAsync();
+        return SiguienteNumeroFactura(facturas);
     }
 
     public async Task<Result<VentasVehiculos?>> Buscar(int ventaId)
@@ -132,6 +133,7 @@ public class VentasVehiculosServices(
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         if (!DetallesValidos(venta)) return false;
+        await using var transaccion = await contexto.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
         var ids = venta.Detalles.Select(detalle => detalle.VehiculoId).Distinct().ToArray();
         var vehiculos = await contexto.Vehiculos
@@ -151,10 +153,15 @@ public class VentasVehiculosServices(
             if (vehiculo.Cantidad == 0) vehiculo.Estado = "Vendido";
         }
 
+        var facturas = await contexto.VentasVehiculos
+            .Select(item => item.NumeroFactura)
+            .ToListAsync();
+        venta.NumeroFactura = SiguienteNumeroFactura(facturas);
         venta.Total = venta.Detalles.Sum(detalle => detalle.Cantidad * detalle.Precio);
-        if (string.IsNullOrWhiteSpace(venta.NumeroFactura)) return false;
         contexto.VentasVehiculos.Add(venta);
-        return await contexto.SaveChangesAsync() > 0;
+        var guardada = await contexto.SaveChangesAsync() > 0;
+        if (guardada) await transaccion.CommitAsync();
+        return guardada;
     }
 
     private async Task<bool> Modificar(VentasVehiculos venta)
@@ -199,7 +206,8 @@ public class VentasVehiculosServices(
         contexto.VentasVehiculosDetalles.RemoveRange(existente.Detalles);
         existente.ClienteId = venta.ClienteId;
         existente.Fecha = venta.Fecha;
-        existente.NumeroFactura = venta.NumeroFactura;
+        existente.ArchivoFactura = venta.ArchivoFactura;
+        // El número de factura queda fijo después de generarse al crear la venta.
         existente.Observacion = venta.Observacion;
         existente.Total = venta.Detalles.Sum(detalle => detalle.Cantidad * detalle.Precio);
         foreach (var detalle in venta.Detalles)
@@ -218,11 +226,22 @@ public class VentasVehiculosServices(
 
     private static bool DetallesValidos(VentasVehiculos venta) =>
         venta.ClienteId > 0
+        && !string.IsNullOrWhiteSpace(venta.NumeroFactura)
         && venta.Detalles.Count > 0
         && venta.Detalles.Select(detalle => detalle.VehiculoId).Distinct().Count() == venta.Detalles.Count
         && venta.Detalles.All(detalle => detalle.VehiculoId > 0
             && detalle.Cantidad > 0
             && detalle.Precio > 0);
+
+    private static string SiguienteNumeroFactura(IEnumerable<string> facturas)
+    {
+        var maximo = facturas
+            .Where(factura => factura.StartsWith("A-", StringComparison.OrdinalIgnoreCase))
+            .Select(factura => long.TryParse(factura.AsSpan(2), out var numero) ? numero : 0)
+            .DefaultIfEmpty(0)
+            .Max();
+        return $"A-{maximo + 1:D5}";
+    }
 
     private static bool PuedeVender(Vehiculos vehiculo, int cantidad) =>
         vehiculo.Estado != "Inactivo"
