@@ -71,8 +71,8 @@ body { color: #212529; }
 
 .btn { min-height: 2.375rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .45rem .85rem; font-size: .9rem; line-height: 1.25; border-radius: .375rem; white-space: nowrap; }
 .btn-sm { min-height: 2.125rem; padding: .35rem .7rem; font-size: .85rem; }
-.btn-primary, .btn-warning, .btn-info { color: #fff; background-color: #1b6ec2; border-color: #1861ac; }
-.btn-primary:hover, .btn-warning:hover, .btn-info:hover { color: #fff; background-color: #15599e; border-color: #134f8d; }
+.btn-primary { color: #fff; background-color: #1b6ec2; border-color: #1861ac; }
+.btn-primary:hover { color: #fff; background-color: #15599e; border-color: #134f8d; }
 .btn-danger { color: #fff; }
 
 .form-control, .form-select { min-height: 2.375rem; }
@@ -111,32 +111,19 @@ body { color: #212529; }
 @media (max-width: 640.98px) {
     .card-body > .d-flex.align-items-center.gap-4 > div:first-child, .card-body > .d-flex.align-items-center.gap-4 > div:nth-child(2), .card-body > .d-flex.align-items-end.gap-3 > div:first-child, .card-body > .d-flex.align-items-end.gap-3 > div:nth-child(2) { width: 100%; }
 }
-/* Icon only actions and scrollable QuickGrid columns */
-.btn { width: 2.5rem; min-width: 2.5rem; height: 2.5rem; min-height: 2.5rem; padding: .5rem; gap: 0; flex: 0 0 2.5rem; }
-.btn .bi { font-size: 1.1rem; line-height: 1; }
-.btn-search { color: #1b6ec2; background: transparent; border-color: #1b6ec2; }
-.btn-search:hover, .btn-search:focus-visible { color: #15599e; background: rgba(27, 110, 194, .08); border-color: #15599e; }
-.btn-warning { color: #d99a00; background: transparent; border-color: #e0a800; }
-.btn-warning:hover, .btn-warning:focus-visible { color: #9b7200; background: rgba(255, 193, 7, .12); border-color: #d39e00; }
-.quickgrid-wrap { width: 100%; min-width: 0; overflow-x: auto; }
-.quickgrid-wrap table { width: max-content; min-width: 100%; table-layout: auto; }
-.quickgrid-wrap th { white-space: nowrap; }
-.quickgrid-wrap td { overflow-wrap: anywhere; }
-.quickgrid-wrap .btn { min-width: 2.5rem; }
-.btn-search:hover, .btn-search:focus-visible { color: #15599e; background: transparent; border-color: #15599e; }
-.btn-warning:hover, .btn-warning:focus-visible { color: #9b7200; background: transparent; border-color: #d39e00; }
-
-/* Consistent labeled actions and non-hovering QuickGrid tables */
-.btn { width: auto; min-width: 2.5rem; height: auto; min-height: 2.375rem; padding: .45rem .85rem; gap: .45rem; flex: 0 1 auto; white-space: nowrap; }
-.btn .bi { flex: 0 0 auto; font-size: 1rem; line-height: 1; }
+/* Shared labeled actions and responsive QuickGrid tables */
 .btn-search { color: #1b6ec2; background: transparent; border-color: #1b6ec2; }
 .btn-search:hover, .btn-search:focus-visible { color: #15599e; background: transparent; border-color: #15599e; }
 .btn-warning { color: #b58100; background: transparent; border-color: #e0a800; }
 .btn-warning:hover, .btn-warning:focus-visible { color: #8a6500; background: transparent; border-color: #d39e00; }
-.quickgrid-wrap { width: 100%; min-width: 0; overflow-x: auto; }
+.quickgrid-wrap { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; }
 .quickgrid-wrap table { width: max-content; min-width: 100%; table-layout: auto; }
 .quickgrid-wrap th { white-space: nowrap; }
 .quickgrid-wrap td { overflow-wrap: anywhere; }
 .quickgrid-wrap td:last-child .d-flex { flex-wrap: wrap; align-items: center; gap: .4rem; max-width: 100%; }
 .quickgrid-wrap td:last-child .btn { max-width: 100%; }
+.quickgrid-wrap tbody tr:hover > * {
+    --bs-table-bg-state: var(--bs-table-bg-type, var(--bs-table-bg));
+    --bs-table-color-state: var(--bs-table-color-type, var(--bs-table-color));
+}
 .modal-footer { flex-wrap: wrap; }

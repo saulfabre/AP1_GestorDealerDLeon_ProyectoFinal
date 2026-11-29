@@ -65,7 +65,7 @@
                 </TemplateColumn>
                 <TemplateColumn Title="Opciones">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId" aria-label="Consultar"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId" aria-label="Consultar seguro" title="Consultar seguro"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
                         <a href="@($"/Seguros/Edit/{context.SeguroId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                     </div>
                     <div class="modal fade" id="seguro-@context.SeguroId" tabindex="-1" aria-hidden="true">

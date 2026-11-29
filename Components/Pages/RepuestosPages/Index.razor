@@ -43,9 +43,8 @@
             </div>
 
             @*Tabla para consultar información de repuestos*@
-            <div class="table-responsive mt-3">
-            <div class="quickgrid-wrap">
-            <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-striped table-borderless align-middle">
+            <div class="quickgrid-wrap mt-3">
+                <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-striped table-borderless align-middle">
                 <PropertyColumn Property="@(r => r.RepuestoId)" Title="ID" Sortable="true" />
                 <PropertyColumn Property="@(r => r.Nombre)" Title="Nombre" Sortable="true"></PropertyColumn>
                 <PropertyColumn Property="@(r => r.Descripcion)" Title="Descripción" Sortable="true" />
@@ -68,8 +67,8 @@
 
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
-                    <div class="d-flex flex-nowrap gap-2">
-                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId" aria-label="Consultar"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId" aria-label="Consultar repuesto" title="Consultar repuesto"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
                         <a href="@($"/Repuestos/Edit/{context.RepuestoId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                     </div>
 
@@ -150,7 +149,6 @@
                     </div>
                 </TemplateColumn>
             </QuickGrid>
-            </div>
             </div>
         </div>
 

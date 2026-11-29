@@ -13,7 +13,7 @@
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center py-2">
             <h5 class="mb-0">Consulta de Vehículos</h5>
-            <a href="/Vehiculos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
+            <a href="/Vehiculos/Create" class="btn btn-primary" aria-label="Crear un vehículo" title="Crear un vehículo"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nuevo vehículo</span></a>
         </div>
 
         <div class="card-body">
@@ -78,8 +78,8 @@
                     </select>
                 </div>
                 <div class="w-100 d-flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-search" @onclick="Buscar" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
-                    <button type="button" class="btn btn-outline-secondary" @onclick="Limpiar" aria-label="Restablecer"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Restablecer</span></button>
+                    <button type="button" class="btn btn-search" @onclick="Buscar" aria-label="Buscar vehículos" title="Buscar vehículos"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="Limpiar" aria-label="Restablecer filtros de vehículos" title="Restablecer filtros"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Restablecer</span></button>
                 </div>
             </div>
 
@@ -91,9 +91,8 @@
                 </div>
             }
 
-            <div class="table-responsive">
-                <div class="quickgrid-wrap">
-            <QuickGrid Items="@Vehiculos.AsQueryable()" Class="table table-striped table-borderless align-middle">
+            <div class="quickgrid-wrap">
+                <QuickGrid Items="@Vehiculos.AsQueryable()" Class="table table-striped table-borderless align-middle">
                     <PropertyColumn Property="@(v => v.VehiculoId)" Title="ID" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Modelo!.Marca)" Title="Marca" Sortable="true" />
                     <PropertyColumn Property="@(v => v.Modelo!.Nombre)" Title="Modelo" Sortable="true" />
@@ -112,11 +111,10 @@
                     </TemplateColumn>
                     <TemplateColumn Title="Acciones">
                         <div class="d-flex gap-2">
-                            <a href="@($"/Vehiculos/Edit/{context.VehiculoId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                            <a href="@($"/Vehiculos/Edit/{context.VehiculoId}")" class="btn btn-warning" aria-label="Editar vehículo" title="Editar vehículo"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                         </div>
                     </TemplateColumn>
                 </QuickGrid>
-            </div>
             </div>
         </div>
 

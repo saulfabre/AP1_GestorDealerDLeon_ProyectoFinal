@@ -45,9 +45,8 @@
                 </div>
             </div>
 
-            <div class="table-responsive">
-                <div class="quickgrid-wrap">
-            <QuickGrid Items="@Modelos.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
+            <div class="quickgrid-wrap mt-3">
+                <QuickGrid Items="@Modelos.AsQueryable()" Class="table table-striped table-borderless align-middle">
                     <PropertyColumn Property="@(m => m.ModeloId)" Title="ID" Sortable="true" />
                     <PropertyColumn Property="@(m => m.Marca)" Title="Marca" Sortable="true" />
                     <PropertyColumn Property="@(m => m.Nombre)" Title="Modelo" Sortable="true" />
@@ -63,7 +62,6 @@
                         </div>
                     </TemplateColumn>
                 </QuickGrid>
-            </div>
             </div>
         </div>
 

@@ -49,9 +49,11 @@
                                 <td>@venta.Cliente?.Nombre</td>
                                 <td>@venta.Detalles.Sum(detalle => detalle.Cantidad)</td>
                                 <td>RD$ @venta.Total.ToString("N2")</td>
-                                <td class="text-nowrap">
-                                    <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId" aria-label="Consultar"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
-                                    <a class="btn btn-warning" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId" aria-label="Consultar venta de vehículos" title="Consultar venta de vehículos"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                                        <a class="btn btn-warning" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId" aria-label="Editar venta de vehículos" title="Editar venta de vehículos"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                                    </div>
                                 </td>
                             </tr>
                         }
