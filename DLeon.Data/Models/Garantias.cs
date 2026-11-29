@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DLeon.Data.Models;
 
@@ -7,8 +8,8 @@ public class Garantias
     [Key]
     public int GarantiaId { get; set; }
 
-    [Range(-1, int.MaxValue, ErrorMessage = "Seleccione una venta.")]
-    public int VentaId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una venta.")]
+    public int VentaVehiculoId { get; set; }
 
     [Required(ErrorMessage = "La fecha de inicio es obligatoria.")]
     public DateOnly FechaInicio { get; set; } = DateOnly.FromDateTime(DateTime.Today);
@@ -22,5 +23,6 @@ public class Garantias
     [Required(ErrorMessage = "El estado es obligatorio.")]
     public string Estado { get; set; } = "Vigente";
 
+    [ForeignKey(nameof(VentaVehiculoId))]
     public VentasVehiculos? Venta { get; set; }
 }
