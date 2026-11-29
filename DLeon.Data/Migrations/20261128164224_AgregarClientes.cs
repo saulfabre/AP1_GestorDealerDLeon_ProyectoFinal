@@ -11,23 +11,22 @@ namespace DLeon.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "Clientes",
-                columns: table => new
-                {
-                    ClienteId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Cedula = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Telefono = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Correo = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Direccion = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Clientes", x => x.ClienteId);
-                });
+            migrationBuilder.Sql(
+                """
+                IF OBJECT_ID(N'[dbo].[Clientes]', N'U') IS NULL
+                BEGIN
+                    CREATE TABLE [dbo].[Clientes] (
+                        [ClienteId] int IDENTITY(1,1) NOT NULL,
+                        [Nombre] nvarchar(max) NOT NULL,
+                        [Cedula] nvarchar(max) NOT NULL,
+                        [Telefono] nvarchar(max) NOT NULL,
+                        [Correo] nvarchar(max) NOT NULL,
+                        [Direccion] nvarchar(max) NOT NULL,
+                        [Activo] bit NOT NULL,
+                        CONSTRAINT [PK_Clientes] PRIMARY KEY ([ClienteId])
+                    );
+                END
+                """);
 
             migrationBuilder.CreateTable(
                 name: "VentasRepuestos",
@@ -105,8 +104,18 @@ namespace DLeon.Data.Migrations
             migrationBuilder.DropTable(
                 name: "VentasRepuestos");
 
-            migrationBuilder.DropTable(
-                name: "Clientes");
+            migrationBuilder.Sql(
+                """
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM [dbo].[__EFMigrationsHistory]
+                    WHERE [MigrationId] = N'20261128174021_AgregarClientes'
+                )
+                AND OBJECT_ID(N'[dbo].[Clientes]', N'U') IS NOT NULL
+                BEGIN
+                    DROP TABLE [dbo].[Clientes];
+                END
+                """);
         }
     }
 }
