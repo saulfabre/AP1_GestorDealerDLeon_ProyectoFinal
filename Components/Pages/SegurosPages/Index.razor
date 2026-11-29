@@ -1,0 +1,141 @@
+@page "/Seguros/Index"
+@rendermode InteractiveServer
+
+@inject SegurosServices SeguroService
+
+<PageTitle>Seguros</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Consulta de Seguros</h5>
+            <a href="/Seguros/Create" class="btn btn-primary"><i class="bi bi-plus"></i> Crear</a>
+        </div>
+        <div class="card-body">
+            <div class="d-flex align-items-end gap-3">
+                <div>
+                    <label class="form-label"><strong>Filtrar por</strong></label>
+                    <select class="form-select" @bind="Filtro">
+                        <option value="Id">Id</option>
+                        <option value="Aseguradora">Aseguradora</option>
+                        <option value="Vehiculo">Vehículo</option>
+                        <option value="Cliente">Cliente</option>
+                        <option value="Cobertura">Cobertura</option>
+                        <option value="Estado">Estado</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label"><strong>Búsqueda</strong></label>
+                    <div class="d-flex gap-2">
+                        <input class="form-control" placeholder="Buscar..." @bind="ValorFiltro" @bind:event="oninput" />
+                        <button class="btn btn-outline-primary" @onclick="Buscar"><i class="bi bi-search"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <QuickGrid Items="@SegurosLista.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+                <PropertyColumn Property="@(seguro => seguro.SeguroId)" Title="ID" Sortable="true" />
+                <PropertyColumn Property="@(seguro => seguro.Aseguradora)" Title="Aseguradora" Sortable="true" />
+                <PropertyColumn Property="@(seguro => seguro.NumeroPoliza)" Title="N.º Póliza" />
+                <PropertyColumn Property="@(seguro => seguro.TipoCobertura)" Title="Cobertura" />
+                <TemplateColumn Title="Vehículo">
+                    @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
+                </TemplateColumn>
+                <TemplateColumn Title="Cliente">@context.Venta?.Cliente?.Nombre</TemplateColumn>
+                <PropertyColumn Property="@(seguro => seguro.FechaInicio)" Title="Inicio" Sortable="true" />
+                <PropertyColumn Property="@(seguro => seguro.FechaFin)" Title="Vencimiento" Sortable="true" />
+                <PropertyColumn Property="@(seguro => seguro.Monto)" Title="Monto" Sortable="true" />
+                <TemplateColumn Title="Estado">
+                    @if (context.Estado == "Vigente") { <span class="badge bg-success">@context.Estado</span> }
+                    else { <span class="badge bg-danger">@context.Estado</span> }
+                </TemplateColumn>
+                <TemplateColumn Title="Opciones">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId">
+                            <i class="bi bi-eye"></i> Consultar
+                        </button>
+                        <a href="@($"/Seguros/Edit/{context.SeguroId}")" class="btn btn-warning">Editar</a>
+                    </div>
+                    <div class="modal fade" id="seguro-@context.SeguroId" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg"><div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Detalle del seguro</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Aseguradora:</strong> @context.Aseguradora</p>
+                                <p><strong>Número de póliza:</strong> @context.NumeroPoliza</p>
+                                <p><strong>Tipo de cobertura:</strong> @context.TipoCobertura</p>
+                                <p><strong>Vehículo:</strong> @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre</p>
+                                <p><strong>Matrícula:</strong> @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Matricula</p>
+                                <p><strong>Cliente:</strong> @context.Venta?.Cliente?.Nombre</p>
+                                <p><strong>Inicio:</strong> @context.FechaInicio.ToShortDateString()</p>
+                                <p><strong>Vencimiento:</strong> @context.FechaFin.ToShortDateString()</p>
+                                <p><strong>Monto:</strong> @context.Monto.ToString("C")</p>
+                                <p><strong>Estado:</strong> @context.Estado</p>
+                                <p class="mb-1"><strong>Observación:</strong></p>
+                                <p class="mb-0">@context.Observacion</p>
+                            </div>
+                            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+                        </div></div>
+                    </div>
+                </TemplateColumn>
+            </QuickGrid>
+        </div>
+        <div class="card-footer"><strong>Cantidad: </strong>@SegurosLista.Count</div>
+    </div>
+</div>
+
+@code {
+    public List<Seguros> SegurosLista { get; set; } = new();
+    public string Filtro { get; set; } = "Id";
+    public string ValorFiltro { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resultado = await SeguroService.GetList(seguro => true);
+        if (resultado.IsSuccess) SegurosLista = resultado.Value;
+    }
+
+    private async Task Buscar()
+    {
+        var valor = ValorFiltro.Trim().ToLower();
+        if (string.IsNullOrEmpty(valor))
+        {
+            var resultado = await SeguroService.GetList(seguro => true);
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+            return;
+        }
+
+        if (Filtro == "Id" && int.TryParse(valor, out var id))
+        {
+            var resultado = await SeguroService.GetList(seguro => seguro.SeguroId == id);
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+        }
+        else if (Filtro == "Aseguradora")
+        {
+            var resultado = await SeguroService.GetList(seguro => seguro.Aseguradora.ToLower().Contains(valor));
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+        }
+        else if (Filtro == "Cobertura")
+        {
+            var resultado = await SeguroService.GetList(seguro => seguro.TipoCobertura.ToLower().Contains(valor));
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+        }
+        else if (Filtro == "Estado")
+        {
+            var resultado = await SeguroService.GetList(seguro => seguro.Estado.ToLower().Contains(valor));
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+        }
+        else if (Filtro == "Cliente")
+        {
+            var resultado = await SeguroService.GetList(seguro => seguro.Venta != null && seguro.Venta.Cliente != null && seguro.Venta.Cliente.Nombre.ToLower().Contains(valor));
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+        }
+        else if (Filtro == "Vehiculo")
+        {
+            var resultado = await SeguroService.GetList(seguro => seguro.Venta != null && seguro.Venta.Detalles.Any(detalle => detalle.Vehiculo != null && detalle.Vehiculo.Modelo != null && (detalle.Vehiculo.Modelo.Marca.ToLower().Contains(valor) || detalle.Vehiculo.Modelo.Nombre.ToLower().Contains(valor))));
+            if (resultado.IsSuccess) SegurosLista = resultado.Value;
+        }
+    }
+}

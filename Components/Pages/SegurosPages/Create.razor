@@ -1,0 +1,130 @@
+@page "/Seguros/Create"
+@rendermode InteractiveServer
+
+@inject SegurosServices SeguroService
+@inject VentasVehiculosServices VentaService
+@inject NavigationManager Navigation
+
+<PageTitle>Crear Seguro</PageTitle>
+
+<EditForm Model="Seguro" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header"><h5 class="mb-0">Crear Seguro</h5></div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Venta</strong></label>
+                    <div class="dropdown position-relative">
+                        <button type="button" class="form-select text-start" @onclick="() => ListaVentasAbierta = !ListaVentasAbierta">
+                            @if (VentaSeleccionada == null)
+                            {
+                                <span class="text-muted">Seleccione una venta</span>
+                            }
+                            else
+                            {
+                                <span>@VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre - @VentaSeleccionada.Cliente?.Nombre - @VentaSeleccionada.Fecha.ToShortDateString()</span>
+                            }
+                        </button>
+                        @if (ListaVentasAbierta)
+                        {
+                            <div class="dropdown-menu show w-100 p-1" style="max-height: 280px; overflow-y: auto;">
+                                @foreach (var venta in Ventas)
+                                {
+                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2" @onclick="@(() => SeleccionarVenta(venta))">
+                                        @if (!string.IsNullOrWhiteSpace(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
+                                        {
+                                            <img src="@venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto" alt="" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" />
+                                        }
+                                        <span>
+                                            <span class="d-block fw-semibold">@venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre</span>
+                                            <span class="small text-muted">@venta.Cliente?.Nombre - @venta.Fecha.ToShortDateString()</span>
+                                        </span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <ValidationMessage For="@(() => Seguro.VentaId)" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Aseguradora</strong></label>
+                        <InputText class="form-control" @bind-Value="Seguro.Aseguradora" />
+                        <ValidationMessage For="@(() => Seguro.Aseguradora)" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Número de póliza</strong></label>
+                        <InputText class="form-control" @bind-Value="Seguro.NumeroPoliza" />
+                        <ValidationMessage For="@(() => Seguro.NumeroPoliza)" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Tipo de cobertura</strong></label>
+                        <InputSelect class="form-select" @bind-Value="Seguro.TipoCobertura">
+                            <option value="Estandar">Estandar</option>
+                            <option value="Semi-Full">Semi-Full</option>
+                            <option value="Full">Full</option>
+                        </InputSelect>
+                        <ValidationMessage For="@(() => Seguro.TipoCobertura)" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Monto</strong></label>
+                        <InputNumber class="form-control" @bind-Value="Seguro.Monto" />
+                        <ValidationMessage For="@(() => Seguro.Monto)" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Fecha de inicio</strong></label>
+                        <InputDate class="form-control" @bind-Value="Seguro.FechaInicio" />
+                        <ValidationMessage For="@(() => Seguro.FechaInicio)" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Fecha de vencimiento</strong></label>
+                        <InputDate class="form-control" @bind-Value="Seguro.FechaFin" />
+                        <ValidationMessage For="@(() => Seguro.FechaFin)" />
+                    </div>
+                </div>
+                <label class="form-label"><strong>Observación</strong></label>
+                <InputTextArea class="form-control" @bind-Value="Seguro.Observacion" />
+                <label class="form-label mt-3"><strong>Estado</strong></label>
+                <InputSelect class="form-select" @bind-Value="Seguro.Estado">
+                    <option value="Vigente">Vigente</option>
+                    <option value="Vencido">Vencido</option>
+                    <option value="Cancelado">Cancelado</option>
+                </InputSelect>
+                <ValidationMessage For="@(() => Seguro.Estado)" />
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-plus"></i> Crear</button>
+                <a href="/Seguros/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    public Seguros Seguro { get; set; } = new();
+    public List<VentasVehiculos> Ventas { get; set; } = new();
+    public bool ListaVentasAbierta { get; set; }
+
+    private VentasVehiculos? VentaSeleccionada =>
+        Ventas.FirstOrDefault(venta => venta.VentaVehiculoId == Seguro.VentaId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resultado = await VentaService.GetList(venta => true);
+        if (resultado.IsSuccess) Ventas = resultado.Value;
+    }
+
+    private void SeleccionarVenta(VentasVehiculos venta)
+    {
+        Seguro.VentaId = venta.VentaVehiculoId;
+        ListaVentasAbierta = false;
+    }
+
+    private async Task Guardar()
+    {
+        var resultado = await SeguroService.Guardar(Seguro);
+        if (resultado.IsSuccess) Navigation.NavigateTo("/Seguros/Index");
+    }
+}

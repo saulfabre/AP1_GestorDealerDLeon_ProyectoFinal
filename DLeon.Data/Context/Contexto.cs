@@ -5,19 +5,21 @@ namespace DLeon.Data.Context;
 
 public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
 {
-    public DbSet<Modelos> Modelos => Set<Modelos>();
-    public DbSet<Vehiculos> Vehiculos => Set<Vehiculos>();
-    public DbSet<Proveedores> Proveedores => Set<Proveedores>();
-    public DbSet<Repuestos> Repuestos => Set<Repuestos>();
-    public DbSet<Clientes> Clientes => Set<Clientes>();
-    public DbSet<ComprasRepuestos> ComprasRepuestos => Set<ComprasRepuestos>();
-    public DbSet<ComprasRepuestosDetalles> ComprasRepuestosDetalles => Set<ComprasRepuestosDetalles>();
-    public DbSet<ComprasVehiculos> ComprasVehiculos => Set<ComprasVehiculos>();
-    public DbSet<ComprasVehiculosDetalles> ComprasVehiculosDetalles => Set<ComprasVehiculosDetalles>();
-    public DbSet<VentasRepuestos> VentasRepuestos => Set<VentasRepuestos>();
-    public DbSet<VentasRepuestosDetalles> VentasRepuestosDetalles => Set<VentasRepuestosDetalles>();
-    public DbSet<VentasVehiculos> VentasVehiculos => Set<VentasVehiculos>();
-    public DbSet<VentasVehiculosDetalles> VentasVehiculosDetalles => Set<VentasVehiculosDetalles>();
+    public DbSet<Modelos> Modelos { get; set; }
+    public DbSet<Vehiculos> Vehiculos { get; set; }
+    public DbSet<Proveedores> Proveedores { get; set; }
+    public DbSet<Repuestos> Repuestos { get; set; }
+    public DbSet<Clientes> Clientes { get; set; }
+    public DbSet<ComprasRepuestos> ComprasRepuestos { get; set; }
+    public DbSet<ComprasRepuestosDetalles> ComprasRepuestosDetalles { get; set; }
+    public DbSet<ComprasVehiculos> ComprasVehiculos { get; set; }
+    public DbSet<ComprasVehiculosDetalles> ComprasVehiculosDetalles { get; set; }
+    public DbSet<VentasRepuestos> VentasRepuestos { get; set; }
+    public DbSet<VentasRepuestosDetalles> VentasRepuestosDetalles { get; set; }
+    public DbSet<VentasVehiculos> VentasVehiculos { get; set; }
+    public DbSet<VentasVehiculosDetalles> VentasVehiculosDetalles { get; set; }
+    public DbSet<Garantias> Garantias { get; set; }
+    public DbSet<Seguros> Seguros { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -160,5 +162,22 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
             .WithMany(modelo => modelo.Vehiculos)
             .HasForeignKey(vehiculo => vehiculo.ModeloId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Garantias>()
+            .HasOne(garantia => garantia.Venta)
+            .WithMany()
+            .HasForeignKey(garantia => garantia.VentaVehiculoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Seguros>()
+            .HasOne(seguro => seguro.Venta)
+            .WithMany()
+            .HasForeignKey(seguro => seguro.VentaId)
+            .HasPrincipalKey(venta => venta.VentaVehiculoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Seguros>()
+            .Property(seguro => seguro.Monto)
+            .HasPrecision(18, 2);
     }
 }

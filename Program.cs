@@ -1,4 +1,4 @@
-﻿using AP1_GestorDealer_ProyectoFinal;
+using AP1_GestorDealer_ProyectoFinal;
 using AP1_GestorDealer_ProyectoFinal.Components;
 using DLeon.Data.Context;
 using DLeon.Services;
@@ -17,6 +17,8 @@ builder.Services.AddScoped<RepuestosServices>();
 builder.Services.AddScoped<ComprasRepuestosServices>();
 builder.Services.AddScoped<VentasRepuestosServices>();
 builder.Services.AddScoped<VentasVehiculosServices>();
+builder.Services.AddScoped<GarantiasServices>();
+builder.Services.AddScoped<SegurosServices>();
 builder.Services.AddHostedService<DatabaseMigrationHostedService>();
 
 builder.Services.AddDbContextFactory<Contexto>(options =>
