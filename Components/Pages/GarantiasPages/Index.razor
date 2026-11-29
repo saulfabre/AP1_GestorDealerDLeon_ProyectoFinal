@@ -1,0 +1,198 @@
+@page "/Garantias/Index"
+
+@rendermode InteractiveServer
+
+@inject GarantiasServices GarantiaService
+
+<PageTitle>Index</PageTitle>
+
+@*Encabezado de la consulta de garantías*@
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+            <h5 class="mb-0">Consulta de Garantías</h5>
+
+            @*Botón para crear una garantía*@
+            <a href="/Garantias/Create" class="btn btn-primary">
+                <i class="bi bi-plus"></i>
+                Crear
+            </a>
+        </div>
+
+        @*Cuerpo de la consulta de garantías*@
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-4">
+                @*Filtrar por*@
+                <div>
+                    <label class="form-label"><strong>Filtrar por</strong></label>
+                    <select class="form-select" @bind="Filtro">
+                        <option value="Id">Id</option>
+                        <option value="Vehiculo">Vehículo</option>
+                        <option value="Cliente">Cliente</option>
+                        <option value="Estado">Estado</option>
+                    </select>
+                </div>
+
+                @*Búsqueda*@
+                <div>
+                    <label class="form-label"><strong>Búsqueda</strong></label>
+                    <div class="d-flex gap-2">
+                        <input type="text" class="form-control" placeholder="Buscar..." @bind="ValorFiltro" />
+
+                        @*Botón Buscar*@
+                        <button class="btn btn-outline-primary" @onclick="Buscar">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            @*Tabla para consultar información de garantías*@
+            <QuickGrid Items="@Garantias.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+                <PropertyColumn Property="@(garantia => garantia.GarantiaId)" Title="ID" Sortable="true" />
+                <TemplateColumn Title="Vehículo">
+                    @context.Venta?.Vehiculo?.Modelo?.Marca @context.Venta?.Vehiculo?.Modelo?.Nombre
+                </TemplateColumn>
+                <TemplateColumn Title="Cliente">
+                    @context.Venta?.Cliente?.Nombre
+                </TemplateColumn>
+                <PropertyColumn Property="@(garantia => garantia.FechaInicio)" Title="Inicio" Sortable="true" />
+                <PropertyColumn Property="@(garantia => garantia.FechaFin)" Title="Vencimiento" Sortable="true" />
+
+                @*Estado*@
+                <TemplateColumn Title="Estado">
+                    @if (context.Estado == "Vigente")
+                    {
+                        <span class="badge bg-success">@context.Estado</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">@context.Estado</span>
+                    }
+                </TemplateColumn>
+
+                @*Opciones*@
+                <TemplateColumn Title="Opciones">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-info"
+                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.GarantiaId">
+                            <i class="bi bi-eye"></i>
+                            Consultar
+                        </button>
+                        <a href="@($"/Garantias/Edit/{context.GarantiaId}")" class="btn btn-warning">Editar</a>
+                    </div>
+
+                    @*Modal de consulta de la garantía*@
+                    <div class="modal fade" id="consultarModal-@context.GarantiaId" tabindex="-1" role="dialog"
+                         aria-labelledby="consultarModalLabel-@context.GarantiaId" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="consultarModalLabel-@context.GarantiaId">
+                                        Detalle de Garantía
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                                        @if (!string.IsNullOrWhiteSpace(context.Venta?.Vehiculo?.Foto))
+                                        {
+                                            <img src="@context.Venta.Vehiculo.Foto"
+                                                 alt="Vehículo @context.Venta.Vehiculo.Modelo?.Nombre"
+                                                 class="rounded" style="width: 180px; height: 140px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="border rounded bg-light d-flex align-items-center justify-content-center"
+                                                 style="width: 180px; height: 140px;">
+                                                <i class="bi bi-image text-secondary fs-1"></i>
+                                            </div>
+                                        }
+
+                                        <div>
+                                            <p class="mb-2">
+                                                <strong>Vehículo:</strong>
+                                                @context.Venta?.Vehiculo?.Modelo?.Marca @context.Venta?.Vehiculo?.Modelo?.Nombre
+                                            </p>
+                                            <p class="mb-2"><strong>Año:</strong> @context.Venta?.Vehiculo?.Ano</p>
+                                            <p class="mb-2"><strong>Matrícula:</strong> @context.Venta?.Vehiculo?.Matricula</p>
+                                            <p class="mb-2"><strong>Cliente:</strong> @context.Venta?.Cliente?.Nombre</p>
+                                            <p class="mb-2"><strong>Celular:</strong> @context.Venta?.Cliente?.Telefono</p>
+                                            <p class="mb-0"><strong>Fecha de venta:</strong> @context.Venta?.Fecha.ToShortDateString()</p>
+                                        </div>
+                                    </div>
+
+                                    <hr />
+                                    <p class="mb-2"><strong>Inicio:</strong> @context.FechaInicio.ToShortDateString()</p>
+                                    <p class="mb-2"><strong>Vencimiento:</strong> @context.FechaFin.ToShortDateString()</p>
+                                    <p class="mb-2"><strong>Estado:</strong> @context.Estado</p>
+                                    <p class="mb-1"><strong>Descripción o cobertura:</strong></p>
+                                    <p class="mb-0">@context.Descripcion</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        Cerrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </TemplateColumn>
+            </QuickGrid>
+        </div>
+
+        @*Footer*@
+        <div class="card-footer">
+            <p class="mb-0"><strong>Cantidad: </strong>@Garantias.Count</p>
+        </div>
+    </div>
+</div>
+
+@code
+{
+    public List<Garantias> Garantias { get; set; } = new();
+
+    public string Filtro = "Id";
+    public string ValorFiltro = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Garantias = (await GarantiaService.GetList(garantia => true)).Value;
+    }
+
+    private async Task Buscar()
+    {
+        if (ValorFiltro.Trim() != "")
+        {
+            if (Filtro == "Id" && int.TryParse(ValorFiltro, out int garantiaId))
+            {
+                Garantias = (await GarantiaService.GetList(garantia => garantia.GarantiaId == garantiaId)).Value;
+            }
+            else if (Filtro == "Vehiculo")
+            {
+                Garantias = (await GarantiaService.GetList(garantia =>
+                    garantia.Venta != null &&
+                    garantia.Venta.Vehiculo != null &&
+                    garantia.Venta.Vehiculo.Modelo != null &&
+                    (garantia.Venta.Vehiculo.Modelo.Marca.ToLower().Contains(ValorFiltro.ToLower()) ||
+                     garantia.Venta.Vehiculo.Modelo.Nombre.ToLower().Contains(ValorFiltro.ToLower())))).Value;
+            }
+            else if (Filtro == "Cliente")
+            {
+                Garantias = (await GarantiaService.GetList(garantia =>
+                    garantia.Venta != null &&
+                    garantia.Venta.Cliente != null &&
+                    garantia.Venta.Cliente.Nombre.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+            else if (Filtro == "Estado")
+            {
+                Garantias = (await GarantiaService.GetList(garantia =>
+                    garantia.Estado.ToLower().Contains(ValorFiltro.ToLower()))).Value;
+            }
+        }
+        else
+        {
+            Garantias = (await GarantiaService.GetList(garantia => true)).Value;
+        }
+    }
+}
