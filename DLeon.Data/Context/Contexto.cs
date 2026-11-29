@@ -19,6 +19,7 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
     public DbSet<VentasVehiculos> VentasVehiculos { get; set; }
     public DbSet<VentasVehiculosDetalles> VentasVehiculosDetalles { get; set; }
     public DbSet<Garantias> Garantias { get; set; }
+    public DbSet<Seguros> Seguros { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -167,5 +168,16 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
             .WithMany()
             .HasForeignKey(garantia => garantia.VentaVehiculoId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Seguros>()
+            .HasOne(seguro => seguro.Venta)
+            .WithMany()
+            .HasForeignKey(seguro => seguro.VentaId)
+            .HasPrincipalKey(venta => venta.VentaVehiculoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Seguros>()
+            .Property(seguro => seguro.Monto)
+            .HasPrecision(18, 2);
     }
 }

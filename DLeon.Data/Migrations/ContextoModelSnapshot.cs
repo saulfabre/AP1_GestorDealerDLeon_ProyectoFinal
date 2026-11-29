@@ -329,6 +329,56 @@ namespace DLeon.Data.Migrations
                     b.ToTable("Repuestos");
                 });
 
+            modelBuilder.Entity("DLeon.Data.Models.Seguros", b =>
+                {
+                    b.Property<int>("SeguroId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SeguroId"));
+
+                    b.Property<string>("Aseguradora")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("FechaFin")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FechaInicio")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("NumeroPoliza")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Observacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TipoCobertura")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VentaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SeguroId");
+
+                    b.HasIndex("VentaId");
+
+                    b.ToTable("Seguros");
+                });
+
             modelBuilder.Entity("DLeon.Data.Models.Vehiculos", b =>
                 {
                     b.Property<int>("VehiculoId")
@@ -612,6 +662,17 @@ namespace DLeon.Data.Migrations
                     b.HasOne("DLeon.Data.Models.VentasVehiculos", "Venta")
                         .WithMany()
                         .HasForeignKey("VentaVehiculoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("DLeon.Data.Models.Seguros", b =>
+                {
+                    b.HasOne("DLeon.Data.Models.VentasVehiculos", "Venta")
+                        .WithMany()
+                        .HasForeignKey("VentaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
