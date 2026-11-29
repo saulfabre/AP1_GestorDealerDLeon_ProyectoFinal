@@ -1,4 +1,4 @@
-﻿
+
 
 @implements IDisposable
 @inject VehiculosServices VehiculoService
@@ -17,7 +17,7 @@
     }
     else
     {
-        <a href="@(VistaCatalogo ? "/Vehiculos/Catalogo" : "/#vehiculos")" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-2 mb-3">
+        <a href="@(VistaCatalogo ? "/Vehiculos/Catalogo" : "/#vehiculos")" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-3">
             <i class="bi bi-arrow-left" aria-hidden="true"></i> @(VistaCatalogo ? "Volver al catálogo" : "Volver a vehículos")
         </a>
 
@@ -91,7 +91,7 @@
                         @if (VistaCatalogo)
                         {
                             <div class="d-flex flex-wrap gap-2 mt-4">
-                                <a href="@($"/Vehiculos/Edit/{Vehiculo.VehiculoId}")" class="btn btn-danger px-4">
+                                <a href="@($"/Vehiculos/Edit/{Vehiculo.VehiculoId}")" class="btn btn-warning px-4">
                                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Editar vehículo
                                 </a>
                                 <a href="/Vehiculos/Catalogo" class="btn btn-outline-secondary px-4">Seguir mirando vehículos</a>
@@ -194,5 +194,3 @@
         InventarioNotifier.Changed -= InventarioCambio;
     }
 }
-
-

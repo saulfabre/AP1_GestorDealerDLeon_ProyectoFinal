@@ -13,7 +13,7 @@
             <h5 class="mb-0">Consulta de Proveedores</h5>
 
             @*Bóton para crear un nuevo proveedor*@
-            <a href="/Proveedores/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
+            <a href="/Proveedores/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Proveedor</span></a>
         </div>
 
         @*Cuerpo de la consulta de proveedores*@
@@ -52,16 +52,13 @@
 
             @*Tabla para consultar información de proveedores*@
             <div class="quickgrid-wrap">
-            <QuickGrid Items="@Proveedores.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
-                <PropertyColumn Property="@(p => p.ProveedorId)" Title="ID" Sortable="true" />
-                <PropertyColumn Property="@(p => p.Nombre)" Title="Nombre" Sortable="true" />
-                <PropertyColumn Property="@(p => p.RNC)" Title="RNC" Sortable="true" />
-                <PropertyColumn Property="@(p => p.Telefono)" Title="Teléfono" Sortable="true" />
-                <PropertyColumn Property="@(p => p.Correo)" Title="Correo" Sortable="true" />
-                <PropertyColumn Property="@(p => p.Direccion)" Title="Dirección" Sortable="true" />
+            <QuickGrid Items="@Proveedores.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                <PropertyColumn Property="@(p => p.ProveedorId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(p => p.Nombre)" Title="Nombre" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(p => p.RNC)" Title="RNC" Sortable="true" Class="px-2 py-2" />
 
                 @*Estados*@
-                <TemplateColumn Title="Estado">
+                <TemplateColumn Title="Estado" Class="px-2 py-2">
                     @if (context.Activo)
                     {
                         <span class="badge bg-success">Activo</span>
@@ -73,13 +70,13 @@
                 </TemplateColumn>
 
                 @*Opciones*@
-                <TemplateColumn Title="Opciones">
+                <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-info" aria-label="Catálogo"
+                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" aria-label="Consultar proveedor" title="Consultar proveedor"
                                 data-bs-toggle="modal" data-bs-target="#catalogoModal-@context.ProveedorId"
                                 @onclick="() => RepuestosSeleccionados.Clear()">
-                            <i class="bi bi-collection" aria-hidden="true"></i><span>Catálogo</span></button>
-                        <a href="@($"/Proveedores/Edit/{context.ProveedorId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                            <i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <a href="@($"/Proveedores/Edit/{context.ProveedorId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
                     </div>
 
                     @*Modal del catálogo del proveedor*@
@@ -92,11 +89,18 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="card-body">
+                                    <h6>Información del proveedor</h6>
+                                    <p class="mb-2"><strong>RNC:</strong> @context.RNC</p>
+                                    <p class="mb-2"><strong>Teléfono:</strong> @context.Telefono</p>
+                                    <p class="mb-2"><strong>Correo:</strong> @context.Correo</p>
+                                    <p class="mb-0"><strong>Dirección:</strong> @context.Direccion</p>
+
+                                    <hr />
                                     <label class="form-label"><strong>Repuestos asociados</strong></label>
 
                                     @if (context.Repuestos.Count == 0)
                                     {
-                                        <p class="text-muted">Este proveedor aún no tiene repuestos asociados.</p>
+                                        <p>Este proveedor aún no tiene repuestos asociados.</p>
                                     }
                                     else
                                     {
@@ -120,9 +124,9 @@
                                                     <div class="small text-muted">REP-@repuesto.RepuestoId.ToString("D3")</div>
                                                 </div>
                                                 <button type="button" class="btn btn-outline-danger"
-                                                        aria-label="Desasociar @repuesto.Nombre"
+                                                        aria-label="Desasociar @repuesto.Nombre" title="Desasociar @repuesto.Nombre"
                                                         @onclick="() => DesasociarRepuesto(context, repuesto)">
-                                                    <i class="bi bi-trash"></i><span>Desasociar @repuesto.Nombre</span></button>
+                                                    <i class="bi bi-trash" aria-hidden="true"></i></button>
                                             </div>
                                         }
                                     }
@@ -162,7 +166,7 @@
                                     }
                                     @if (!RepuestosCatalogo.Any(r => context.Repuestos.All(asociado => asociado.RepuestoId != r.RepuestoId)))
                                     {
-                                        <p class="text-muted mb-0">No hay repuestos disponibles para asociar.</p>
+                                        <p>No hay repuestos disponibles para asociar.</p>
                                     }
                                 </div>
                                 <div class="modal-footer">

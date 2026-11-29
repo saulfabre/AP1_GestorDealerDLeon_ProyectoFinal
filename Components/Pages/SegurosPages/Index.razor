@@ -9,7 +9,7 @@
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Seguros</h5>
-            <a href="/Seguros/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
+            <a href="/Seguros/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Seguro</span></a>
         </div>
         <div class="card-body">
             <div class="d-flex align-items-end gap-3">
@@ -31,12 +31,10 @@
             </div>
 
             <div class="quickgrid-wrap">
-            <QuickGrid Items="@SegurosLista.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
-                <PropertyColumn Property="@(seguro => seguro.SeguroId)" Title="ID" Sortable="true" />
-                <PropertyColumn Property="@(seguro => seguro.Aseguradora)" Title="Aseguradora" Sortable="true" />
-                <PropertyColumn Property="@(seguro => seguro.NumeroPoliza)" Title="N.º Póliza" />
-                <PropertyColumn Property="@(seguro => seguro.TipoCobertura)" Title="Cobertura" />
-                <TemplateColumn Title="Vehículo">
+            <QuickGrid Items="@SegurosLista.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                <PropertyColumn Property="@(seguro => seguro.SeguroId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(seguro => seguro.Aseguradora)" Title="Aseguradora" Sortable="true" Class="px-2 py-2" />
+                <TemplateColumn Title="Vehículo" Class="px-2 py-2">
                     @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
                     {
                         @vehiculo.Modelo?.Marca @vehiculo.Modelo?.Nombre
@@ -46,7 +44,7 @@
                         <p class="text-muted mb-0">Vehículo no disponible.</p>
                     }
                 </TemplateColumn>
-                <TemplateColumn Title="Cliente">
+                <TemplateColumn Title="Cliente" Class="px-2 py-2">
                     @if (context.Venta?.Cliente is { } cliente)
                     {
                         @cliente.Nombre
@@ -56,17 +54,15 @@
                         <p class="text-muted mb-0">Cliente no disponible.</p>
                     }
                 </TemplateColumn>
-                <PropertyColumn Property="@(seguro => seguro.FechaInicio)" Title="Inicio" Sortable="true" />
-                <PropertyColumn Property="@(seguro => seguro.FechaFin)" Title="Vencimiento" Sortable="true" />
-                <PropertyColumn Property="@(seguro => seguro.Monto)" Title="Monto" Sortable="true" />
-                <TemplateColumn Title="Estado">
+                <PropertyColumn Property="@(seguro => seguro.FechaFin)" Title="Vencimiento" Sortable="true" Class="px-2 py-2" />
+                <TemplateColumn Title="Estado" Class="px-2 py-2">
                     @if (context.Estado == "Vigente") { <span class="badge bg-success">@context.Estado</span> }
                     else { <span class="badge bg-danger">@context.Estado</span> }
                 </TemplateColumn>
-                <TemplateColumn Title="Opciones">
+                <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId" aria-label="Consultar seguro" title="Consultar seguro"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
-                        <a href="@($"/Seguros/Edit/{context.SeguroId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId" aria-label="Consultar seguro" title="Consultar seguro"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <a href="@($"/Seguros/Edit/{context.SeguroId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
                     </div>
                     <div class="modal fade" id="seguro-@context.SeguroId" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-lg"><div class="modal-content">
@@ -75,17 +71,37 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body">
-                                <p><strong>Aseguradora:</strong> @context.Aseguradora</p>
-                                <p><strong>Número de póliza:</strong> @context.NumeroPoliza</p>
-                                <p><strong>Tipo de cobertura:</strong> @context.TipoCobertura</p>
-                                <p><strong>Vehículo:</strong> @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre</p>
-                                <p><strong>Matrícula:</strong> @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Matricula</p>
-                                <p><strong>Cliente:</strong> @context.Venta?.Cliente?.Nombre</p>
-                                <p><strong>Inicio:</strong> @context.FechaInicio.ToShortDateString()</p>
-                                <p><strong>Vencimiento:</strong> @context.FechaFin.ToShortDateString()</p>
-                                <p><strong>Monto:</strong> @context.Monto.ToString("C")</p>
-                                <p><strong>Estado:</strong> @context.Estado</p>
-                                <p class="mb-1"><strong>Observación:</strong></p>
+                                @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
+                                {
+                                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                                        @if (!string.IsNullOrWhiteSpace(vehiculo.Foto))
+                                        {
+                                            <img src="@vehiculo.Foto" alt="Vehículo @vehiculo.Modelo?.Nombre" class="img-thumbnail flex-shrink-0" style="width: 180px; height: 140px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="border rounded bg-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 180px; height: 140px;"><i class="bi bi-image text-secondary fs-1"></i></div>
+                                        }
+                                        <div>
+                                            <p class="mb-2"><strong>Vehículo:</strong> @vehiculo.Modelo?.Marca @vehiculo.Modelo?.Nombre</p>
+                                            <p class="mb-2"><strong>Matrícula:</strong> @vehiculo.Matricula</p>
+                                            <p class="mb-0"><strong>Cliente:</strong> @context.Venta?.Cliente?.Nombre</p>
+                                        </div>
+                                    </div>
+                                }
+                                <hr />
+                                <h6>Datos de la póliza</h6>
+                                <p class="mb-2"><strong>Aseguradora:</strong> @context.Aseguradora</p>
+                                <p class="mb-2"><strong>Número de póliza:</strong> @context.NumeroPoliza</p>
+                                <p class="mb-0"><strong>Tipo de cobertura:</strong> @context.TipoCobertura</p>
+                                <hr />
+                                <h6>Vigencia y monto</h6>
+                                <p class="mb-2"><strong>Inicio:</strong> @context.FechaInicio.ToShortDateString()</p>
+                                <p class="mb-2"><strong>Vencimiento:</strong> @context.FechaFin.ToShortDateString()</p>
+                                <p class="mb-2"><strong>Monto:</strong> @context.Monto.ToString("C")</p>
+                                <p class="mb-0"><strong>Estado:</strong> @context.Estado</p>
+                                <hr />
+                                <h6>Observación</h6>
                                 <p class="mb-0">@context.Observacion</p>
                             </div>
                             <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button></div>

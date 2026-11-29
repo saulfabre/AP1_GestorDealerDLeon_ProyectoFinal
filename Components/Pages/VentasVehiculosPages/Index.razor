@@ -9,7 +9,7 @@
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Ventas de vehículos</h5>
-            <a href="/VentasVehiculos/Create" class="btn btn-primary" aria-label="Registrar venta"><i class="bi bi-cart-check" aria-hidden="true"></i><span>Registrar venta</span></a>
+            <a href="/VentasVehiculos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Venta de Vehículos</span></a>
         </div>
         <div class="card-body">
             @if (!string.IsNullOrWhiteSpace(Mensaje))
@@ -51,8 +51,8 @@
                                 <td>RD$ @venta.Total.ToString("N2")</td>
                                 <td>
                                     <div class="d-flex flex-wrap gap-2">
-                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId" aria-label="Consultar venta de vehículos" title="Consultar venta de vehículos"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
-                                        <a class="btn btn-warning" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId" aria-label="Editar venta de vehículos" title="Editar venta de vehículos"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId" aria-label="Consultar venta de vehículos" title="Consultar venta de vehículos"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                                        <a class="btn btn-outline-warning" style="border-radius: .65rem;" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId" aria-label="Editar venta de vehículos" title="Editar venta de vehículos"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
                                     </div>
                                 </td>
                             </tr>
@@ -62,7 +62,7 @@
             </div>
             @if (Ventas.Count == 0)
             {
-                <p class="text-muted">No hay ventas de vehículos registradas.</p>
+                <p>No hay ventas de vehículos registradas.</p>
             }
         </div>
         <div class="card-footer"><strong>Cantidad de ventas:</strong> @Ventas.Count</div>
