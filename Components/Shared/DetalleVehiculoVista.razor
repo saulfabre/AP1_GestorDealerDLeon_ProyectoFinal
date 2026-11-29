@@ -1,6 +1,8 @@
 ﻿
 
+@implements IDisposable
 @inject VehiculosServices VehiculoService
+@inject InventarioActualizadoNotifier InventarioNotifier
 
 <PageTitle>@Titulo</PageTitle>
 
@@ -116,13 +118,34 @@
     private string Titulo => $"{Vehiculo?.Ano} {Vehiculo?.Modelo?.Marca} {Vehiculo?.Modelo?.Nombre}".Trim();
     private List<string> Fotos => ObtenerFotos(Vehiculo?.Foto);
 
+    protected override void OnInitialized()
+    {
+        InventarioNotifier.Changed += InventarioCambio;
+    }
+
     protected override async Task OnParametersSetAsync()
     {
+        FotoSeleccionada = 0;
+        await CargarVehiculo();
+    }
+
+    private void InventarioCambio()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await CargarVehiculo();
+            StateHasChanged();
+        });
+    }
+
+    private async Task CargarVehiculo()
+    {
+        Mensaje = null;
         var resultado = await VehiculoService.GetList(v => v.VehiculoId == VehiculoId);
         if (resultado.IsSuccess)
         {
             Vehiculo = resultado.Value.FirstOrDefault();
-            FotoSeleccionada = 0;
+            if (FotoSeleccionada >= Fotos.Count) FotoSeleccionada = 0;
             if (Vehiculo is null)
             {
                 Mensaje = "No se encontrÃ³ el vehÃ­culo solicitado.";
@@ -165,6 +188,11 @@
         "Vendido" => "text-bg-primary",
         _ => "text-bg-dark"
     };
+
+    public void Dispose()
+    {
+        InventarioNotifier.Changed -= InventarioCambio;
+    }
 }
 
 

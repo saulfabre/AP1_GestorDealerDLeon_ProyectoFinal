@@ -1,0 +1,130 @@
+@page "/VentasVehiculos/Index"
+@rendermode InteractiveServer
+
+@inject VentasVehiculosServices VentaService
+
+<PageTitle>Ventas de vehículos</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Ventas de vehículos</h5>
+            <a href="/VentasVehiculos/Create" class="btn btn-primary"><i class="bi bi-plus"></i> Registrar venta</a>
+        </div>
+        <div class="card-body">
+            @if (!string.IsNullOrWhiteSpace(Mensaje))
+            {
+                <div class="alert alert-info">@Mensaje</div>
+            }
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="filtro" class="form-label">Filtrar por</label>
+                    <InputSelect id="filtro" class="form-select" @bind-Value="Filtro">
+                        <option value="Factura">Factura</option>
+                        <option value="Cliente">Cliente</option>
+                    </InputSelect>
+                </div>
+                <div class="col-md-6">
+                    <label for="busqueda" class="form-label">Búsqueda</label>
+                    <InputText id="busqueda" class="form-control" @bind-Value="Busqueda" placeholder="Factura o cliente" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" class="btn btn-outline-primary" @onclick="Buscar"><i class="bi bi-search"></i> Buscar</button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="Cargar">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mt-3">
+                    <thead>
+                        <tr><th>ID</th><th>Factura</th><th>Fecha</th><th>Cliente</th><th>Vehículos</th><th>Total</th><th>Opciones</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var venta in Ventas)
+                        {
+                            <tr>
+                                <td>@venta.VentaVehiculoId</td>
+                                <td>@venta.NumeroFactura</td>
+                                <td>@venta.Fecha.ToString("d")</td>
+                                <td>@venta.Cliente?.Nombre</td>
+                                <td>@venta.Detalles.Sum(detalle => detalle.Cantidad)</td>
+                                <td>RD$ @venta.Total.ToString("N2")</td>
+                                <td class="text-nowrap">
+                                    <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId">Consultar</button>
+                                    <a class="btn btn-warning btn-sm" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId">Editar</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Ventas.Count == 0)
+            {
+                <p class="text-muted">No hay ventas de vehículos registradas.</p>
+            }
+        </div>
+        <div class="card-footer"><strong>Cantidad de ventas:</strong> @Ventas.Count</div>
+    </div>
+</div>
+
+@foreach (var venta in Ventas)
+{
+    <div class="modal fade" id="detalle-@venta.VentaVehiculoId" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Venta @venta.NumeroFactura</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Cliente:</strong> @venta.Cliente?.Nombre</p>
+                    <p><strong>Fecha:</strong> @venta.Fecha.ToString("d")</p>
+                    <p><strong>Observación:</strong> @(string.IsNullOrWhiteSpace(venta.Observacion) ? "Sin observación" : venta.Observacion)</p>
+                    <hr />
+                    @foreach (var detalle in venta.Detalles)
+                    {
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span>@detalle.Vehiculo?.Modelo?.Marca @detalle.Vehiculo?.Modelo?.Nombre @detalle.Vehiculo?.Ano — @detalle.Vehiculo?.Matricula · @detalle.Cantidad unidades</span>
+                            <strong>RD$ @((detalle.Cantidad * detalle.Precio).ToString("N2"))</strong>
+                        </div>
+                    }
+                    <div class="text-end mt-3"><strong>Total: RD$ @venta.Total.ToString("N2")</strong></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<VentasVehiculos> Ventas { get; set; } = new();
+    private string Filtro { get; set; } = "Factura";
+    private string Busqueda { get; set; } = "";
+    private string Mensaje { get; set; } = "";
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        var resultado = await VentaService.GetList(venta => true);
+        Ventas = resultado.IsSuccess ? resultado.Value : new();
+        Mensaje = resultado.IsSuccess ? "" : "No se pudieron cargar las ventas.";
+        Busqueda = "";
+    }
+
+    private async Task Buscar()
+    {
+        var termino = Busqueda.Trim().ToLower();
+        if (termino.Length == 0)
+        {
+            await Cargar();
+            return;
+        }
+
+        var resultado = Filtro == "Cliente"
+            ? await VentaService.GetList(venta => venta.Cliente != null && venta.Cliente.Nombre.ToLower().Contains(termino))
+            : await VentaService.GetList(venta => venta.NumeroFactura.ToLower().Contains(termino));
+        Ventas = resultado.IsSuccess ? resultado.Value : new();
+        Mensaje = resultado.IsSuccess ? "" : "No se pudieron buscar las ventas.";
+    }
+}
