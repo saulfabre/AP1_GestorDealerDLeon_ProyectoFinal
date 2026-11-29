@@ -108,6 +108,11 @@
                             <ValidationMessage For="@(() => Vehiculo.Kilometraje)" />
                         </div>
                         <div class="d-flex flex-column flex-fill">
+                            <label for="cantidad" class="form-label"><strong>Cantidad</strong></label>
+                            <InputNumber id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" />
+                            <ValidationMessage For="@(() => Vehiculo.Cantidad)" />
+                        </div>
+                        <div class="d-flex flex-column flex-fill">
                             <label for="tipo" class="form-label">
                                 <strong>Tipo</strong>
                             </label>
