@@ -1,0 +1,156 @@
+@page "/Garantias/Create"
+
+@rendermode InteractiveServer
+
+@inject GarantiasServices GarantiaService
+@inject VentasVehiculosServices VentaService
+@inject NavigationManager Navigation
+
+<PageTitle>Crear Garantía</PageTitle>
+
+<EditForm Model="Garantia" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    @*Encabezado de la creación de garantías*@
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header d-flex align-items-center" style="height: 50px;">
+                <h5 class="mb-0">Crear Garantía</h5>
+            </div>
+
+            @*Formulario para la creación de una garantía*@
+            <div class="card-body">
+                @*Venta del vehículo*@
+                <div class="mb-3">
+                    <label class="form-label"><strong>Venta</strong></label>
+                    <div class="dropdown position-relative">
+                        <button type="button" class="form-select text-start"
+                                @onclick="() => ListaVentasAbierta = !ListaVentasAbierta">
+                            @if (VentaSeleccionada == null)
+                            {
+                                <span class="text-muted">Seleccione una venta</span>
+                            }
+                            else
+                            {
+                                <span>
+                                    @VentaSeleccionada.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Vehiculo?.Modelo?.Nombre
+                                    - @VentaSeleccionada.Cliente?.Nombre - @VentaSeleccionada.Fecha.ToShortDateString()
+                                </span>
+                            }
+                        </button>
+
+                        @if (ListaVentasAbierta)
+                        {
+                            <div class="dropdown-menu show w-100 p-1" style="max-height: 280px; overflow-y: auto;">
+                                @foreach (var venta in Ventas)
+                                {
+                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2"
+                                            @onclick="@(() => { Garantia.VentaId = venta.VentaId; ListaVentasAbierta = false; })">
+                                        @if (!string.IsNullOrWhiteSpace(venta.Vehiculo?.Foto))
+                                        {
+                                            <img src="@venta.Vehiculo.Foto" alt="" class="rounded"
+                                                 style="width: 48px; height: 48px; object-fit: cover;" />
+                                        }
+                                        <span>
+                                            <span class="d-block fw-semibold">
+                                                @venta.Vehiculo?.Modelo?.Marca @venta.Vehiculo?.Modelo?.Nombre
+                                            </span>
+                                            <span class="small text-muted">
+                                                @venta.Cliente?.Nombre - @venta.Fecha.ToShortDateString()
+                                            </span>
+                                        </span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <ValidationMessage For="@(() => Garantia.VentaId)" />
+
+                    @if (VentaSeleccionada != null)
+                    {
+                        @*Venta seleccionada*@
+                        <div class="border rounded p-2 mt-2 d-flex align-items-center gap-3">
+                            @if (!string.IsNullOrWhiteSpace(VentaSeleccionada.Vehiculo?.Foto))
+                            {
+                                <img src="@VentaSeleccionada.Vehiculo.Foto" alt="" class="rounded"
+                                     style="width: 64px; height: 64px; object-fit: cover;" />
+                            }
+                            <div>
+                                <strong>
+                                    @VentaSeleccionada.Vehiculo?.Modelo?.Marca @VentaSeleccionada.Vehiculo?.Modelo?.Nombre
+                                </strong>
+                                <div>@VentaSeleccionada.Cliente?.Nombre</div>
+                                <div class="small text-muted">Venta del @VentaSeleccionada.Fecha.ToShortDateString()</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex gap-3">
+                    @*Fecha de inicio*@
+                    <div class="flex-fill mb-3">
+                        <label class="form-label"><strong>Fecha de inicio</strong></label>
+                        <InputDate class="form-control" @bind-Value="Garantia.FechaInicio" />
+                        <ValidationMessage For="@(() => Garantia.FechaInicio)" />
+                    </div>
+
+                    @*Fecha de fin*@
+                    <div class="flex-fill mb-3">
+                        <label class="form-label"><strong>Fecha de fin</strong></label>
+                        <InputDate class="form-control" @bind-Value="Garantia.FechaFin" />
+                        <ValidationMessage For="@(() => Garantia.FechaFin)" />
+                    </div>
+                </div>
+
+                @*Descripción o cobertura*@
+                <label class="form-label"><strong>Descripción o cobertura</strong></label>
+                <InputTextArea class="form-control" @bind-Value="Garantia.Descripcion" />
+                <ValidationMessage For="@(() => Garantia.Descripcion)" />
+
+                @*Estado*@
+                <label class="form-label mt-3"><strong>Estado</strong></label>
+                <InputSelect class="form-select" @bind-Value="Garantia.Estado">
+                    <option value="Vigente">Vigente</option>
+                    <option value="Vencida">Vencida</option>
+                    <option value="Cancelada">Cancelada</option>
+                </InputSelect>
+                <ValidationMessage For="@(() => Garantia.Estado)" />
+            </div>
+
+            @*Botón Crear*@
+            <div class="card-footer d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus"></i>
+                    Crear
+                </button>
+
+                @*Botón Volver*@
+                <a href="/Garantias/Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code
+{
+    public Garantias Garantia { get; set; } = new();
+    public List<VentasVehiculos> Ventas { get; set; } = new();
+    public bool ListaVentasAbierta { get; set; }
+
+    private VentasVehiculos? VentaSeleccionada =>
+        Ventas.FirstOrDefault(venta => venta.VentaId == Garantia.VentaId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Ventas = (await VentaService.GetList(venta => true)).Value;
+    }
+
+    private async Task Guardar()
+    {
+        await GarantiaService.Guardar(Garantia);
+        Navigation.NavigateTo("/Garantias/Index");
+    }
+}

@@ -1,0 +1,26 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace DLeon.Data.Models;
+
+public class Garantias
+{
+    [Key]
+    public int GarantiaId { get; set; }
+
+    [Range(-1, int.MaxValue, ErrorMessage = "Seleccione una venta.")]
+    public int VentaId { get; set; }
+
+    [Required(ErrorMessage = "La fecha de inicio es obligatoria.")]
+    public DateOnly FechaInicio { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+
+    [Required(ErrorMessage = "La fecha de fin es obligatoria.")]
+    public DateOnly FechaFin { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+
+    [Required(ErrorMessage = "La descripción es obligatoria.")]
+    public string Descripcion { get; set; } = "";
+
+    [Required(ErrorMessage = "El estado es obligatorio.")]
+    public string Estado { get; set; } = "Vigente";
+
+    public VentasVehiculos? Venta { get; set; }
+}
