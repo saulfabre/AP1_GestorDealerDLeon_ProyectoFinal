@@ -18,6 +18,7 @@ builder.Services.AddScoped<ComprasRepuestosServices>();
 builder.Services.AddScoped<VentasRepuestosServices>();
 builder.Services.AddScoped<VentasVehiculosServices>();
 builder.Services.AddScoped<GarantiasServices>();
+builder.Services.AddScoped<SegurosServices>();
 builder.Services.AddHostedService<DatabaseMigrationHostedService>();
 
 builder.Services.AddDbContextFactory<Contexto>(options =>
