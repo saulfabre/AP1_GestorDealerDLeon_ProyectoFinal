@@ -87,6 +87,10 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
             .Property(venta => venta.Total)
             .HasPrecision(18, 2);
 
+        modelBuilder.Entity<VentasVehiculos>()
+            .Property(venta => venta.ArchivoFactura)
+            .HasMaxLength(500);
+
         modelBuilder.Entity<VentasVehiculosDetalles>()
             .Property(detalle => detalle.Precio)
             .HasPrecision(18, 2);

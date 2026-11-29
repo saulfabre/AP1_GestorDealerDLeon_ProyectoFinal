@@ -48,6 +48,17 @@
                     <div class="row g-3 align-items-end">
                         <div class="col-lg-6">
                             <label for="vehiculo" class="form-label mb-1">Vehículo</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:72px;height:54px">
+                                    @if (VehiculoSeleccionado is { } seleccionado && !string.IsNullOrWhiteSpace(FotoPrincipal(seleccionado.Foto)))
+                                    {
+                                        <img src="@FotoPrincipal(seleccionado.Foto)" alt="@NombreVehiculo(seleccionado)" class="w-100 h-100 object-fit-cover" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-car-front text-secondary fs-3" aria-hidden="true"></i>
+                                    }
+                                </div>
                             <InputSelect id="vehiculo" class="form-select" @bind-Value="NuevoVehiculoId" @bind-Value:after="ActualizarPrecio">
                                 <option value="0">Seleccione un vehículo disponible</option>
                                 @foreach (var vehiculo in VehiculosDisponibles.Where(v => Venta.Detalles.All(d => d.VehiculoId != v.VehiculoId)))
@@ -55,6 +66,7 @@
                                     <option value="@vehiculo.VehiculoId">@NombreVehiculo(vehiculo) — Existencia: @vehiculo.Cantidad</option>
                                 }
                             </InputSelect>
+                            </div>
                         </div>
                         <div class="col-lg-2">
                             <label for="precio" class="form-label mb-1">Precio unitario</label>
@@ -81,6 +93,19 @@
                         var vehiculo = VehiculosDisponibles.FirstOrDefault(v => v.VehiculoId == detalle.VehiculoId);
                         <div class="border-bottom py-3">
                             <div class="d-flex align-items-center gap-3">
+                                @if (vehiculo is not null)
+                                {
+                                    <div class="border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:72px;height:54px">
+                                        @if (!string.IsNullOrWhiteSpace(FotoPrincipal(vehiculo.Foto)))
+                                        {
+                                            <img src="@FotoPrincipal(vehiculo.Foto)" alt="@NombreVehiculo(vehiculo)" class="w-100 h-100 object-fit-cover" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-car-front text-secondary fs-3" aria-hidden="true"></i>
+                                        }
+                                    </div>
+                                }
                                 <div class="flex-grow-1">
                                     <strong>@(vehiculo is null ? $"Vehículo #{detalle.VehiculoId}" : NombreVehiculo(vehiculo))</strong>
                                     <div class="small text-muted">Matrícula: @vehiculo?.Matricula · Existencia: @vehiculo?.Cantidad</div>
@@ -123,7 +148,7 @@
         if (vehiculos.IsSuccess) VehiculosDisponibles = vehiculos.Value;
         try
         {
-            Venta.NumeroFactura = await VentaService.ReservarNumeroFacturaAsync();
+            Venta.NumeroFactura = await VentaService.ObtenerSiguienteNumeroFacturaAsync();
         }
         catch
         {
@@ -133,6 +158,13 @@
 
     private static string NombreVehiculo(Vehiculos vehiculo) =>
         $"{vehiculo.Modelo?.Marca} {vehiculo.Modelo?.Nombre} {vehiculo.Ano} - {vehiculo.Matricula}";
+
+    private static string FotoPrincipal(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor)) return "";
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<string>>(valor)?.FirstOrDefault() ?? valor; }
+        catch (System.Text.Json.JsonException) { return valor; }
+    }
 
     private void ActualizarPrecio()
     {

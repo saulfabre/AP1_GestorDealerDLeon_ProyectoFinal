@@ -15,7 +15,12 @@ public class VentasVehiculos
     [Required(ErrorMessage = "La fecha es obligatoria.")]
     public DateTime Fecha { get; set; } = DateTime.Today;
 
+    [Required(ErrorMessage = "El número de factura es obligatorio.")]
+    [StringLength(50, ErrorMessage = "El número de factura no puede superar 50 caracteres.")]
     public string NumeroFactura { get; set; } = "";
+
+    [StringLength(500)]
+    public string ArchivoFactura { get; set; } = "";
 
     public string Observacion { get; set; } = "";
 
