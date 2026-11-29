@@ -9,14 +9,11 @@
 @*Encabezado de la consulta de proveedores*@
 <div class="container">
     <div class="card shadow-lg">
-        <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Proveedores</h5>
 
             @*Bóton para crear un nuevo proveedor*@
-            <a href="/Proveedores/Create" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-                Crear
-            </a>
+            <a href="/Proveedores/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
         </div>
 
         @*Cuerpo de la consulta de proveedores*@
@@ -48,15 +45,14 @@
                         <input type="text" class="form-control" placeholder="Buscar..." @bind="ValorFiltro" />
 
                         @*Botón Buscar*@
-                        <button class="btn btn-outline-primary" @onclick="Buscar">
-                            <i class="bi bi-search"></i>
-                        </button>
+                        <button class="btn btn-search" @onclick="Buscar" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
                     </div>
                 </div>
             </div>
 
             @*Tabla para consultar información de proveedores*@
-            <QuickGrid Items="@Proveedores.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+            <div class="quickgrid-wrap">
+            <QuickGrid Items="@Proveedores.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
                 <PropertyColumn Property="@(p => p.ProveedorId)" Title="ID" Sortable="true" />
                 <PropertyColumn Property="@(p => p.Nombre)" Title="Nombre" Sortable="true" />
                 <PropertyColumn Property="@(p => p.RNC)" Title="RNC" Sortable="true" />
@@ -79,13 +75,11 @@
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-info"
+                        <button type="button" class="btn btn-info" aria-label="Catálogo"
                                 data-bs-toggle="modal" data-bs-target="#catalogoModal-@context.ProveedorId"
                                 @onclick="() => RepuestosSeleccionados.Clear()">
-                            <i class="bi bi-card-list"></i>
-                            Catálogo
-                        </button>
-                        <a href="@($"/Proveedores/Edit/{context.ProveedorId}")" class="btn btn-warning">Editar</a>
+                            <i class="bi bi-collection" aria-hidden="true"></i><span>Catálogo</span></button>
+                        <a href="@($"/Proveedores/Edit/{context.ProveedorId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                     </div>
 
                     @*Modal del catálogo del proveedor*@
@@ -128,8 +122,7 @@
                                                 <button type="button" class="btn btn-outline-danger"
                                                         aria-label="Desasociar @repuesto.Nombre"
                                                         @onclick="() => DesasociarRepuesto(context, repuesto)">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
+                                                    <i class="bi bi-trash"></i><span>Desasociar @repuesto.Nombre</span></button>
                                             </div>
                                         }
                                     }
@@ -175,18 +168,15 @@
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-primary"
                                             disabled="@(RepuestosSeleccionados.Count == 0)"
-                                            @onclick="() => AsociarRepuestos(context)">
-                                        Asociar repuestos
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        Cerrar
-                                    </button>
+                                            @onclick="() => AsociarRepuestos(context)" aria-label="Asociar repuestos" title="Asociar repuestos"><i class="bi bi-link-45deg" aria-hidden="true"></i><span>Asociar repuestos</span></button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </TemplateColumn>
             </QuickGrid>
+            </div>
         </div>
 
         @*Footer*@

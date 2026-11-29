@@ -8,14 +8,11 @@
 @*Encabezado de la consulta de repuestos*@
 <div class="container">
     <div class="card shadow-lg">
-        <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Repuestos</h5>
 
             @*Botón para crear un nuevo repuesto*@
-            <a href="/Repuestos/Create" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-                Crear
-            </a>
+            <a href="/Repuestos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
         </div>
 
         @*Cuerpo de la consulta de repuestos*@
@@ -40,16 +37,15 @@
                         <input type="text" class="form-control" placeholder="Buscar..." @bind="ValorFiltro" />
 
                         @*Botón Buscar*@
-                        <button class="btn btn-outline-primary" @onclick="Buscar">
-                            <i class="bi bi-search"></i>
-                        </button>
+                        <button class="btn btn-search" @onclick="Buscar" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
                     </div>
                 </div>
             </div>
 
             @*Tabla para consultar información de repuestos*@
             <div class="table-responsive mt-3">
-            <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-bordered align-middle">
+            <div class="quickgrid-wrap">
+            <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-striped table-borderless align-middle">
                 <PropertyColumn Property="@(r => r.RepuestoId)" Title="ID" Sortable="true" />
                 <PropertyColumn Property="@(r => r.Nombre)" Title="Nombre" Sortable="true"></PropertyColumn>
                 <PropertyColumn Property="@(r => r.Descripcion)" Title="Descripción" Sortable="true" />
@@ -73,11 +69,8 @@
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
                     <div class="d-flex flex-nowrap gap-2">
-                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId">
-                            <i class="bi bi-eye"></i>
-                            Consultar
-                        </button>
-                        <a href="@($"/Repuestos/Edit/{context.RepuestoId}")" class="btn btn-warning">Editar</a>
+                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId" aria-label="Consultar"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                        <a href="@($"/Repuestos/Edit/{context.RepuestoId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                     </div>
 
                     @*Modal de consulta del repuesto*@
@@ -150,15 +143,14 @@
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        Cerrar
-                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </TemplateColumn>
             </QuickGrid>
+            </div>
             </div>
         </div>
 

@@ -21,6 +21,7 @@
         {
             <EditForm Model="@Vehiculo" OnValidSubmit="Guardar">
                 <DataAnnotationsValidator />
+        <ToastValidation />
 
                 <div class="card-body d-flex flex-column gap-4">
                     @if (!string.IsNullOrEmpty(Mensaje))
@@ -58,32 +59,32 @@
                         </div>
                         <div class="col-md-4">
                             <label for="ano" class="form-label"><strong>Año</strong></label>
-                            <InputNumber id="ano" class="form-control" @bind-Value="Vehiculo.Ano" />
+                            <InputNumber id="ano" class="form-control" @bind-Value="Vehiculo.Ano" placeholder="Ej: 2022" />
                             <ValidationMessage For="@(() => Vehiculo.Ano)" />
                         </div>
                         <div class="col-md-4">
                             <label for="matricula" class="form-label"><strong>Matrícula</strong></label>
-                            <InputText id="matricula" class="form-control" @bind-Value="Vehiculo.Matricula" />
+                            <InputText id="matricula" class="form-control" @bind-Value="Vehiculo.Matricula" placeholder="Ej: A123456" />
                             <ValidationMessage For="@(() => Vehiculo.Matricula)" />
                         </div>
                         <div class="col-md-4">
                             <label for="color" class="form-label"><strong>Color</strong></label>
-                            <InputText id="color" class="form-control" @bind-Value="Vehiculo.Color" />
+                            <InputText id="color" class="form-control" @bind-Value="Vehiculo.Color" placeholder="Ej: Gris" />
                             <ValidationMessage For="@(() => Vehiculo.Color)" />
                         </div>
                         <div class="col-md-4">
                             <label for="precio" class="form-label"><strong>Precio</strong></label>
-                            <InputNumber id="precio" class="form-control" @bind-Value="Vehiculo.Precio" />
+                            <InputNumber id="precio" class="form-control" @bind-Value="Vehiculo.Precio" placeholder="Ej: 1500" />
                             <ValidationMessage For="@(() => Vehiculo.Precio)" />
                         </div>
                         <div class="col-md-4">
                             <label for="kilometraje" class="form-label"><strong>Kilometraje</strong></label>
-                            <InputNumber id="kilometraje" class="form-control" @bind-Value="Vehiculo.Kilometraje" />
+                            <InputNumber id="kilometraje" class="form-control" @bind-Value="Vehiculo.Kilometraje" placeholder="Ej: 50000" />
                             <ValidationMessage For="@(() => Vehiculo.Kilometraje)" />
                         </div>
                         <div class="col-md-4">
                             <label for="cantidad" class="form-label"><strong>Cantidad</strong></label>
-                            <InputNumber id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" />
+                            <InputNumber id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" placeholder="Ej: 1" />
                             <ValidationMessage For="@(() => Vehiculo.Cantidad)" />
                         </div>
                         <div class="col-md-4">
@@ -143,11 +144,11 @@
                                 <div class="position-absolute top-0 start-0 w-100 h-100 pe-none">
                                     @if (Fotos.Count > 1)
                                     {
-                                        <button type="button" class="btn btn-dark btn-sm position-absolute top-50 start-0 translate-middle-y ms-2 pe-auto" aria-label="Foto anterior" @onclick="FotoAnterior"><i class="bi bi-chevron-left"></i></button>
-                                        <button type="button" class="btn btn-dark btn-sm position-absolute top-50 end-0 translate-middle-y me-2 pe-auto" aria-label="Foto siguiente" @onclick="FotoSiguiente"><i class="bi bi-chevron-right"></i></button>
+                                        <button type="button" class="btn btn-dark position-absolute top-50 start-0 translate-middle-y ms-2 pe-auto" aria-label="Foto anterior" @onclick="FotoAnterior"><i class="bi bi-chevron-left"></i><span>Foto anterior</span></button>
+                                        <button type="button" class="btn btn-dark position-absolute top-50 end-0 translate-middle-y me-2 pe-auto" aria-label="Foto siguiente" @onclick="FotoSiguiente"><i class="bi bi-chevron-right"></i><span>Foto siguiente</span></button>
                                         <span class="badge bg-dark position-absolute bottom-0 start-50 translate-middle-x mb-2">@(IndiceFoto + 1) / @Fotos.Count</span>
                                     }
-                                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 pe-auto" aria-label="Quitar esta foto" title="Quitar foto" @onclick="AbrirModalQuitarFoto"><i class="bi bi-trash"></i></button>
+                                    <button type="button" class="btn btn-danger position-absolute top-0 end-0 m-2 pe-auto" aria-label="Quitar esta foto" @onclick="AbrirModalQuitarFoto"><i class="bi bi-trash"></i><span>Quitar esta foto</span></button>
                                 </div>
                             </div>
                         }
@@ -161,13 +162,13 @@
                     </div>
                 </div>
                 <div class="card-footer d-flex gap-2">
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy"></i> Guardar cambios</button>
+                    <button type="submit" class="btn btn-primary" aria-label="Guardar cambios"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar cambios</span></button>
                     @if (!EsVendido)
                     {
-                        <button type="button" class="btn btn-danger" @onclick="AbrirModalEliminar"><i class="bi bi-trash"></i> Eliminar</button>
-                        <button type="button" class="btn btn-outline-secondary" @onclick="DarDeBaja"><i class="bi bi-slash-circle"></i> Dar de baja</button>
+                        <button type="button" class="btn btn-danger" @onclick="AbrirModalEliminar" aria-label="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
+                        <button type="button" class="btn btn-outline-secondary" @onclick="DarDeBaja" aria-label="Dar de baja"><i class="bi bi-person-x" aria-hidden="true"></i><span>Dar de baja</span></button>
                     }
-                    <a href="/Vehiculos/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+                    <a href="/Vehiculos/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
                 </div>
             </EditForm>
             @if (MostrarModalEliminar)
@@ -192,11 +193,8 @@
                                 }
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModalEliminar">Cancelar</button>
-                                <button type="button" class="btn btn-danger" @onclick="ConfirmarAccionModal">
-                                    <i class="bi bi-trash"></i>
-                                    @(ConfirmarQuitarFoto ? "Quitar foto" : "Eliminar")
-                                </button>
+                                <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModalEliminar" aria-label="Cancelar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span></button>
+                                <button type="button" class="btn btn-danger" @onclick="ConfirmarAccionModal" aria-label="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
                             </div>
                         </div>
                     </div>
@@ -208,7 +206,7 @@
         {
             <div class="card-body d-flex flex-column align-items-center gap-2">
                 <p class="mb-0">El vehículo no fue encontrado.</p>
-                <a href="/Vehiculos/Index" class="btn btn-outline-secondary">Volver</a>
+                <a href="/Vehiculos/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         }
     </div>

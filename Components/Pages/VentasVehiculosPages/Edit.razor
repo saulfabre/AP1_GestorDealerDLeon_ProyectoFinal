@@ -15,6 +15,7 @@ else
 {
     <EditForm Model="Venta" OnValidSubmit="Guardar" FormName="EditarVentaVehiculos">
         <DataAnnotationsValidator />
+        <ToastValidation />
         <div class="container">
             <div class="card shadow-lg">
                 <div class="card-header"><h5 class="mb-0">Editar venta de vehículos</h5></div>
@@ -45,7 +46,7 @@ else
                         </div>
                         <div class="col-md-6">
                             <label for="observacion" class="form-label"><strong>Observación</strong></label>
-                            <InputText id="observacion" class="form-control" @bind-Value="Venta.Observacion" />
+                            <InputText id="observacion" class="form-control" @bind-Value="Venta.Observacion" placeholder="Ej: Nota breve" />
                         </div>
                     </div>
 
@@ -78,15 +79,15 @@ else
                                 <label for="precio" class="form-label mb-1">Precio unitario</label>
                                 @* Este precio solo se usa al agregar una línea. Al quedar en cero tras agregar,
                                    no debe bloquear el envío del formulario: se valida en AgregarDetalle. *@
-                                <InputNumber id="precio" class="form-control" @bind-Value="NuevoPrecio" min="0" step="0.01" />
+                                <InputNumber id="precio" class="form-control" @bind-Value="NuevoPrecio" min="0" step="0.01" placeholder="Ej: 1500" />
                             </div>
                             <div class="col-lg-2">
                                 <label for="cantidad" class="form-label mb-1">Cantidad</label>
-                                <InputNumber id="cantidad" class="form-control" @bind-Value="NuevaCantidad" min="1" max="@(VehiculoSeleccionado?.Cantidad ?? 1)" />
+                                <InputNumber id="cantidad" class="form-control" @bind-Value="NuevaCantidad" min="1" max="@(VehiculoSeleccionado?.Cantidad ?? 1)" placeholder="Ej: 1" />
                             </div>
                             <div class="col-lg-2 d-grid">
                                 <label class="form-label mb-1" aria-hidden="true">&nbsp;</label>
-                                <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle">Agregar</button>
+                                <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle" aria-label="Agregar"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span></button>
                             </div>
                         </div>
 
@@ -112,16 +113,16 @@ else
                                         <strong>@(vehiculo is null ? $"Vehículo #{detalle.VehiculoId}" : NombreVehiculo(vehiculo))</strong>
                                         <div class="small text-muted">Matrícula: @vehiculo?.Matricula · Existencia actual: @vehiculo?.Cantidad</div>
                                     </div>
-                                    <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => Venta.Detalles.Remove(detalle)">Quitar</button>
+                                    <button type="button" class="btn btn-outline-danger" @onclick="() => Venta.Detalles.Remove(detalle)" aria-label="Quitar" title="Quitar"><i class="bi bi-x-circle" aria-hidden="true"></i><span>Quitar</span></button>
                                 </div>
                                 <div class="row g-3 mt-1 align-items-end">
                                     <div class="col-md-6">
                                         <label class="form-label">Precio unitario</label>
-                                        <InputNumber class="form-control" @bind-Value="detalle.Precio" min="0.01" step="0.01" />
+                                        <InputNumber class="form-control" @bind-Value="detalle.Precio" min="0.01" step="0.01" placeholder="Ej: 1500" />
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Cantidad (máximo @CantidadMaxima(detalle))</label>
-                                        <InputNumber class="form-control" @bind-Value="detalle.Cantidad" min="1" max="@CantidadMaxima(detalle)" />
+                                        <InputNumber class="form-control" @bind-Value="detalle.Cantidad" min="1" max="@CantidadMaxima(detalle)" placeholder="Ej: 1" />
                                     </div>
                                 </div>
                                 <div class="text-end mt-2">Subtotal: <strong>RD$ @((detalle.Cantidad * detalle.Precio).ToString("N2"))</strong></div>
@@ -131,9 +132,9 @@ else
                     </div>
                 </div>
                 <div class="card-footer d-flex gap-2">
-                    <button type="submit" class="btn btn-warning">Guardar cambios</button>
-                    <button type="button" class="btn btn-danger" @onclick="() => ConfirmarEliminar = true">Eliminar venta</button>
-                    <a href="/VentasVehiculos/Index" class="btn btn-outline-secondary">Volver</a>
+                    <button type="submit" class="btn btn-warning" aria-label="Guardar cambios"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar cambios</span></button>
+                    <button type="button" class="btn btn-danger" @onclick="() => ConfirmarEliminar = true" aria-label="Eliminar" title="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
+                    <a href="/VentasVehiculos/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
                 </div>
             </div>
         </div>
@@ -147,8 +148,8 @@ else
                     <div class="modal-header"><h5 class="modal-title">Eliminar venta</h5></div>
                     <div class="modal-body">¿Desea eliminar esta venta y devolver las unidades al inventario?</div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" @onclick="() => ConfirmarEliminar = false">Cancelar</button>
-                        <button type="button" class="btn btn-danger" @onclick="Eliminar">Eliminar</button>
+                        <button type="button" class="btn btn-secondary" @onclick="() => ConfirmarEliminar = false" aria-label="Cancelar" title="Cancelar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span></button>
+                        <button type="button" class="btn btn-danger" @onclick="Eliminar" aria-label="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
                     </div>
                 </div>
             </div>

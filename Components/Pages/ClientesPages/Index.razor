@@ -9,14 +9,11 @@
 @*Encabezado de la consulta de clientes*@
 <div class="container">
     <div class="card shadow-lg">
-        <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Clientes</h5>
 
             @*Botón para crear un nuevo cliente*@
-            <a href="/Clientes/Create" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-                Crear
-            </a>
+            <a href="/Clientes/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
         </div>
 
         @*Cuerpo de la consulta de clientes*@
@@ -42,15 +39,14 @@
                         <input type="text" class="form-control" placeholder="Buscar..." @bind="ValorFiltro" />
 
                         @*Botón Buscar*@
-                        <button class="btn btn-outline-primary" @onclick="Buscar">
-                            <i class="bi bi-search"></i>
-                        </button>
+                        <button class="btn btn-search" @onclick="Buscar" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
                     </div>
                 </div>
             </div>
 
             @*Tabla para consultar información de clientes*@
-            <QuickGrid Items="@Clientes.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+            <div class="quickgrid-wrap">
+            <QuickGrid Items="@Clientes.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
                 <PropertyColumn Property="@(c => c.ClienteId)" Title="ID" Sortable="true" />
                 <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
                 <PropertyColumn Property="@(c => c.Cedula)" Title="Cédula" Sortable="true" />
@@ -72,9 +68,10 @@
 
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
-                    <a href="@($"/Clientes/Edit/{context.ClienteId}")" class="btn btn-warning">Editar</a>
+                    <a href="@($"/Clientes/Edit/{context.ClienteId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                 </TemplateColumn>
             </QuickGrid>
+            </div>
         </div>
 
         @*Footer*@

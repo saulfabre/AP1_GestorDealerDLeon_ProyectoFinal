@@ -8,6 +8,7 @@
 
 <EditForm Model="@Modelo" OnValidSubmit="Guardar">
     <DataAnnotationsValidator />
+        <ToastValidation />
 
     <div class="container">
         <div class="card shadow-lg">
@@ -27,7 +28,7 @@
                 <div class="d-flex flex-wrap gap-3">
                     <div class="d-flex flex-column flex-fill">
                         <label class="form-label"><strong>Marca</strong></label>
-                        <InputText class="form-control" list="marcas" placeholder="Toyota, Honda..." @bind-Value="Modelo.Marca" />
+                        <InputText class="form-control" list="marcas" placeholder="Ej: Toyota" @bind-Value="Modelo.Marca" />
                         <datalist id="marcas">
                             @foreach (var marca in MarcasExistentes)
                             {
@@ -38,21 +39,15 @@
                     </div>
                     <div class="d-flex flex-column flex-fill">
                         <label class="form-label"><strong>Modelo</strong></label>
-                        <InputText class="form-control" placeholder="Corolla, Civic..." @bind-Value="Modelo.Nombre" />
+                        <InputText class="form-control" placeholder="Ej: Corolla" @bind-Value="Modelo.Nombre" />
                         <ValidationMessage For="@(() => Modelo.Nombre)" />
                     </div>
                 </div>
             </div>
 
             <div class="card-footer d-flex gap-2">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-plus"></i>
-                    Crear
-                </button>
-                <a href="/Modelos/Index" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i>
-                    Volver
-                </a>
+                <button type="submit" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></button>
+                <a href="/Modelos/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         </div>
     </div>

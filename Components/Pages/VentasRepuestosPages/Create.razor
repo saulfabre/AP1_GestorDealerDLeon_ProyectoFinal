@@ -6,17 +6,19 @@
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
+@inject BlazorBootstrap.ToastService ToastService
 
 <PageTitle>Crear venta</PageTitle>
 
 <EditForm Model="Venta" OnValidSubmit="Guardar" FormName="CrearVentaRepuestos">
 
     <DataAnnotationsValidator />
+        <ToastValidation />
 
     @*Encabezado de la creación de ventas de repuestos*@
     <div class="container">
         <div class="card shadow-lg">
-            <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Crear Venta</h5>
             </div>
 
@@ -56,7 +58,7 @@
                     <div class="flex-fill mb-3">
                         @*Observación*@
                         <label class=" form-label"><strong>Observación</strong></label>
-                        <InputText class="form-control" @bind-Value="Venta.Observacion" />
+                        <InputText class="form-control" @bind-Value="Venta.Observacion" placeholder="Ej: Nota breve" />
                         <ValidationMessage For="@(() => Venta.Observacion)" />
                     </div>
                 </div>
@@ -125,17 +127,15 @@
                         <div class="w-25">
                             @*Precio de venta*@
                             <label class="form-label"><strong>Precio de venta</strong></label>
-                            <InputNumber class="form-control" @bind-Value="NuevoPrecio" />
+                            <InputNumber class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
                         </div>
 
                         <div class="w-25">
                             @*Cantidad*@
                             <label class="form-label"><strong>Cantidad</strong></label>
                             <div class="input-group">
-                                <InputNumber class="form-control" @bind-Value="NuevaCantidad" />
-                                <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle">
-                                    Agregar
-                                </button>
+                                <InputNumber class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
+                                <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle" aria-label="Agregar"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span></button>
                             </div>
                         </div>
                     </div>
@@ -157,10 +157,8 @@
                                         <strong>@repuesto?.Nombre</strong>
                                         <div class="small text-muted">REP-@detalle.RepuestoId.ToString("D3")</div>
                                     </div>
-                                    <button type="button" class="btn btn-outline-danger btn-sm ms-auto"
-                                            title="Quitar repuesto" @onclick="() => EliminarDetalle(detalle)">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    <button type="button" class="btn btn-outline-danger ms-auto" @onclick="() => EliminarDetalle(detalle)" aria-label="Quitar repuesto">
+                                        <i class="bi bi-trash"></i><span>Quitar repuesto</span></button>
                                 </div>
 
                                 <div class="d-flex gap-4 align-items-end mt-3">
@@ -170,7 +168,7 @@
                                     </div>
                                     <div class="flex-fill">
                                         <label class="form-label mb-1"><strong>Cantidad</strong></label>
-                                        <InputNumber class="form-control" @bind-Value="detalle.Cantidad" />
+                                        <InputNumber class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
                                     </div>
                                 </div>
                             </div>
@@ -194,16 +192,10 @@
 
             @*Botón Crear*@
             <div class="card-footer d-flex gap-2">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-plus"></i>
-                    Guardar
-                </button>
+                <button type="submit" class="btn btn-primary" aria-label="Guardar"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar</span></button>
 
                 @*Botón Volver*@
-                <a href="/VentasRepuestos/Index" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i>
-                    Volver
-                </a>
+                <a href="/VentasRepuestos/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         </div>
     </div>
@@ -240,6 +232,12 @@
 
         if (repuesto == null)
         {
+            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            return;
+        }
+        if (NuevaCantidad < 1 || NuevoPrecio <= 0)
+        {
+            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -263,6 +261,12 @@
 
     private async Task Guardar()
     {
+        if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
+        {
+            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            return;
+        }
+
         var resultado = await VentaService.Guardar(Venta);
 
         if (resultado.IsSuccess)
@@ -270,5 +274,6 @@
             Venta = new();
             Navigation.NavigateTo("/VentasRepuestos/Index?resultado=creada");
         }
+        else ToastService.ShowError("No se pudo guardar la venta.");
     }
 }

@@ -11,10 +11,7 @@
     <div class="card shadow-lg w-100">
         <div class="card-header d-flex justify-content-between align-items-center py-2">
             <h5 class="mb-0">Consulta de Modelos</h5>
-            <button type="button" class="btn btn-primary" @onclick="AbrirModalCrear">
-                <i class="bi bi-plus"></i>
-                Crear
-            </button>
+            <button type="button" class="btn btn-primary" @onclick="AbrirModalCrear" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></button>
         </div>
 
         <div class="card-body">
@@ -40,10 +37,8 @@
                     <label class="form-label"><strong>Búsqueda</strong></label>
                     <div class="d-flex gap-2">
                         <input type="text" class="form-control flex-fill" placeholder="Buscar..." @bind="ValorFiltro" />
-                        <button class="btn btn-outline-primary" @onclick="Buscar" title="Buscar">
-                            <i class="bi bi-search"></i>
-                        </button>
-                        <button class="btn btn-outline-secondary" @onclick="Limpiar" title="Limpiar">
+                        <button class="btn btn-search" @onclick="Buscar" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
+                        <button class="btn btn-outline-secondary" @onclick="Limpiar">
                             <i class="bi bi-x-lg"></i>
                         </button>
                     </div>
@@ -51,7 +46,8 @@
             </div>
 
             <div class="table-responsive">
-                <QuickGrid Items="@Modelos.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+                <div class="quickgrid-wrap">
+            <QuickGrid Items="@Modelos.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
                     <PropertyColumn Property="@(m => m.ModeloId)" Title="ID" Sortable="true" />
                     <PropertyColumn Property="@(m => m.Marca)" Title="Marca" Sortable="true" />
                     <PropertyColumn Property="@(m => m.Nombre)" Title="Modelo" Sortable="true" />
@@ -63,12 +59,11 @@
                     </TemplateColumn>
                     <TemplateColumn Title="Acciones">
                         <div class="d-flex gap-2">
-                            <a href="@($"/Modelos/Edit/{context.ModeloId}")" class="btn btn-warning">
-                                Editar
-                            </a>
+                            <a href="@($"/Modelos/Edit/{context.ModeloId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                         </div>
                     </TemplateColumn>
                 </QuickGrid>
+            </div>
             </div>
         </div>
 
@@ -84,6 +79,7 @@
                 <div class="modal-content">
                     <EditForm Model="@ModeloNuevo" OnValidSubmit="CrearModelo">
                         <DataAnnotationsValidator />
+        <ToastValidation />
                         <div class="modal-header">
                             <h2 class="modal-title fs-5" id="tituloCrearModelo">Crear modelo</h2>
                             <button type="button" class="btn-close" aria-label="Cerrar" @onclick="CerrarModalCrear"></button>
@@ -95,7 +91,7 @@
                             }
                             <div>
                                 <label for="nuevaMarca" class="form-label"><strong>Marca</strong></label>
-                                <InputText id="nuevaMarca" class="form-control" list="marcasExistentes" @bind-Value="ModeloNuevo.Marca" />
+                                <InputText id="nuevaMarca" class="form-control" list="marcasExistentes" @bind-Value="ModeloNuevo.Marca" placeholder="Ej: Toyota" />
                                 <datalist id="marcasExistentes">
                                     @foreach (var marca in MarcasExistentes)
                                     {
@@ -106,15 +102,13 @@
                             </div>
                             <div>
                                 <label for="nuevoModelo" class="form-label"><strong>Modelo</strong></label>
-                                <InputText id="nuevoModelo" class="form-control" @bind-Value="ModeloNuevo.Nombre" />
+                                <InputText id="nuevoModelo" class="form-control" @bind-Value="ModeloNuevo.Nombre" placeholder="Ej: Corolla" />
                                 <ValidationMessage For="@(() => ModeloNuevo.Nombre)" />
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModalCrear">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-plus"></i> Crear
-                            </button>
+                            <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModalCrear" aria-label="Cancelar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span></button>
+                            <button type="submit" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></button>
                         </div>
                     </EditForm>
                 </div>

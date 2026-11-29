@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DLeon.Data.Models;
 
-public class Seguros
+public class Seguros : IValidatableObject
 {
     [Key]
     public int SeguroId { get; set; }
@@ -36,4 +36,12 @@ public class Seguros
 
     [ForeignKey(nameof(VentaId))]
     public VentasVehiculos? Venta { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (FechaFin < FechaInicio)
+        {
+            yield return new ValidationResult("El vencimiento debe ser posterior al inicio.", new[] { nameof(FechaFin) });
+        }
+    }
 }
