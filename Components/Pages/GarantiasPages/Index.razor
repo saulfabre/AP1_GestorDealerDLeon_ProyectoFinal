@@ -13,7 +13,7 @@
             <h5 class="mb-0">Consulta de Garantías</h5>
 
             @*Botón para crear una garantía*@
-            <a href="/Garantias/Create" class="btn btn-primary" aria-label="Crear una garantía" title="Crear una garantía"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nueva garantía</span></a>
+            <a href="/Garantias/Create" class="btn btn-primary" aria-label="Crear una garantía" title="Crear una garantía"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Garantía</span></a>
         </div>
 
         @*Cuerpo de la consulta de garantías*@
@@ -42,9 +42,9 @@
 
             @*Tabla para consultar información de garantías*@
             <div class="quickgrid-wrap">
-            <QuickGrid Items="@Garantias.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
-                <PropertyColumn Property="@(g => g.GarantiaId)" Title="ID" Sortable="true" />
-                <TemplateColumn Title="Vehículo">
+            <QuickGrid Items="@Garantias.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                <PropertyColumn Property="@(g => g.GarantiaId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                <TemplateColumn Title="Vehículo" Class="px-2 py-2">
                     @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
                     {
                         @vehiculo.Modelo?.Marca @vehiculo.Modelo?.Nombre
@@ -54,7 +54,7 @@
                         <p class="text-muted mb-0">Vehículo no disponible.</p>
                     }
                 </TemplateColumn>
-                <TemplateColumn Title="Cliente">
+                <TemplateColumn Title="Cliente" Class="px-2 py-2">
                     @if (context.Venta?.Cliente is { } cliente)
                     {
                         @cliente.Nombre
@@ -64,11 +64,11 @@
                         <p class="text-muted mb-0">Cliente no disponible.</p>
                     }
                 </TemplateColumn>
-                <PropertyColumn Property="@(g => g.FechaInicio)" Title="Inicio" Sortable="true" />
-                <PropertyColumn Property="@(g => g.FechaFin)" Title="Vencimiento" Sortable="true" />
+                <PropertyColumn Property="@(g => g.FechaInicio)" Title="Inicio" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(g => g.FechaFin)" Title="Vencimiento" Sortable="true" Class="px-2 py-2" />
 
                 @*Estado*@
-                <TemplateColumn Title="Estado">
+                <TemplateColumn Title="Estado" Class="px-2 py-2">
                     @if (context.Estado == "Vigente")
                     {
                         <span class="badge bg-success">@context.Estado</span>
@@ -80,11 +80,11 @@
                 </TemplateColumn>
 
                 @*Opciones*@
-                <TemplateColumn Title="Opciones">
+                <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-primary"
-                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.GarantiaId" aria-label="Consultar garantía" title="Consultar garantía"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
-                        <a href="@($"/Garantias/Edit/{context.GarantiaId}")" class="btn btn-warning" aria-label="Editar garantía" title="Editar garantía"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;"
+                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.GarantiaId" aria-label="Consultar garantía" title="Consultar garantía"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <a href="@($"/Garantias/Edit/{context.GarantiaId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar garantía" title="Editar garantía"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
                     </div>
 
                     @*Modal de consulta de la garantía*@

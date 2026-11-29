@@ -13,7 +13,7 @@
             <h5 class="mb-0">Consulta de Compras de Repuestos</h5>
 
             @*Botón para crear una nueva compra*@
-            <a href="/ComprasRepuestos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
+            <a href="/ComprasRepuestos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Compra de Repuestos</span></a>
         </div>
 
         @*Cuerpo de la consulta de compras de repuestos*@
@@ -44,25 +44,21 @@
 
             @*Tabla para consultar información de compras de repuestos*@
             <div class="quickgrid-wrap">
-            <QuickGrid Items="@Compras.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
-                <PropertyColumn Property="@(c => c.CompraId)" Title="ID" Sortable="true" />
-                <PropertyColumn Property="@(c => c.NumeroFactura)" Title="N.° de factura" Sortable="true" />
-                <PropertyColumn Property="@(c => DateOnly.FromDateTime(c.Fecha))" Title="Fecha" Sortable="true" />
-                <TemplateColumn Title="Proveedor">
+            <QuickGrid Items="@Compras.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                <PropertyColumn Property="@(c => c.CompraId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(c => c.NumeroFactura)" Title="N.° de factura" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(c => DateOnly.FromDateTime(c.Fecha))" Title="Fecha" Sortable="true" Class="px-2 py-2" />
+                <TemplateColumn Title="Proveedor" Class="px-2 py-2">
                     @context.Proveedor?.Nombre
                 </TemplateColumn>
-                <TemplateColumn Title="Repuestos">
-                    @string.Join(", ", context.Detalles.Select(d => d.Repuesto?.Nombre))
-                </TemplateColumn>
-                <PropertyColumn Property="@(c => c.Observacion)" Title="Observación" Sortable="true" />
-                <PropertyColumn Property="@(c => c.Total)" Title="Total" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Total)" Title="Total" Sortable="true" Class="px-2 py-2" />
 
                 @*Opciones*@
-                <TemplateColumn Title="Opciones">
+                <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-primary"
-                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.CompraId" aria-label="Consultar compra de repuestos" title="Consultar compra de repuestos"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
-                        <a href="@($"/ComprasRepuestos/Edit/{context.CompraId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;"
+                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.CompraId" aria-label="Consultar compra de repuestos" title="Consultar compra de repuestos"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <a href="@($"/ComprasRepuestos/Edit/{context.CompraId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
                     </div>
 
                     @*Modal de consulta de la compra*@

@@ -13,7 +13,7 @@
             <h5 class="mb-0">Consulta de Clientes</h5>
 
             @*Botón para crear un nuevo cliente*@
-            <a href="/Clientes/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
+            <a href="/Clientes/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Cliente</span></a>
         </div>
 
         @*Cuerpo de la consulta de clientes*@
@@ -46,16 +46,13 @@
 
             @*Tabla para consultar información de clientes*@
             <div class="quickgrid-wrap">
-            <QuickGrid Items="@Clientes.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
-                <PropertyColumn Property="@(c => c.ClienteId)" Title="ID" Sortable="true" />
-                <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
-                <PropertyColumn Property="@(c => c.Cedula)" Title="Cédula" Sortable="true" />
-                <PropertyColumn Property="@(c => c.Telefono)" Title="Teléfono" Sortable="true" />
-                <PropertyColumn Property="@(c => c.Correo)" Title="Correo" Sortable="true" />
-                <PropertyColumn Property="@(c => c.Direccion)" Title="Dirección" Sortable="true" />
+            <QuickGrid Items="@Clientes.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                <PropertyColumn Property="@(c => c.ClienteId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(c => c.Cedula)" Title="Cédula" Sortable="true" Class="px-2 py-2" />
 
                 @*Estado*@
-                <TemplateColumn Title="Estado">
+                <TemplateColumn Title="Estado" Class="px-2 py-2">
                     @if (context.Activo)
                     {
                         <span class="badge bg-success">Activo</span>
@@ -67,8 +64,33 @@
                 </TemplateColumn>
 
                 @*Opciones*@
-                <TemplateColumn Title="Opciones">
-                    <a href="@($"/Clientes/Edit/{context.ClienteId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#consultarCliente-@context.ClienteId" aria-label="Consultar cliente" title="Consultar"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <a href="@($"/Clientes/Edit/{context.ClienteId}")" class="btn btn-outline-warning btn-sm" style="border-radius:99px;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+                    </div>
+                    <div class="modal fade" id="consultarCliente-@context.ClienteId" tabindex="-1" aria-labelledby="consultarClienteLabel-@context.ClienteId" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="consultarClienteLabel-@context.ClienteId">Detalle del cliente</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-2"><strong>Nombre:</strong> @context.Nombre</p>
+                                    <p class="mb-2"><strong>Cédula:</strong> @context.Cedula</p>
+                                    <p class="mb-2"><strong>Estado:</strong> @(context.Activo ? "Activo" : "Inactivo")</p>
+                                    <hr />
+                                    <p class="mb-2"><strong>Teléfono:</strong> @context.Telefono</p>
+                                    <p class="mb-2"><strong>Correo:</strong> @context.Correo</p>
+                                    <p class="mb-0"><strong>Dirección:</strong> @context.Direccion</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </TemplateColumn>
             </QuickGrid>
             </div>

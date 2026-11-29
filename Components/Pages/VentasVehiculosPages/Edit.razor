@@ -113,7 +113,7 @@ else
                                         <strong>@(vehiculo is null ? $"Vehículo #{detalle.VehiculoId}" : NombreVehiculo(vehiculo))</strong>
                                         <div class="small text-muted">Matrícula: @vehiculo?.Matricula · Existencia actual: @vehiculo?.Cantidad</div>
                                     </div>
-                                    <button type="button" class="btn btn-outline-danger" @onclick="() => Venta.Detalles.Remove(detalle)" aria-label="Quitar" title="Quitar"><i class="bi bi-x-circle" aria-hidden="true"></i><span>Quitar</span></button>
+                                    <button type="button" class="btn btn-outline-danger" @onclick="() => Venta.Detalles.Remove(detalle)" aria-label="Quitar vehículo" title="Quitar vehículo"><i class="bi bi-trash3" aria-hidden="true"></i></button>
                                 </div>
                                 <div class="row g-3 mt-1 align-items-end">
                                     <div class="col-md-6">
@@ -132,7 +132,7 @@ else
                     </div>
                 </div>
                 <div class="card-footer d-flex gap-2">
-                    <button type="submit" class="btn btn-warning" aria-label="Guardar cambios"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar cambios</span></button>
+                    <button type="submit" class="btn btn-warning" aria-label="Guardar cambios"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Guardar cambios</span></button>
                     <button type="button" class="btn btn-danger" @onclick="() => ConfirmarEliminar = true" aria-label="Eliminar" title="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
                     <a href="/VentasVehiculos/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
                 </div>
@@ -145,11 +145,11 @@ else
         <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,.5);">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <div class="modal-header"><h5 class="modal-title">Eliminar venta</h5></div>
+                    <div class="modal-header"><h5 class="modal-title">Eliminar venta</h5><button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => ConfirmarEliminar = false"></button></div>
                     <div class="modal-body">¿Desea eliminar esta venta y devolver las unidades al inventario?</div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" @onclick="() => ConfirmarEliminar = false" aria-label="Cancelar" title="Cancelar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span></button>
-                        <button type="button" class="btn btn-danger" @onclick="Eliminar" aria-label="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
+                        <button type="button" class="btn btn-outline-danger" @onclick="Eliminar" aria-label="Eliminar" title="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i></button>
                     </div>
                 </div>
             </div>

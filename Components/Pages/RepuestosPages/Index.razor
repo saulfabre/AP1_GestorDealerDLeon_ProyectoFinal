@@ -12,7 +12,7 @@
             <h5 class="mb-0">Consulta de Repuestos</h5>
 
             @*Botón para crear un nuevo repuesto*@
-            <a href="/Repuestos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
+            <a href="/Repuestos/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Repuesto</span></a>
         </div>
 
         @*Cuerpo de la consulta de repuestos*@
@@ -44,17 +44,14 @@
 
             @*Tabla para consultar información de repuestos*@
             <div class="quickgrid-wrap mt-3">
-                <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-striped table-borderless align-middle">
-                <PropertyColumn Property="@(r => r.RepuestoId)" Title="ID" Sortable="true" />
+                <QuickGrid Items="@Repuestos.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                <PropertyColumn Property="@(r => r.RepuestoId)" Title="ID" Sortable="true" Class="px-2 py-2" />
                 <PropertyColumn Property="@(r => r.Nombre)" Title="Nombre" Sortable="true"></PropertyColumn>
-                <PropertyColumn Property="@(r => r.Descripcion)" Title="Descripción" Sortable="true" />
-                <PropertyColumn Property="@(r => r.Marca)" Title="Marca" Sortable="true" />
-                <PropertyColumn Property="@(r => r.Categoria)" Title="Categoría" Sortable="true" />
-                <PropertyColumn Property="@(r => r.PrecioVenta)" Title="Precio de Venta" Sortable="true" />
-                <PropertyColumn Property="@(r => r.Existencia)" Title="Existencia" Sortable="true" />
+                <PropertyColumn Property="@(r => r.PrecioVenta)" Title="Precio de Venta" Sortable="true" Class="px-2 py-2" />
+                <PropertyColumn Property="@(r => r.Existencia)" Title="Existencia" Sortable="true" Class="px-2 py-2" />
 
                 @*Estados*@
-                <TemplateColumn Title="Estado">
+                <TemplateColumn Title="Estado" Class="px-2 py-2">
                     @if (context.Activo)
                     {
                         <span class="badge bg-success">Activo</span>
@@ -66,10 +63,10 @@
                 </TemplateColumn>
 
                 @*Opciones*@
-                <TemplateColumn Title="Opciones">
+                <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId" aria-label="Consultar repuesto" title="Consultar repuesto"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
-                        <a href="@($"/Repuestos/Edit/{context.RepuestoId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#consultarModal-@context.RepuestoId" aria-label="Consultar repuesto" title="Consultar repuesto"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <a href="@($"/Repuestos/Edit/{context.RepuestoId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
                     </div>
 
                     @*Modal de consulta del repuesto*@

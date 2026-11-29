@@ -11,7 +11,7 @@
     <div class="card shadow-lg w-100">
         <div class="card-header d-flex justify-content-between align-items-center py-2">
             <h5 class="mb-0">Consulta de Modelos</h5>
-            <button type="button" class="btn btn-primary" @onclick="AbrirModalCrear" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></button>
+            <button type="button" class="btn btn-primary" @onclick="AbrirModalCrear" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Modelo</span></button>
         </div>
 
         <div class="card-body">
@@ -46,19 +46,62 @@
             </div>
 
             <div class="quickgrid-wrap mt-3">
-                <QuickGrid Items="@Modelos.AsQueryable()" Class="table table-striped table-borderless align-middle">
-                    <PropertyColumn Property="@(m => m.ModeloId)" Title="ID" Sortable="true" />
-                    <PropertyColumn Property="@(m => m.Marca)" Title="Marca" Sortable="true" />
-                    <PropertyColumn Property="@(m => m.Nombre)" Title="Modelo" Sortable="true" />
-                    <PropertyColumn Property="@(m => m.Vehiculos.Sum(v => v.Cantidad))" Title="Unidades" Sortable="true" />
-                    <TemplateColumn Title="Estado" SortBy="@(GridSort<Modelos>.ByAscending(m => m.Activo))">
+                <QuickGrid Items="@Modelos.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                    <PropertyColumn Property="@(m => m.ModeloId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(m => m.Marca)" Title="Marca" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(m => m.Nombre)" Title="Modelo" Sortable="true" Class="px-2 py-2" />
+                    <TemplateColumn Title="Estado" SortBy="@(GridSort<Modelos>.ByAscending(m => m.Activo))" Class="px-2 py-2">
                         <span class="badge @(context.Activo ? "text-bg-success" : "text-bg-secondary")">
                             @(context.Activo ? "Activo" : "Inactivo")
                         </span>
                     </TemplateColumn>
-                    <TemplateColumn Title="Acciones">
+                    <TemplateColumn Title="Acciones" Class="px-3 py-2 text-nowrap">
                         <div class="d-flex gap-2">
-                            <a href="@($"/Modelos/Edit/{context.ModeloId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                            <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#detalleModelo-@context.ModeloId" aria-label="Consultar modelo" title="Consultar"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            <a href="@($"/Modelos/Edit/{context.ModeloId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+                        </div>
+                        <div class="modal fade" id="detalleModelo-@context.ModeloId" tabindex="-1" aria-labelledby="detalleModeloLabel-@context.ModeloId" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="detalleModeloLabel-@context.ModeloId">@context.Marca @context.Nombre</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="mb-2"><strong>Marca:</strong> @context.Marca</p>
+                                        <p class="mb-2"><strong>Modelo:</strong> @context.Nombre</p>
+                                        <p class="mb-0"><strong>Unidades:</strong> @context.Vehiculos.Sum(v => v.Cantidad)</p>
+                                        <hr />
+                                        <h6>Vehículos de este modelo</h6>
+                                        @if (context.Vehiculos.Count == 0)
+                                        {
+                                            <p>No hay vehículos asociados a este modelo.</p>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var vehiculo in context.Vehiculos)
+                                            {
+                                                <div class="d-flex align-items-center gap-3 border-bottom py-2">
+                                                    @if (!string.IsNullOrWhiteSpace(vehiculo.Foto))
+                                                    {
+                                                        <img src="@vehiculo.Foto" alt="@context.Marca @context.Nombre" class="rounded" style="width: 64px; height: 48px; object-fit: cover;" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="border rounded bg-light d-flex align-items-center justify-content-center" style="width: 64px; height: 48px;"><i class="bi bi-image text-secondary"></i></div>
+                                                    }
+                                                    <div class="flex-grow-1">
+                                                        <strong>@vehiculo.Matricula</strong>
+                                                        <div class="small text-muted">Año @vehiculo.Ano · @vehiculo.Estado</div>
+                                                    </div>
+                                                    <span>@vehiculo.Cantidad unidad(es)</span>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button></div>
+                                </div>
+                            </div>
                         </div>
                     </TemplateColumn>
                 </QuickGrid>

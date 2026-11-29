@@ -13,7 +13,7 @@
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center py-2">
             <h5 class="mb-0">Consulta de Vehículos</h5>
-            <a href="/Vehiculos/Create" class="btn btn-primary" aria-label="Crear un vehículo" title="Crear un vehículo"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nuevo vehículo</span></a>
+            <a href="/Vehiculos/Create" class="btn btn-primary" aria-label="Crear un vehículo" title="Crear un vehículo"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Vehículo</span></a>
         </div>
 
         <div class="card-body">
@@ -85,33 +85,63 @@
 
             @if (Vehiculos.Count == 0)
             {
-                <div class="alert alert-info mb-0">
-                    <i class="bi bi-info-circle"></i>
-                    No hay vehículos que coincidan con el filtro.
-                </div>
+                <p>No hay vehículos que coincidan con el filtro.</p>
             }
 
             <div class="quickgrid-wrap">
-                <QuickGrid Items="@Vehiculos.AsQueryable()" Class="table table-striped table-borderless align-middle">
-                    <PropertyColumn Property="@(v => v.VehiculoId)" Title="ID" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Modelo!.Marca)" Title="Marca" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Modelo!.Nombre)" Title="Modelo" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Ano)" Title="Año" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Matricula)" Title="Matrícula" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Precio)" Title="Precio" Format="N2" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Cantidad)" Title="Cantidad" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Kilometraje)" Title="Kilometraje" Format="N0" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Tipo)" Title="Tipo" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Combustible)" Title="Combustible" Sortable="true" />
-                    <PropertyColumn Property="@(v => v.Transmision)" Title="Transmisión" Sortable="true" />
-                    <TemplateColumn Title="Estado">
+                <QuickGrid Items="@Vehiculos.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                    <PropertyColumn Property="@(v => v.VehiculoId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(v => v.Modelo!.Marca)" Title="Marca" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(v => v.Modelo!.Nombre)" Title="Modelo" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(v => v.Ano)" Title="Año" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(v => v.Matricula)" Title="Matrícula" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(v => v.Precio)" Title="Precio" Format="N2" Sortable="true" Class="px-2 py-2" />
+                    <TemplateColumn Title="Estado" Class="px-2 py-2">
                         <span class="badge @EstadoClase(context.Estado)">
                             @context.Estado
                         </span>
                     </TemplateColumn>
-                    <TemplateColumn Title="Acciones">
+                    <TemplateColumn Title="Acciones" Class="px-3 py-2 text-nowrap">
                         <div class="d-flex gap-2">
-                            <a href="@($"/Vehiculos/Edit/{context.VehiculoId}")" class="btn btn-warning" aria-label="Editar vehículo" title="Editar vehículo"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                            <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#detalleVehiculo-@context.VehiculoId" aria-label="Consultar vehículo" title="Consultar"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            <a href="@($"/Vehiculos/Edit/{context.VehiculoId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar vehículo" title="Editar vehículo"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+                        </div>
+                        <div class="modal fade" id="detalleVehiculo-@context.VehiculoId" tabindex="-1" aria-labelledby="detalleVehiculoLabel-@context.VehiculoId" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="detalleVehiculoLabel-@context.VehiculoId">Detalle del vehículo</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                                            @if (!string.IsNullOrWhiteSpace(context.Foto))
+                                            {
+                                                <img src="@context.Foto" alt="Vehículo @context.Modelo?.Nombre" class="img-thumbnail flex-shrink-0" style="width: 180px; height: 140px; object-fit: cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="border rounded bg-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 180px; height: 140px;">
+                                                    <i class="bi bi-image text-secondary fs-1"></i>
+                                                </div>
+                                            }
+                                            <div>
+                                                <p class="mb-2"><strong>Marca y modelo:</strong> @context.Modelo?.Marca @context.Modelo?.Nombre</p>
+                                                <p class="mb-2"><strong>Año:</strong> @context.Ano</p>
+                                                <p class="mb-0"><strong>Matrícula:</strong> @context.Matricula</p>
+                                            </div>
+                                        </div>
+                                        <hr />
+                                        <div class="row">
+                                            <div class="col-md-6"><p class="mb-2"><strong>Precio:</strong> RD$ @context.Precio.ToString("N2")</p><p class="mb-2"><strong>Cantidad:</strong> @context.Cantidad</p><p class="mb-0"><strong>Kilometraje:</strong> @context.Kilometraje.ToString("N0") km</p></div>
+                                            <div class="col-md-6"><p class="mb-2"><strong>Tipo:</strong> @context.Tipo</p><p class="mb-2"><strong>Color:</strong> @context.Color</p><p class="mb-2"><strong>Combustible:</strong> @context.Combustible</p><p class="mb-0"><strong>Transmisión:</strong> @context.Transmision</p></div>
+                                        </div>
+                                        <hr />
+                                        <p class="mb-0"><strong>Estado:</strong> @context.Estado</p>
+                                    </div>
+                                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button></div>
+                                </div>
+                            </div>
                         </div>
                     </TemplateColumn>
                 </QuickGrid>
