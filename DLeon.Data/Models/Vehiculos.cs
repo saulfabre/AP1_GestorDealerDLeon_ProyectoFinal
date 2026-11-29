@@ -28,6 +28,9 @@ public class Vehiculos
     [Range(0, 2000000, ErrorMessage = "El kilometraje no es válido.")]
     public int Kilometraje { get; set; }
 
+    [Range(0, 100000, ErrorMessage = "La cantidad no puede ser negativa.")]
+    public int Cantidad { get; set; } = 1;
+
     [Required(ErrorMessage = "El tipo de vehículo es obligatorio.")]
     [StringLength(30)]
     public string Tipo { get; set; } = "";

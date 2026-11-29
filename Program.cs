@@ -14,6 +14,7 @@ builder.Services.AddScoped<ProveedoresServices>();
 builder.Services.AddScoped<ClientesServices>();
 builder.Services.AddScoped<RepuestosServices>();
 builder.Services.AddScoped<ComprasRepuestosServices>();
+builder.Services.AddScoped<ComprasVehiculosServices>();
 builder.Services.AddScoped<VentasRepuestosServices>();
 builder.Services.AddHostedService<DatabaseMigrationHostedService>();
 
