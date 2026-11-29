@@ -8,19 +8,19 @@ public static class ToastServiceExtensions
         var message = new ToastMessage() {
             Type = toastType,
             Title = title,
-            Message = customMessage ?? $"A las {DateTime.Now.ToString("hh:mm tt")}"
+            Message = customMessage ?? "Operación completada."
         };
         toastService.Notify(message);
         return message;
     }
 
     public static ToastMessage ShowSuccess(this ToastService toastService, string? customMessage = null,
-        string title = "Success") {
+        string title = "Correcto") {
         return toastService.ShowToast(ToastType.Success, title, customMessage);
     }
 
     public static ToastMessage ShowWarning(this ToastService toastService, string? customMessage = null,
-        string title = "Warning") {
+        string title = "Aviso") {
         return toastService.ShowToast(ToastType.Warning, title, customMessage);
     }
 

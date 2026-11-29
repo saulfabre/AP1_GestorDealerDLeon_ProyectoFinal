@@ -1,0 +1,51 @@
+@using BlazorBootstrap
+@using Microsoft.AspNetCore.Components.Forms
+@inject ToastService ToastService
+@implements IDisposable
+
+@code {
+    [CascadingParameter]
+    private EditContext? CurrentContext { get; set; }
+
+    private EditContext? subscribedContext;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(CurrentContext, subscribedContext))
+        {
+            return;
+        }
+
+        if (subscribedContext is not null)
+        {
+            subscribedContext.OnValidationRequested -= OnValidationRequested;
+        }
+
+        subscribedContext = CurrentContext;
+        if (subscribedContext is not null)
+        {
+            subscribedContext.OnValidationRequested += OnValidationRequested;
+        }
+    }
+
+    private void OnValidationRequested(object? sender, ValidationRequestedEventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Task.Yield();
+            var errors = subscribedContext?.GetValidationMessages().Distinct().Take(3).ToArray();
+            if (errors is { Length: > 0 })
+            {
+                ToastService.ShowWarning(string.Join(" ", errors), "Revisa los datos");
+            }
+        });
+    }
+
+    public void Dispose()
+    {
+        if (subscribedContext is not null)
+        {
+            subscribedContext.OnValidationRequested -= OnValidationRequested;
+        }
+    }
+}

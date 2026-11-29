@@ -9,23 +9,20 @@
 @*Encabezado de la consulta de garantías*@
 <div class="container">
     <div class="card shadow-lg">
-        <div class="card-header d-flex justify-content-between align-items-center" style="height: 50px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Garantías</h5>
 
             @*Botón para crear una garantía*@
-            <a href="/Garantias/Create" class="btn btn-primary">
-                <i class="bi bi-plus"></i>
-                Crear
-            </a>
+            <a href="/Garantias/Create" class="btn btn-primary" aria-label="Crear una garantía" title="Crear una garantía"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nueva garantía</span></a>
         </div>
 
         @*Cuerpo de la consulta de garantías*@
         <div class="card-body">
-            <div class="d-flex align-items-center gap-4">
+            <div class="d-flex flex-wrap align-items-end gap-3">
                 @*Filtrar por*@
-                <div>
-                    <label class="form-label"><strong>Filtrar por</strong></label>
-                    <select class="form-select" @bind="Filtro">
+                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                    <label for="filtroGarantias" class="form-label"><strong>Filtrar por</strong></label>
+                    <select id="filtroGarantias" class="form-select" @bind="Filtro">
                         <option value="Id">Id</option>
                         <option value="Vehiculo">Vehículo</option>
                         <option value="Cliente">Cliente</option>
@@ -34,27 +31,38 @@
                 </div>
 
                 @*Búsqueda*@
-                <div>
-                    <label class="form-label"><strong>Búsqueda</strong></label>
-                    <div class="d-flex gap-2">
-                        <input type="text" class="form-control" placeholder="Buscar..." @bind="ValorFiltro" />
-
-                        @*Botón Buscar*@
-                        <button class="btn btn-outline-primary" @onclick="Buscar">
-                            <i class="bi bi-search"></i>
-                        </button>
+                <div class="d-flex flex-column flex-fill" style="min-width: 16rem;">
+                    <label for="busquedaGarantias" class="form-label"><strong>Búsqueda</strong></label>
+                    <div class="input-group">
+                        <input id="busquedaGarantias" type="text" class="form-control" placeholder="Buscar garantías..." @bind="ValorFiltro" />
+                        <button type="button" class="btn btn-search" @onclick="Buscar" aria-label="Buscar garantías" title="Buscar garantías"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
                     </div>
                 </div>
             </div>
 
             @*Tabla para consultar información de garantías*@
-            <QuickGrid Items="@Garantias.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+            <div class="quickgrid-wrap">
+            <QuickGrid Items="@Garantias.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
                 <PropertyColumn Property="@(g => g.GarantiaId)" Title="ID" Sortable="true" />
                 <TemplateColumn Title="Vehículo">
-                    @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
+                    @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
+                    {
+                        @vehiculo.Modelo?.Marca @vehiculo.Modelo?.Nombre
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Vehículo no disponible.</p>
+                    }
                 </TemplateColumn>
                 <TemplateColumn Title="Cliente">
-                    @context.Venta?.Cliente?.Nombre
+                    @if (context.Venta?.Cliente is { } cliente)
+                    {
+                        @cliente.Nombre
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Cliente no disponible.</p>
+                    }
                 </TemplateColumn>
                 <PropertyColumn Property="@(g => g.FechaInicio)" Title="Inicio" Sortable="true" />
                 <PropertyColumn Property="@(g => g.FechaFin)" Title="Vencimiento" Sortable="true" />
@@ -73,13 +81,10 @@
 
                 @*Opciones*@
                 <TemplateColumn Title="Opciones">
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-info"
-                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.GarantiaId">
-                            <i class="bi bi-eye"></i>
-                            Consultar
-                        </button>
-                        <a href="@($"/Garantias/Edit/{context.GarantiaId}")" class="btn btn-warning">Editar</a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#consultarModal-@context.GarantiaId" aria-label="Consultar garantía" title="Consultar garantía"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                        <a href="@($"/Garantias/Edit/{context.GarantiaId}")" class="btn btn-warning" aria-label="Editar garantía" title="Editar garantía"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                     </div>
 
                     @*Modal de consulta de la garantía*@
@@ -91,7 +96,7 @@
                                     <h5 class="modal-title" id="consultarModalLabel-@context.GarantiaId">
                                         Detalle de Garantía
                                     </h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar detalle de garantía"></button>
                                 </div>
                                 <div class="modal-body">
                                     <div class="d-flex align-items-center gap-3 flex-wrap">
@@ -130,15 +135,14 @@
                                     <p class="mb-0">@context.Descripcion</p>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        Cerrar
-                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </TemplateColumn>
             </QuickGrid>
+            </div>
         </div>
 
         @*Footer*@

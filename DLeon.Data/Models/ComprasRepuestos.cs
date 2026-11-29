@@ -7,6 +7,7 @@ public class ComprasRepuestos
     [Key]
     public int CompraId { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un proveedor.")]
     public int ProveedorId { get; set; }
 
     public Proveedores? Proveedor { get; set; }
@@ -19,6 +20,7 @@ public class ComprasRepuestos
 
     public string Observacion { get; set; } = "";
 
+    [Range(typeof(decimal), "0", "9999999999999999.99", ErrorMessage = "El total no puede ser negativo.")]
     public decimal Total { get; set; }
 
     public List<ComprasRepuestosDetalles> Detalles { get; set; } = new();

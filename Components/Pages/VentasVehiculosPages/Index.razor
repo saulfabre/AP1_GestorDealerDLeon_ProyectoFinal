@@ -9,7 +9,7 @@
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Ventas de vehículos</h5>
-            <a href="/VentasVehiculos/Create" class="btn btn-primary"><i class="bi bi-plus"></i> Registrar venta</a>
+            <a href="/VentasVehiculos/Create" class="btn btn-primary" aria-label="Registrar venta"><i class="bi bi-cart-check" aria-hidden="true"></i><span>Registrar venta</span></a>
         </div>
         <div class="card-body">
             @if (!string.IsNullOrWhiteSpace(Mensaje))
@@ -29,8 +29,8 @@
                     <InputText id="busqueda" class="form-control" @bind-Value="Busqueda" placeholder="Factura o cliente" />
                 </div>
                 <div class="col-md-3 d-flex gap-2">
-                    <button type="button" class="btn btn-outline-primary" @onclick="Buscar"><i class="bi bi-search"></i> Buscar</button>
-                    <button type="button" class="btn btn-outline-secondary" @onclick="Cargar">Limpiar</button>
+                    <button type="button" class="btn btn-search" @onclick="Buscar" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="Cargar" aria-label="Restablecer"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Restablecer</span></button>
                 </div>
             </div>
 
@@ -49,9 +49,11 @@
                                 <td>@venta.Cliente?.Nombre</td>
                                 <td>@venta.Detalles.Sum(detalle => detalle.Cantidad)</td>
                                 <td>RD$ @venta.Total.ToString("N2")</td>
-                                <td class="text-nowrap">
-                                    <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId">Consultar</button>
-                                    <a class="btn btn-warning btn-sm" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId">Editar</a>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId" aria-label="Consultar venta de vehículos" title="Consultar venta de vehículos"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                                        <a class="btn btn-warning" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId" aria-label="Editar venta de vehículos" title="Editar venta de vehículos"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -90,7 +92,7 @@
                     }
                     <div class="text-end mt-3"><strong>Total: RD$ @venta.Total.ToString("N2")</strong></div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button></div>
             </div>
         </div>
     </div>

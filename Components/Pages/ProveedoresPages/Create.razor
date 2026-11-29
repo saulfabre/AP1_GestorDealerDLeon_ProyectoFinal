@@ -9,6 +9,7 @@
 <EditForm Model="Proveedor" OnValidSubmit="Guardar">
 
     <DataAnnotationsValidator />
+        <ToastValidation />
 
     @if (!string.IsNullOrWhiteSpace(Mensaje))
     {
@@ -20,7 +21,7 @@
     @*Encabezado de la creación de proveedores*@
     <div class="container">
         <div class="card shadow-lg">
-            <div class="card-header d-flex align-items-center" style="height: 50px;">
+            <div class="card-header d-flex align-items-center">
                 <h5 class="mb-0">Crear Proveedor</h5>
             </div>
 
@@ -79,16 +80,10 @@
 
             @*Botón Crear*@
             <div class="card-footer d-flex gap-2">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-plus"></i>
-                    Crear
-                </button>
+                <button type="submit" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></button>
 
                 @*Botón Volver*@
-                <a href="/Proveedores/Index" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i>
-                    Volver
-                </a>
+                <a href="/Proveedores/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         </div>
     </div>

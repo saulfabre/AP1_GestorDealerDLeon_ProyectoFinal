@@ -9,6 +9,7 @@
 
 <EditForm Model="Seguro" OnValidSubmit="Guardar">
     <DataAnnotationsValidator />
+        <ToastValidation />
     <div class="container">
         <div class="card shadow-lg">
             <div class="card-header"><h5 class="mb-0">Crear Seguro</h5></div>
@@ -51,12 +52,12 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Aseguradora</strong></label>
-                        <InputText class="form-control" @bind-Value="Seguro.Aseguradora" />
+                        <InputText class="form-control" @bind-Value="Seguro.Aseguradora" placeholder="Ej: Seguros Nacionales" />
                         <ValidationMessage For="@(() => Seguro.Aseguradora)" />
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Número de póliza</strong></label>
-                        <InputText class="form-control" @bind-Value="Seguro.NumeroPoliza" />
+                        <InputText class="form-control" @bind-Value="Seguro.NumeroPoliza" placeholder="Ej: POL-001" />
                         <ValidationMessage For="@(() => Seguro.NumeroPoliza)" />
                     </div>
                     <div class="col-md-6 mb-3">
@@ -70,7 +71,7 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Monto</strong></label>
-                        <InputNumber class="form-control" @bind-Value="Seguro.Monto" />
+                        <InputNumber class="form-control" @bind-Value="Seguro.Monto" placeholder="Ej: 1500" />
                         <ValidationMessage For="@(() => Seguro.Monto)" />
                     </div>
                     <div class="col-md-6 mb-3">
@@ -85,7 +86,7 @@
                     </div>
                 </div>
                 <label class="form-label"><strong>Observación</strong></label>
-                <InputTextArea class="form-control" @bind-Value="Seguro.Observacion" />
+                <InputTextArea class="form-control" @bind-Value="Seguro.Observacion" placeholder="Ej: Nota breve" />
                 <label class="form-label mt-3"><strong>Estado</strong></label>
                 <InputSelect class="form-select" @bind-Value="Seguro.Estado">
                     <option value="Vigente">Vigente</option>
@@ -95,8 +96,8 @@
                 <ValidationMessage For="@(() => Seguro.Estado)" />
             </div>
             <div class="card-footer d-flex gap-2">
-                <button type="submit" class="btn btn-primary"><i class="bi bi-plus"></i> Crear</button>
-                <a href="/Seguros/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+                <button type="submit" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></button>
+                <a href="/Seguros/Index" class="btn btn-outline-secondary" aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         </div>
     </div>

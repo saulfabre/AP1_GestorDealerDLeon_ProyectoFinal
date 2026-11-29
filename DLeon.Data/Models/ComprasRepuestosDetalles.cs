@@ -9,6 +9,7 @@ public class ComprasRepuestosDetalles
 
     public int CompraId { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un repuesto.")]
     public int RepuestoId { get; set; }
 
     public Repuestos? Repuesto { get; set; }

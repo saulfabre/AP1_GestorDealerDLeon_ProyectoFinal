@@ -10,6 +10,7 @@ public class Clientes
     [Required(ErrorMessage = "El nombre es obligatorio.")]
     public string Nombre { get; set; } = "";
 
+    [Required(ErrorMessage = "La cédula es obligatoria.")]
     public string Cedula { get; set; } = "";
 
     [Required(ErrorMessage = "El teléfono es obligatorio.")]
@@ -18,6 +19,7 @@ public class Clientes
     [EmailAddress(ErrorMessage = "El correo no es válido.")]
     public string Correo { get; set; } = "";
 
+    [Required(ErrorMessage = "La dirección es obligatoria.")]
     public string Direccion { get; set; } = "";
 
     public bool Activo { get; set; } = true;

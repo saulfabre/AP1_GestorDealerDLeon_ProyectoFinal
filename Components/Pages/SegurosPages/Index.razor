@@ -9,7 +9,7 @@
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Seguros</h5>
-            <a href="/Seguros/Create" class="btn btn-primary"><i class="bi bi-plus"></i> Crear</a>
+            <a href="/Seguros/Create" class="btn btn-primary" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear</span></a>
         </div>
         <div class="card-body">
             <div class="d-flex align-items-end gap-3">
@@ -26,22 +26,36 @@
                 </div>
                 <div>
                     <label class="form-label"><strong>Búsqueda</strong></label>
-                    <div class="d-flex gap-2">
-                        <input class="form-control" placeholder="Buscar..." @bind="ValorFiltro" @bind:event="oninput" />
-                        <button class="btn btn-outline-primary" @onclick="Buscar"><i class="bi bi-search"></i></button>
-                    </div>
+                    <div class="input-group"><input class="form-control" placeholder="Buscar..." @bind="ValorFiltro" @bind:event="oninput" /><button type="button" class="btn btn-search" aria-label="Buscar" @onclick="Buscar"><i class="bi bi-search" aria-hidden="true"></i><span>Buscar</span></button></div>
                 </div>
             </div>
 
-            <QuickGrid Items="@SegurosLista.AsQueryable()" Class="table table-bordered mt-3 align-middle">
+            <div class="quickgrid-wrap">
+            <QuickGrid Items="@SegurosLista.AsQueryable()" Class="table table-striped table-borderless mt-3 align-middle">
                 <PropertyColumn Property="@(seguro => seguro.SeguroId)" Title="ID" Sortable="true" />
                 <PropertyColumn Property="@(seguro => seguro.Aseguradora)" Title="Aseguradora" Sortable="true" />
                 <PropertyColumn Property="@(seguro => seguro.NumeroPoliza)" Title="N.º Póliza" />
                 <PropertyColumn Property="@(seguro => seguro.TipoCobertura)" Title="Cobertura" />
                 <TemplateColumn Title="Vehículo">
-                    @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
+                    @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
+                    {
+                        @vehiculo.Modelo?.Marca @vehiculo.Modelo?.Nombre
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Vehículo no disponible.</p>
+                    }
                 </TemplateColumn>
-                <TemplateColumn Title="Cliente">@context.Venta?.Cliente?.Nombre</TemplateColumn>
+                <TemplateColumn Title="Cliente">
+                    @if (context.Venta?.Cliente is { } cliente)
+                    {
+                        @cliente.Nombre
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Cliente no disponible.</p>
+                    }
+                </TemplateColumn>
                 <PropertyColumn Property="@(seguro => seguro.FechaInicio)" Title="Inicio" Sortable="true" />
                 <PropertyColumn Property="@(seguro => seguro.FechaFin)" Title="Vencimiento" Sortable="true" />
                 <PropertyColumn Property="@(seguro => seguro.Monto)" Title="Monto" Sortable="true" />
@@ -51,10 +65,8 @@
                 </TemplateColumn>
                 <TemplateColumn Title="Opciones">
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId">
-                            <i class="bi bi-eye"></i> Consultar
-                        </button>
-                        <a href="@($"/Seguros/Edit/{context.SeguroId}")" class="btn btn-warning">Editar</a>
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#seguro-@context.SeguroId" aria-label="Consultar seguro" title="Consultar seguro"><i class="bi bi-eye" aria-hidden="true"></i><span>Consultar</span></button>
+                        <a href="@($"/Seguros/Edit/{context.SeguroId}")" class="btn btn-warning" aria-label="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Editar</span></a>
                     </div>
                     <div class="modal fade" id="seguro-@context.SeguroId" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-lg"><div class="modal-content">
@@ -76,11 +88,12 @@
                                 <p class="mb-1"><strong>Observación:</strong></p>
                                 <p class="mb-0">@context.Observacion</p>
                             </div>
-                            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+                            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button></div>
                         </div></div>
                     </div>
                 </TemplateColumn>
             </QuickGrid>
+            </div>
         </div>
         <div class="card-footer"><strong>Cantidad: </strong>@SegurosLista.Count</div>
     </div>
