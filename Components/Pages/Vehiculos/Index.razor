@@ -3,7 +3,9 @@
 @using System.Linq.Expressions
 
 
+@implements IDisposable
 @inject VehiculosServices VehiculoService
+@inject InventarioActualizadoNotifier InventarioNotifier
 
 <PageTitle>Vehículos</PageTitle>
 
@@ -164,7 +166,25 @@
 
     protected override async Task OnInitializedAsync()
     {
+        InventarioNotifier.Changed += InventarioCambio;
         await Limpiar();
+    }
+
+    private void InventarioCambio()
+    {
+        // Recarga la lista conservando los filtros para que la cantidad sea la misma que en Compras y Modelos.
+        _ = InvokeAsync(async () =>
+        {
+            var todos = await VehiculoService.GetList(v => true);
+            if (todos.IsSuccess) VehiculosDisponibles = todos.Value;
+            await Buscar();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        InventarioNotifier.Changed -= InventarioCambio;
     }
 
     private async Task Limpiar()

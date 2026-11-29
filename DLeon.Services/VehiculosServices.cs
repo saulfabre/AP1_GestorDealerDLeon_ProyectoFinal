@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DLeon.Services;
 
-public class VehiculosServices(IDbContextFactory<Contexto> contextFactory)
+public class VehiculosServices(
+    IDbContextFactory<Contexto> contextFactory,
+    InventarioActualizadoNotifier inventarioActualizado)
     : IServiceResult<Vehiculos, int>
 {
     public async Task<Result<Vehiculos?>> Buscar(int vehiculoId)
@@ -59,6 +61,7 @@ public class VehiculosServices(IDbContextFactory<Contexto> contextFactory)
         var eliminado = await contexto.Vehiculos
             .Where(v => v.VehiculoId == vehiculoId && v.Estado != "Vendido")
             .ExecuteDeleteAsync() > 0;
+        if (eliminado) inventarioActualizado.NotifyChanged();
         return Result.Success(eliminado);
     }
 
@@ -68,16 +71,17 @@ public class VehiculosServices(IDbContextFactory<Contexto> contextFactory)
         var modificado = await contexto.Vehiculos
             .Where(v => v.VehiculoId == vehiculoId && v.Estado != "Vendido")
             .ExecuteUpdateAsync(s => s.SetProperty(v => v.Estado, estado)) > 0;
+        if (modificado) inventarioActualizado.NotifyChanged();
         return Result.Success(modificado);
     }
 
     public async Task<Result> Guardar(Vehiculos vehiculo)
     {
-        if (!await Existe(vehiculo.VehiculoId))
-        {
-            return Result.Success(await Insertar(vehiculo));
-        }
+        var guardado = !await Existe(vehiculo.VehiculoId)
+            ? await Insertar(vehiculo)
+            : await Modificar(vehiculo);
 
-        return Result.Success(await Modificar(vehiculo));
+        if (guardado) inventarioActualizado.NotifyChanged();
+        return Result.Success(guardado);
     }
 }

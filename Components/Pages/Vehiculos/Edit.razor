@@ -5,6 +5,7 @@
 @inject VehiculosServices VehiculoService
 @inject ModelosServices ModeloService
 @inject ModelosActualizadosNotifier ModelosNotifier
+@inject InventarioActualizadoNotifier InventarioNotifier
 @inject NavigationManager Navigation
 @inject IWebHostEnvironment Environment
 
@@ -299,7 +300,9 @@
     protected override async Task OnInitializedAsync()
     {
         Vehiculo = (await VehiculoService.Buscar(VehiculoId)).Value;
+        CantidadCargada = Vehiculo?.Cantidad ?? 0;
         ModelosNotifier.Changed += ModelosCambiaron;
+        InventarioNotifier.Changed += InventarioCambio;
         await RecargarModelos();
 
         if (Vehiculo is not null)
@@ -332,6 +335,27 @@
         _ = InvokeAsync(async () =>
         {
             await RecargarModelos();
+            StateHasChanged();
+        });
+    }
+
+    private int CantidadCargada { get; set; }
+
+    private void InventarioCambio()
+    {
+        // Si una compra cambió la cantidad mientras esta pantalla está abierta, se muestra el valor nuevo
+        // (solo cuando el usuario no ha escrito otra cantidad), para no sobrescribirlo al guardar.
+        _ = InvokeAsync(async () =>
+        {
+            if (Vehiculo is null) return;
+            var actual = (await VehiculoService.GetList(v => v.VehiculoId == Vehiculo.VehiculoId)).Value?.FirstOrDefault();
+            if (actual is null) return;
+
+            if (Vehiculo.Cantidad == CantidadCargada)
+            {
+                Vehiculo.Cantidad = actual.Cantidad;
+            }
+            CantidadCargada = actual.Cantidad;
             StateHasChanged();
         });
     }
@@ -470,5 +494,6 @@
     public void Dispose()
     {
         ModelosNotifier.Changed -= ModelosCambiaron;
+        InventarioNotifier.Changed -= InventarioCambio;
     }
 }

@@ -1,7 +1,9 @@
 @page "/Modelos/Index"
 
 
+@implements IDisposable
 @inject ModelosServices ModeloService
+@inject InventarioActualizadoNotifier InventarioNotifier
 
 <PageTitle>Modelos</PageTitle>
 
@@ -53,7 +55,7 @@
                     <PropertyColumn Property="@(m => m.ModeloId)" Title="ID" Sortable="true" />
                     <PropertyColumn Property="@(m => m.Marca)" Title="Marca" Sortable="true" />
                     <PropertyColumn Property="@(m => m.Nombre)" Title="Modelo" Sortable="true" />
-                    <PropertyColumn Property="@(m => m.Vehiculos.Count)" Title="Vehículos" Sortable="true" />
+                    <PropertyColumn Property="@(m => m.Vehiculos.Sum(v => v.Cantidad))" Title="Unidades" Sortable="true" />
                     <TemplateColumn Title="Estado" SortBy="@(GridSort<Modelos>.ByAscending(m => m.Activo))">
                         <span class="badge @(context.Activo ? "text-bg-success" : "text-bg-secondary")">
                             @(context.Activo ? "Activo" : "Inactivo")
@@ -134,7 +136,23 @@
 
     protected override async Task OnInitializedAsync()
     {
+        InventarioNotifier.Changed += InventarioCambio;
         await CargarModelos();
+    }
+
+    private void InventarioCambio()
+    {
+        // Vuelve a consultar con el filtro actual para que las unidades coincidan con Vehículos y Compras.
+        _ = InvokeAsync(async () =>
+        {
+            await Buscar();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        InventarioNotifier.Changed -= InventarioCambio;
     }
 
     private async Task CargarModelos()

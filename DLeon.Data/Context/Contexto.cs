@@ -16,10 +16,16 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
     public DbSet<ComprasVehiculosDetalles> ComprasVehiculosDetalles => Set<ComprasVehiculosDetalles>();
     public DbSet<VentasRepuestos> VentasRepuestos => Set<VentasRepuestos>();
     public DbSet<VentasRepuestosDetalles> VentasRepuestosDetalles => Set<VentasRepuestosDetalles>();
+    public DbSet<VentasVehiculos> VentasVehiculos => Set<VentasVehiculos>();
+    public DbSet<VentasVehiculosDetalles> VentasVehiculosDetalles => Set<VentasVehiculosDetalles>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.HasSequence<long>("NumeroFacturaVehiculoSequence")
+            .StartsAt(1)
+            .IncrementsBy(1);
 
         modelBuilder.Entity<Modelos>()
             .HasIndex(modelo => new { modelo.Marca, modelo.Nombre })
@@ -77,6 +83,14 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
             .Property(detalle => detalle.Precio)
             .HasPrecision(18, 2);
 
+        modelBuilder.Entity<VentasVehiculos>()
+            .Property(venta => venta.Total)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<VentasVehiculosDetalles>()
+            .Property(detalle => detalle.Precio)
+            .HasPrecision(18, 2);
+
         modelBuilder.Entity<ComprasRepuestos>()
             .HasOne(compra => compra.Proveedor)
             .WithMany()
@@ -118,6 +132,24 @@ public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
             .WithMany()
             .HasForeignKey(detalle => detalle.RepuestoId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VentasVehiculos>()
+            .HasOne(venta => venta.Cliente)
+            .WithMany()
+            .HasForeignKey(venta => venta.ClienteId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<VentasVehiculosDetalles>()
+            .HasOne(detalle => detalle.Venta)
+            .WithMany(venta => venta.Detalles)
+            .HasForeignKey(detalle => detalle.VentaVehiculoId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VentasVehiculosDetalles>()
+            .HasOne(detalle => detalle.Vehiculo)
+            .WithMany()
+            .HasForeignKey(detalle => detalle.VehiculoId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Vehiculos>()
             .HasOne(vehiculo => vehiculo.Modelo)
