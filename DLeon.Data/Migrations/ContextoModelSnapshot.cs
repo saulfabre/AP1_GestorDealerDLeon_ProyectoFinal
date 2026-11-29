@@ -339,8 +339,7 @@ namespace DLeon.Data.Migrations
 
                     b.Property<string>("Aseguradora")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Estado")
                         .IsRequired()
@@ -358,8 +357,7 @@ namespace DLeon.Data.Migrations
 
                     b.Property<string>("NumeroPoliza")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Observacion")
                         .IsRequired()
