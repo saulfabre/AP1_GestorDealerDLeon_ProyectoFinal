@@ -13,23 +13,25 @@ public class GarantiasServices(IDbContextFactory<Contexto> contextFactory)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Garantias
-            .Include(garantia => garantia.Venta)
-                .ThenInclude(venta => venta!.Vehiculo)
-                    .ThenInclude(vehiculo => vehiculo!.Modelo)
-            .Include(garantia => garantia.Venta)
-                .ThenInclude(venta => venta!.Cliente)
-            .FirstOrDefaultAsync(garantia => garantia.GarantiaId == garantiaId);
+            .Include(g => g.Venta)
+                .ThenInclude(v => v!.Detalles)
+                    .ThenInclude(d => d.Vehiculo)
+                        .ThenInclude(v => v!.Modelo)
+            .Include(g => g.Venta)
+                .ThenInclude(v => v!.Cliente)
+            .FirstOrDefaultAsync(g => g.GarantiaId == garantiaId);
     }
 
     public async Task<Result<List<Garantias>>> GetList(Expression<Func<Garantias, bool>> criterio)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Garantias
-            .Include(garantia => garantia.Venta)
-                .ThenInclude(venta => venta!.Vehiculo)
-                    .ThenInclude(vehiculo => vehiculo!.Modelo)
-            .Include(garantia => garantia.Venta)
-                .ThenInclude(venta => venta!.Cliente)
+            .Include(g => g.Venta)
+                .ThenInclude(v => v!.Detalles)
+                    .ThenInclude(d => d.Vehiculo)
+                        .ThenInclude(v => v!.Modelo)
+            .Include(g => g.Venta)
+                .ThenInclude(v => v!.Cliente)
             .Where(criterio)
             .AsNoTracking()
             .ToListAsync();
@@ -39,7 +41,7 @@ public class GarantiasServices(IDbContextFactory<Contexto> contextFactory)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Garantias
-            .AnyAsync(garantia => garantia.GarantiaId == garantiaId);
+            .AnyAsync(g => g.GarantiaId == garantiaId);
     }
 
     public async Task<bool> Insertar(Garantias garantia)
@@ -52,19 +54,7 @@ public class GarantiasServices(IDbContextFactory<Contexto> contextFactory)
     public async Task<bool> Modificar(Garantias garantia)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-        var garantiaExistente = await contexto.Garantias
-            .FirstOrDefaultAsync(item => item.GarantiaId == garantia.GarantiaId);
-
-        if (garantiaExistente == null)
-        {
-            return false;
-        }
-
-        garantiaExistente.VentaId = garantia.VentaId;
-        garantiaExistente.FechaInicio = garantia.FechaInicio;
-        garantiaExistente.FechaFin = garantia.FechaFin;
-        garantiaExistente.Descripcion = garantia.Descripcion;
-        garantiaExistente.Estado = garantia.Estado;
+        contexto.Update(garantia);
         return await contexto.SaveChangesAsync() > 0;
     }
 
@@ -72,7 +62,7 @@ public class GarantiasServices(IDbContextFactory<Contexto> contextFactory)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         var eliminado = await contexto.Garantias
-            .Where(garantia => garantia.GarantiaId == garantiaId)
+            .Where(g => g.GarantiaId == garantiaId)
             .ExecuteDeleteAsync() > 0;
         return Result.Success(eliminado);
     }
@@ -83,7 +73,9 @@ public class GarantiasServices(IDbContextFactory<Contexto> contextFactory)
         {
             return Result.Success(await Insertar(garantia));
         }
-
-        return Result.Success(await Modificar(garantia));
+        else
+        {
+            return Result.Success(await Modificar(garantia));
+        }
     }
 }
