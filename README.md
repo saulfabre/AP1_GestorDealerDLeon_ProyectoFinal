@@ -8,7 +8,7 @@ La interfaz está hecha con Blazor Server y guarda sus datos en SQL Server media
 
 ## Aplicación web
 
-- **Aplicación desplegada:** [Acceder a Gestor Dealer D'Leon & Asociados](dealerdleon-cdbpdxafagaraagy.canadacentral-01.azurewebsites.net)
+- **Aplicación desplegada:** **[Acceder a la aplicación web](https://dealerdleon-cdbpdxafagaraagy.canadacentral-01.azurewebsites.net)**
 
 ## Módulos
 
