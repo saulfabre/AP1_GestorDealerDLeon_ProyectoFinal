@@ -1,9 +1,11 @@
 using DLeon.Data.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DLeon.Data.Context;
 
-public class Contexto(DbContextOptions<Contexto> options) : DbContext(options)
+public class Contexto(DbContextOptions<Contexto> options) : IdentityDbContext<IdentityUser>(options)
 {
     public DbSet<Modelos> Modelos { get; set; }
     public DbSet<Vehiculos> Vehiculos { get; set; }

@@ -1,9 +1,12 @@
+using AP1_GestorDealer_ProyectoFinal.Identity;
 using DLeon.Data.Context;
 using Microsoft.EntityFrameworkCore;
 
 public sealed class DatabaseMigrationHostedService(
     IDbContextFactory<Contexto> contextFactory,
-    ILogger<DatabaseMigrationHostedService> logger) : IHostedService
+    ILogger<DatabaseMigrationHostedService> logger,
+    IServiceProvider services,
+    IConfiguration configuration) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -11,6 +14,7 @@ public sealed class DatabaseMigrationHostedService(
         {
             await using var contexto = await contextFactory.CreateDbContextAsync(cancellationToken);
             await contexto.Database.MigrateAsync(cancellationToken);
+            await IdentityInicializador.InicializarAsync(services, configuration);
         }
         catch (Exception ex)
         {
