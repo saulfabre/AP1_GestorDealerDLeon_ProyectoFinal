@@ -176,10 +176,17 @@ else
         if (venta.IsSuccess) Venta = venta.Value;
         if (Venta is null) return;
 
-        var clientes = await ClienteService.GetList(cliente => true);
+        var clientes = await ClienteService.GetList(cliente => cliente.Activo);
         if (clientes.IsSuccess) Clientes = clientes.Value;
         var vehiculos = await VentaService.GetVehiculosDisponibles(VentaId);
-        if (vehiculos.IsSuccess) VehiculosDisponibles = vehiculos.Value;
+        if (vehiculos.IsSuccess)
+        {
+            VehiculosDisponibles = vehiculos.Value
+                .Where(vehiculo => vehiculo.Modelo?.Activo == true &&
+                    (vehiculo.Estado == "Disponible" && vehiculo.Cantidad > 0 ||
+                     Venta?.Detalles.FirstOrDefault(detalle => detalle.VehiculoId == vehiculo.VehiculoId) != null))
+                .ToList();
+        }
     }
 
     private static string NombreVehiculo(Vehiculos vehiculo) =>
@@ -208,7 +215,8 @@ else
     {
         Mensaje = "";
         var vehiculo = VehiculoSeleccionado;
-        if (Venta is null || vehiculo is null || Venta.Detalles.Any(detalle => detalle.VehiculoId == vehiculo.VehiculoId)
+        if (Venta is null || vehiculo is null || vehiculo.Estado != "Disponible" || vehiculo.Modelo?.Activo != true
+            || Venta.Detalles.FirstOrDefault(detalle => detalle.VehiculoId == vehiculo.VehiculoId) != null
             || NuevoPrecio <= 0 || NuevaCantidad < 1 || NuevaCantidad > vehiculo.Cantidad)
         {
             Mensaje = "Seleccione un vehículo disponible e indique una cantidad dentro de la existencia.";
@@ -230,6 +238,13 @@ else
     {
         if (Venta is null) return;
         Mensaje = "";
+
+        if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
+        {
+            Mensaje = "Seleccione un cliente activo.";
+            return;
+        }
+
         if (Venta.Detalles.Count == 0)
         {
             Mensaje = "Agregue al menos un vehículo a la venta.";

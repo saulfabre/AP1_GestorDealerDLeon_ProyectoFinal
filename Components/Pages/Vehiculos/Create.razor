@@ -365,6 +365,12 @@
         Mensaje = "";
         Vehiculo.Matricula = Vehiculo.Matricula.Trim().ToUpperInvariant();
 
+        if (Vehiculo.Cantidad <= 0)
+        {
+            Mensaje = "El vehículo debe tener existencia para estar disponible.";
+            return;
+        }
+
         if (Vehiculo.ModeloId == 0)
         {
             Mensaje = "Seleccione una marca y un modelo.";

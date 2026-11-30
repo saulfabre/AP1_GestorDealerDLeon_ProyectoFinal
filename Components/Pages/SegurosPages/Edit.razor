@@ -148,6 +148,11 @@ else
     private async Task Guardar()
     {
         if (Seguro == null) return;
+        if (Seguro.Estado != "Cancelado")
+        {
+            Seguro.Estado = Seguro.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencido" : "Vigente";
+        }
+
         var resultado = await SeguroService.Guardar(Seguro);
         if (resultado.IsSuccess) Navigation.NavigateTo("/Seguros/Index");
     }

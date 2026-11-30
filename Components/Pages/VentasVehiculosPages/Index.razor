@@ -34,31 +34,27 @@
                 </div>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle mt-3">
-                    <thead>
-                        <tr><th>ID</th><th>Factura</th><th>Fecha</th><th>Cliente</th><th>Vehículos</th><th>Total</th><th>Opciones</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var venta in Ventas)
-                        {
-                            <tr>
-                                <td>@venta.VentaVehiculoId</td>
-                                <td>@venta.NumeroFactura</td>
-                                <td>@venta.Fecha.ToString("d")</td>
-                                <td>@venta.Cliente?.Nombre</td>
-                                <td>@venta.Detalles.Sum(detalle => detalle.Cantidad)</td>
-                                <td>RD$ @venta.Total.ToString("N2")</td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#detalle-@venta.VentaVehiculoId" aria-label="Consultar venta de vehículos" title="Consultar venta de vehículos"><i class="bi bi-eye" aria-hidden="true"></i></button>
-                                        <a class="btn btn-outline-warning" style="border-radius: .65rem;" href="/VentasVehiculos/Edit/@venta.VentaVehiculoId" aria-label="Editar venta de vehículos" title="Editar venta de vehículos"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+            <div class="quickgrid-wrap">
+                <QuickGrid Items="@Ventas.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
+                    <PropertyColumn Property="@(venta => venta.VentaVehiculoId)" Title="ID" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(venta => venta.NumeroFactura)" Title="Factura" Sortable="true" Class="px-2 py-2" />
+                    <PropertyColumn Property="@(venta => venta.Fecha)" Title="Fecha" Sortable="true" Format="d" Class="px-2 py-2" />
+                    <TemplateColumn Title="Cliente" Sortable="true" Class="px-2 py-2">
+                        @context.Cliente?.Nombre
+                    </TemplateColumn>
+                    <TemplateColumn Title="Vehículos" Sortable="true"Class="px-2 py-2">
+                        @context.Detalles.Sum(detalle => detalle.Cantidad)
+                    </TemplateColumn>
+                    <TemplateColumn Title="Total" Sortable="true" Class="px-2 py-2">
+                        RD$ @context.Total.ToString("N2")
+                    </TemplateColumn>
+                    <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#detalle-@context.VentaVehiculoId" aria-label="Consultar venta de vehículos" title="Consultar"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            <a href="@($"/VentasVehiculos/Edit/{context.VentaVehiculoId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar venta de vehículos" title="Editar venta de vehículos"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+                        </div>
+                    </TemplateColumn>
+                </QuickGrid>
             </div>
             @if (Ventas.Count == 0)
             {

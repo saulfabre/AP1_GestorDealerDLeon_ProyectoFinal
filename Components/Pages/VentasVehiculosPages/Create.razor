@@ -146,7 +146,12 @@
         var clientes = await ClienteService.GetList(cliente => cliente.Activo);
         if (clientes.IsSuccess) Clientes = clientes.Value;
         var vehiculos = await VentaService.GetVehiculosDisponibles();
-        if (vehiculos.IsSuccess) VehiculosDisponibles = vehiculos.Value;
+        if (vehiculos.IsSuccess)
+        {
+            VehiculosDisponibles = vehiculos.Value
+                .Where(vehiculo => vehiculo.Estado == "Disponible" && vehiculo.Cantidad > 0 && vehiculo.Modelo?.Activo == true)
+                .ToList();
+        }
         try
         {
             Venta.NumeroFactura = await VentaService.ObtenerSiguienteNumeroFacturaAsync();
@@ -200,6 +205,13 @@
     private async Task Guardar()
     {
         Mensaje = "";
+
+        if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
+        {
+            Mensaje = "Seleccione un cliente activo.";
+            return;
+        }
+
         if (Venta.Detalles.Count == 0)
         {
             Mensaje = "Agregue al menos un vehículo a la venta.";

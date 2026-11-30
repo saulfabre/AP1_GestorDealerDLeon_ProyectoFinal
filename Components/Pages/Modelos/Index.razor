@@ -55,7 +55,7 @@
                             @(context.Activo ? "Activo" : "Inactivo")
                         </span>
                     </TemplateColumn>
-                    <TemplateColumn Title="Acciones" Class="px-3 py-2 text-nowrap">
+                    <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-outline-primary" style="border-radius: .65rem;" data-bs-toggle="modal" data-bs-target="#detalleModelo-@context.ModeloId" aria-label="Consultar modelo" title="Consultar"><i class="bi bi-eye" aria-hidden="true"></i></button>
                             <a href="@($"/Modelos/Edit/{context.ModeloId}")" class="btn btn-outline-warning" style="border-radius: .65rem;" aria-label="Editar" title="Editar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>

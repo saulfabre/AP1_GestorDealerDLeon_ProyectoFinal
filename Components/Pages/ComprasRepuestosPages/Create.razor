@@ -213,13 +213,13 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var proveedoresResult = await ProveedorService.GetList(p => true);
+        var proveedoresResult = await ProveedorService.GetList(p => p.Activo);
         if (proveedoresResult.IsSuccess)
         {
             Proveedores = proveedoresResult.Value;
         }
 
-        var repuestosResult = await RepuestoService.GetList(r => true);
+        var repuestosResult = await RepuestoService.GetList(r => r.Activo);
         if (repuestosResult.IsSuccess)
         {
             Repuestos = repuestosResult.Value;
@@ -261,6 +261,11 @@
 
     private async Task Guardar()
     {
+        if (Proveedores.FirstOrDefault(proveedor => proveedor.ProveedorId == Compra.ProveedorId && proveedor.Activo) == null)
+        {
+            ToastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
+            return;
+        }
         if (Compra.Detalles.Count == 0 || Compra.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
             ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");

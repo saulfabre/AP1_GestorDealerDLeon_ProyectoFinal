@@ -192,6 +192,11 @@ else
             return;
         }
 
+        if (Garantia.Estado != "Cancelada")
+        {
+            Garantia.Estado = Garantia.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencida" : "Vigente";
+        }
+
         var resultado = await GarantiaService.Guardar(Garantia);
         if (resultado.IsSuccess)
         {

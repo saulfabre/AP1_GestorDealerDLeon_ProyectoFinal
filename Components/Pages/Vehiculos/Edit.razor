@@ -248,7 +248,7 @@
 
     private async Task RecargarModelos()
     {
-        TodosModelos = (await ModeloService.GetList(m => true)).Value;
+        TodosModelos = (await ModeloService.GetList(m => m.Activo || (Vehiculo != null && m.ModeloId == Vehiculo.ModeloId))).Value;
         Marcas = TodosModelos.Select(m => m.Marca).Distinct().OrderBy(m => m).ToList();
 
         if (Vehiculo is not null)
@@ -415,6 +415,18 @@
 
         Mensaje = "";
         Vehiculo.Matricula = Vehiculo.Matricula.Trim().ToUpperInvariant();
+
+        if (Vehiculo.Cantidad == 0 && (Vehiculo.Estado == "Disponible" || Vehiculo.Estado == "Reservado"))
+        {
+            Mensaje = "Un vehículo sin existencia no puede estar disponible.";
+            return;
+        }
+
+        if (Vehiculo.Cantidad > 0 && Vehiculo.Estado == "Vendido")
+        {
+            Mensaje = "Un vehículo con existencia no puede estar vendido.";
+            return;
+        }
 
         if (Vehiculo.ModeloId == 0)
         {
