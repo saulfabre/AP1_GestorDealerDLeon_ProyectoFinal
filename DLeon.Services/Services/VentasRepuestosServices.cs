@@ -59,6 +59,8 @@ public class VentasRepuestosServices(IDbContextFactory<Contexto> contextFactory
         }
 
         venta.Total = venta.Detalles.Sum(d => d.Cantidad * d.Precio);
+        var generarFactura = string.IsNullOrWhiteSpace(venta.NumeroFactura)
+            || venta.NumeroFactura == "Pendiente";
         contexto.VentasRepuestos.Add(venta);
         await using var transaccion = await contexto.Database.BeginTransactionAsync();
         var insertada = await contexto.SaveChangesAsync() > 0;
@@ -67,14 +69,21 @@ public class VentasRepuestosServices(IDbContextFactory<Contexto> contextFactory
             return false;
         }
 
-        venta.NumeroFactura = $"FAC-00{venta.VentaId}";
-        var facturaGuardada = await contexto.SaveChangesAsync() > 0;
-        if (facturaGuardada)
+        if (generarFactura)
         {
-            await transaccion.CommitAsync();
+            var numeroFactura = $"FAC-00{venta.VentaId}";
+            if (venta.NumeroFactura != numeroFactura)
+            {
+                venta.NumeroFactura = numeroFactura;
+                if (await contexto.SaveChangesAsync() == 0)
+                {
+                    return false;
+                }
+            }
         }
 
-        return facturaGuardada;
+        await transaccion.CommitAsync();
+        return true;
     }
 
     public async Task<bool> Modificar(VentasRepuestos venta)
@@ -122,7 +131,7 @@ public class VentasRepuestosServices(IDbContextFactory<Contexto> contextFactory
 
         ventaExistente.ClienteId = venta.ClienteId;
         ventaExistente.Fecha = venta.Fecha;
-        ventaExistente.NumeroFactura = $"FAC-00{venta.VentaId}";
+        ventaExistente.NumeroFactura = venta.NumeroFactura;
         ventaExistente.Observacion = venta.Observacion;
         ventaExistente.Total = venta.Detalles.Sum(d => d.Cantidad * d.Precio);
 
