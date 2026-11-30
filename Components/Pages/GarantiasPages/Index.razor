@@ -103,8 +103,8 @@
                                     <div class="d-flex align-items-center gap-3 flex-wrap">
                                         @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)))
                                         {
-                                            <img src="@FotosVehiculo.Principal(context.Venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)"
-                                                 alt="Vehículo @context.Venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre"
+                                            <img src="@FotosVehiculo.Principal(context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)"
+                                                 alt="Vehículo @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre"
                                                  class="rounded" style="width: 180px; height: 140px; object-fit: cover;" />
                                         }
                                         else
