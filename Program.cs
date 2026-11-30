@@ -50,6 +50,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/AccesoDenegado";
+    // Respaldo del servidor para la inactividad. El navegador cierra la sesión a los 30 minutos
+    // (wwwroot/js/sesion-inactividad.js); la cookie dura un poco más y se renueva mientras hay actividad,
+    // así nunca vence antes que el contador del navegador, pero tampoco queda abierta indefinidamente.
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+    options.SlidingExpiration = true;
 });
 
 builder.Services.AddAuthorization(options =>
@@ -80,8 +85,17 @@ app.UseAntiforgery();
 
 app.MapStaticAssets().AllowAnonymous();
 app.MapRazorPages();
+// El navegador lo llama mientras hay actividad para renovar la cookie de sesión.
+app.MapGet("/Account/MantenerSesion", () => Results.NoContent()).RequireAuthorization();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .RequireAuthorization();
+    .RequireAuthorization()
+    // blazor.web.js pide esta lista de scripts también en el login (sin sesión). Si exige sesión,
+    // recibe el HTML del login en vez de JSON y llena la consola de errores. No expone datos.
+    .Add(endpoint =>
+    {
+        if (endpoint is RouteEndpointBuilder ruta && ruta.RoutePattern.RawText?.Contains("_blazor/initializers") == true)
+            endpoint.Metadata.Add(new AllowAnonymousAttribute());
+    });
 
 app.Run();
