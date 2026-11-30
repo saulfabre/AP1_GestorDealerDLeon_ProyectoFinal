@@ -6,6 +6,10 @@ Aplicación web para administrar las operaciones principales de un dealer de veh
 
 La interfaz está hecha con Blazor Server y guarda sus datos en SQL Server mediante Entity Framework Core. El repositorio también incluye un proyecto Web API (`DLeon.Api`) con controladores CRUD.
 
+## Aplicación web
+
+- **Aplicación desplegada:** [Acceder a Gestor Dealer D'Leon & Asociados](dealerdleon-cdbpdxafagaraagy.canadacentral-01.azurewebsites.net)
+
 ## Módulos
 
 - **Dashboard:** indicadores de ingresos y ventas, vehículos disponibles, repuestos con poca existencia, compras del mes y garantías o seguros próximos a vencer.
@@ -31,7 +35,7 @@ La interfaz está hecha con Blazor Server y guarda sus datos en SQL Server media
 
 Completa estos campos con las credenciales que quieras entregar:
 
-| Usuario o correo |admin1@gmaill.com|
+| Usuario o correo |admin1@gmail.com|
 | Clave |Admin1.|
 
 ## Requisitos y ejecución
