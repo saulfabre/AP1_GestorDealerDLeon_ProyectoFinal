@@ -9,6 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="..\DLeon.Data\DLeon.Data.csproj" />
     <ProjectReference Include="..\DLeon.Services\DLeon.Services.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.16.8" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
   </ItemGroup>
 
