@@ -4,11 +4,13 @@
 @using System.ComponentModel.DataAnnotations
 @attribute [Authorize(Roles = RolesSistema.Administrador)]
 @inject UsuariosServices UsuarioService
+@inject ToastService toastService
 
 <PageTitle>Editar Usuario</PageTitle>
 
 <div class="container">
     <div class="card shadow-lg">
+        @*Encabezado de la edición del usuario*@
         <div class="card-header">
             <h5 class="mb-0">Editar Usuario</h5>
         </div>
@@ -22,6 +24,7 @@
         else
         {
             <div class="card-body">
+                @*Formulario para actualizar el rol del usuario*@
                 <EditForm id="formRol" Model="edicion" OnValidSubmit="GuardarRol" FormName="formRol">
                     <DataAnnotationsValidator />
                     <div class="mb-4 pb-3 border-bottom">
@@ -50,6 +53,7 @@
                 </EditForm>
 
                 <div class="my-4 border-bottom"></div>
+                @*Formulario para restablecer la contraseña*@
                 <EditForm id="formContrasena" Model="contrasena" OnValidSubmit="RestablecerContrasena" FormName="formContrasena">
                     <DataAnnotationsValidator />
                     <div>
@@ -60,6 +64,7 @@
                     </div>
                 </EditForm>
             </div>
+            @*Acciones disponibles para el usuario*@
             <div class="card-footer d-flex justify-content-start gap-2 flex-wrap">
                 <button type="submit" form="formRol" class="btn btn-primary">Guardar rol</button>
                 <button type="submit" form="formContrasena" class="btn btn-primary">Restablecer contraseña</button>
@@ -91,11 +96,6 @@
     </div>
 }
 
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="container mt-3"><p>@mensaje</p></div>
-}
-
 @code {
     [Parameter]
     public string UsuarioId { get; set; } = string.Empty;
@@ -103,43 +103,53 @@
     private UsuarioAdministrar? usuario;
     private EdicionUsuario edicion = new();
     private NuevaContrasena contrasena = new();
-    private string mensaje = string.Empty;
 
+    // Carga el usuario solicitado al abrir o cambiar la ruta.
     protected override async Task OnParametersSetAsync()
     {
         await ActualizarUsuario();
     }
 
+    // Actualiza el rol asignado al usuario.
     private async Task GuardarRol()
     {
         var resultado = await UsuarioService.CambiarRol(UsuarioId, edicion.Rol);
-        mensaje = resultado.Succeeded ? "Rol actualizado." : string.Join(" ", resultado.Errors.Select(error => error.Description));
+        if (resultado.Succeeded)
+            toastService.ShowSuccess("Rol actualizado correctamente.");
+        else
+            toastService.ShowError(string.Join(" ", resultado.Errors.Select(error => error.Description)));
         await ActualizarUsuario();
     }
 
+    // Activa o desactiva la cuenta.
     private async Task CambiarEstado()
     {
         if (usuario == null)
             return;
 
         var resultado = await UsuarioService.CambiarEstado(UsuarioId, !usuario.Activo);
-        mensaje = resultado.Succeeded ? "Estado actualizado." : string.Join(" ", resultado.Errors.Select(error => error.Description));
+        if (resultado.Succeeded)
+            toastService.ShowSuccess("Estado actualizado correctamente.");
+        else
+            toastService.ShowError(string.Join(" ", resultado.Errors.Select(error => error.Description)));
         await ActualizarUsuario();
     }
 
+    // Cambia la contraseña de la cuenta.
     private async Task RestablecerContrasena()
     {
         var resultado = await UsuarioService.RestablecerContrasena(UsuarioId, contrasena.Nueva);
         if (!resultado.Succeeded)
         {
-            mensaje = string.Join(" ", resultado.Errors.Select(error => error.Description));
+            toastService.ShowError(string.Join(" ", resultado.Errors.Select(error => error.Description)));
             return;
         }
 
         contrasena = new NuevaContrasena();
-        mensaje = "Contrasena restablecida.";
+        toastService.ShowSuccess("Contraseña restablecida correctamente.");
     }
 
+    // Actualiza los datos que aparecen en el formulario.
     private async Task ActualizarUsuario()
     {
         usuario = await UsuarioService.Buscar(UsuarioId);

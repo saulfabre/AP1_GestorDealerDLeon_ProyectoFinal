@@ -3,13 +3,13 @@
 
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
+@inject ToastService toastService
 
 <PageTitle>Crear Repuesto</PageTitle>
 
 <EditForm Model="Repuesto" OnValidSubmit="Guardar">
 
     <DataAnnotationsValidator />
-        <ToastValidation />
 
     @*Encabezado de la creación de repuestos*@
     <div class="container">
@@ -133,8 +133,12 @@
 
     private async Task Guardar()
     {
-        await RepuestoService.Guardar(Repuesto);
-        Repuesto = new();
-        Navigation.NavigateTo("/Repuestos/Index");
+        var resultado = await RepuestoService.Guardar(Repuesto);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Repuesto creado correctamente.");
+            Navigation.NavigateTo("/Repuestos/Index");
+        }
+        else toastService.ShowError("No se pudo guardar el repuesto.");
     }
 }

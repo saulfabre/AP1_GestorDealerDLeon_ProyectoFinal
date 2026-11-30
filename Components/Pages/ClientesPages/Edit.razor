@@ -4,6 +4,7 @@
 
 @inject NavigationManager Navigation
 @inject ClientesServices ClienteService
+@inject ToastService toastService
 
 <PageTitle>Editar Cliente</PageTitle>
 
@@ -12,7 +13,6 @@
     <EditForm Model="Cliente" OnValidSubmit="Editar">
 
         <DataAnnotationsValidator />
-        <ToastValidation />
 
         @*Encabezado de la edición de clientes*@
         <div class="container">
@@ -131,8 +131,13 @@ else
             return;
         }
 
-        await ClienteService.Guardar(Cliente);
-        Navigation.NavigateTo("/Clientes/Index");
+        var resultado = await ClienteService.Guardar(Cliente);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Cliente actualizado correctamente.");
+            Navigation.NavigateTo("/Clientes/Index");
+        }
+        else toastService.ShowError("No se pudo actualizar el cliente.");
     }
 
     private async Task Eliminar()
@@ -142,7 +147,12 @@ else
             return;
         }
 
-        await ClienteService.Eliminar(Cliente.ClienteId);
-        Navigation.NavigateTo("/Clientes/Index");
+        var resultado = await ClienteService.Eliminar(Cliente.ClienteId);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Cliente eliminado correctamente.");
+            Navigation.NavigateTo("/Clientes/Index");
+        }
+        else toastService.ShowError("No se pudo eliminar el cliente.");
     }
 }

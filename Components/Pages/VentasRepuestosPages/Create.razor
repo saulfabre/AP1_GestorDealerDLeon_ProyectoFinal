@@ -6,14 +6,13 @@
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject BlazorBootstrap.ToastService ToastService
+@inject ToastService toastService
 
 <PageTitle>Crear venta</PageTitle>
 
 <EditForm Model="Venta" OnValidSubmit="Guardar" FormName="CrearVentaRepuestos">
 
     <DataAnnotationsValidator />
-        <ToastValidation />
 
     @*Encabezado de la creación de ventas de repuestos*@
     <div class="container">
@@ -232,19 +231,19 @@
 
         if (repuesto == null)
         {
-            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
         var cantidadAgregada = Venta.Detalles.Where(detalle => detalle.RepuestoId == repuesto.RepuestoId).Sum(detalle => detalle.Cantidad);
         if (!repuesto.Activo || NuevaCantidad + cantidadAgregada > repuesto.Existencia)
         {
-            ToastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
+            toastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
             return;
         }
 
@@ -270,12 +269,12 @@
     {
         if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
         {
-            ToastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
+            toastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
             return;
         }
         if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -285,7 +284,7 @@
             var cantidadVenta = Venta.Detalles.Where(item => item.RepuestoId == detalle.RepuestoId).Sum(item => item.Cantidad);
             if (repuesto == null || !repuesto.Activo || cantidadVenta > repuesto.Existencia)
             {
-                ToastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
+                toastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
                 return;
             }
         }
@@ -295,8 +294,9 @@
         if (resultado.IsSuccess)
         {
             Venta = new();
+            toastService.ShowSuccess("Venta guardada correctamente.");
             Navigation.NavigateTo("/VentasRepuestos/Index?resultado=creada");
         }
-        else ToastService.ShowError("No se pudo guardar la venta.");
+        else toastService.ShowError("No se pudo guardar la venta.");
     }
 }

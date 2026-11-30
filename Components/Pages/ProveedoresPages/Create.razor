@@ -3,20 +3,13 @@
 
 @inject ProveedoresServices ProveedorService
 @inject NavigationManager Navigation
+@inject ToastService toastService
 
 <PageTitle>Crear Proveedor</PageTitle>
 
 <EditForm Model="Proveedor" OnValidSubmit="Guardar">
 
     <DataAnnotationsValidator />
-        <ToastValidation />
-
-    @if (!string.IsNullOrWhiteSpace(Mensaje))
-    {
-        <div class="container mt-3">
-            <div class="alert alert-danger mb-0" role="alert">@Mensaje</div>
-        </div>
-    }
 
     @*Encabezado de la creación de proveedores*@
     <div class="container">
@@ -92,25 +85,23 @@
 @code
 {
     public Proveedores Proveedor { get; set; } = new();
-    private string Mensaje { get; set; } = "";
-
     private async Task Guardar()
     {
-        Mensaje = "";
         try
         {
             var resultado = await ProveedorService.Guardar(Proveedor);
             if (!resultado.IsSuccess || Proveedor.ProveedorId <= 0)
             {
-                Mensaje = "No se pudo guardar el proveedor.";
+                toastService.ShowError("No se pudo guardar el proveedor.");
                 return;
             }
 
+            toastService.ShowSuccess("Proveedor creado correctamente.");
             Navigation.NavigateTo("/Proveedores/Index");
         }
         catch (Exception)
         {
-            Mensaje = "No se pudo guardar. Comprueba que SQL Server (LocalDB) esté disponible y que las migraciones estén aplicadas.";
+            toastService.ShowError("No se pudo guardar. Comprueba que SQL Server (LocalDB) esté disponible y que las migraciones estén aplicadas.");
         }
     }
 }
