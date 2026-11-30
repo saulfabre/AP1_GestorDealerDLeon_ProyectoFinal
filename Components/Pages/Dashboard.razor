@@ -183,7 +183,7 @@
                 }
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card dash-span-2">
                 <div class="dash-card-head"><h2>Vencen en 30 días</h2></div>
                 @if (Resumen.Vencimientos.Count == 0)
                 {
@@ -204,14 +204,6 @@
                 }
             </div>
 
-            <div class="dash-card">
-                <div class="dash-card-head"><h2>Repuestos</h2></div>
-                <div class="dash-mini-stats vertical">
-                    <div><span>Ingresos por repuestos (mes)</span><strong>RD$ @mes.Repuestos.ToString("N0")</strong></div>
-                    <div><span>Compras a proveedores (mes)</span><strong>RD$ @Resumen.ComprasRepuestosMes.ToString("N0")</strong></div>
-                    <div><span>Repuestos activos</span><strong>@Resumen.RepuestosActivos</strong></div>
-                </div>
-            </div>
         </section>
     }
 </div>
