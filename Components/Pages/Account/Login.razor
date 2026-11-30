@@ -16,6 +16,20 @@
 
         <EditForm Model="credenciales" OnValidSubmit="IniciarSesion" FormName="Login">
             <DataAnnotationsValidator />
+            @if (Motivo == "inactividad" && string.IsNullOrWhiteSpace(mensaje))
+            {
+                <div class="alert alert-warning small d-flex gap-2 align-items-start" role="status">
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                    <span>Tu sesión se cerró por 30 minutos de inactividad. Vuelve a iniciar sesión para continuar.</span>
+                </div>
+            }
+            else if (Motivo == "salida" && string.IsNullOrWhiteSpace(mensaje))
+            {
+                <div class="alert alert-success small d-flex gap-2 align-items-start" role="status">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i>
+                    <span>Cerraste sesión correctamente.</span>
+                </div>
+            }
             <div class="text-danger small mb-3"><ValidationSummary /></div>
             @if (!string.IsNullOrWhiteSpace(mensaje))
             {
@@ -59,6 +73,9 @@
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
+    [SupplyParameterFromQuery]
+    private string? Motivo { get; set; }
+
     private string mensaje = string.Empty;
 
     private async Task IniciarSesion()
@@ -69,9 +86,15 @@
             credenciales!.Recordarme,
             lockoutOnFailure: true);
 
+        if (resultado.IsLockedOut)
+        {
+            mensaje = "Tu cuenta está bloqueada o desactivada. Intenta más tarde o contacta a un administrador.";
+            return;
+        }
+
         if (!resultado.Succeeded)
         {
-            mensaje = "Correo o contrasena incorrectos.";
+            mensaje = "Correo o contraseña incorrectos.";
             return;
         }
 

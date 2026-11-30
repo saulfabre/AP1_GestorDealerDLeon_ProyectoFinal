@@ -1,0 +1,35 @@
+@using System.Security.Claims
+@* Tarjeta del usuario conectado al pie del menú, con el botón para cerrar sesión. *@
+<AuthorizeView>
+    <Authorized>
+        @{
+            var correo = context.User.FindFirstValue(ClaimTypes.Email) ?? context.User.Identity?.Name ?? "";
+            var nombre = correo.Contains('@') ? correo[..correo.IndexOf('@')] : correo;
+            var rol = context.User.IsInRole(RolesSistema.Administrador) ? "Administrador" : "Empleado";
+        }
+        <div class="usuario-panel" onclick="event.stopPropagation()">
+            <div class="usuario-avatar" aria-hidden="true">@Iniciales(nombre)</div>
+            <div class="usuario-datos">
+                <strong title="@correo">@nombre</strong>
+                <span class="usuario-rol @(rol == "Administrador" ? "admin" : "")">@rol</span>
+            </div>
+            <button type="button" class="usuario-salir" data-bs-toggle="modal" data-bs-target="#modalCerrarSesion"
+                    title="Cerrar sesión" aria-label="Cerrar sesión">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    private static string Iniciales(string nombre)
+    {
+        var partes = nombre.Split(['.', '_', '-', ' '], StringSplitOptions.RemoveEmptyEntries);
+        return partes.Length switch
+        {
+            0 => "?",
+            1 => partes[0][..Math.Min(2, partes[0].Length)].ToUpperInvariant(),
+            _ => $"{partes[0][0]}{partes[1][0]}".ToUpperInvariant()
+        };
+    }
+}
