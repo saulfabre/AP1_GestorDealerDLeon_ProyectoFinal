@@ -3,6 +3,7 @@
 
 @inject NavigationManager Navigation
 @inject RepuestosServices RepuestoService
+@inject ToastService toastService
 
 <PageTitle>Editar Repuesto</PageTitle>
 
@@ -11,7 +12,6 @@
     <EditForm Model="Repuesto" OnValidSubmit="Editar">
 
         <DataAnnotationsValidator />
-        <ToastValidation />
 
         @*Encabezado de la edición de repuestos*@
         <div class="container">
@@ -146,8 +146,13 @@ else
             return;
         }
 
-        await RepuestoService.Guardar(Repuesto);
-        Navigation.NavigateTo("/Repuestos/Index");
+        var resultado = await RepuestoService.Guardar(Repuesto);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Repuesto actualizado correctamente.");
+            Navigation.NavigateTo("/Repuestos/Index");
+        }
+        else toastService.ShowError("No se pudo actualizar el repuesto.");
     }
 
     private async Task Eliminar()
@@ -157,8 +162,13 @@ else
             return;
         }
 
-        await RepuestoService.Eliminar(Repuesto.RepuestoId);
-        Navigation.NavigateTo("/Repuestos/Index");
+        var resultado = await RepuestoService.Eliminar(Repuesto.RepuestoId);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Repuesto eliminado correctamente.");
+            Navigation.NavigateTo("/Repuestos/Index");
+        }
+        else toastService.ShowError("No se pudo eliminar el repuesto.");
     }
 
 }

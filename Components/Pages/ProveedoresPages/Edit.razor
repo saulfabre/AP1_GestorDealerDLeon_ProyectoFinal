@@ -3,6 +3,7 @@
 
 @inject NavigationManager Navigation
 @inject ProveedoresServices ProveedorService
+@inject ToastService toastService
 
 <PageTitle>Editar Proveedor</PageTitle>
 
@@ -11,7 +12,6 @@
     <EditForm Model="Proveedor" OnValidSubmit="Editar">
 
         <DataAnnotationsValidator />
-        <ToastValidation />
 
         @*Encabezado de la edición de proveedores*@
         <div class="container">
@@ -130,8 +130,13 @@ else
             return;
         }
 
-        await ProveedorService.Guardar(Proveedor);
-        Navigation.NavigateTo("/Proveedores/Index");
+        var resultado = await ProveedorService.Guardar(Proveedor);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Proveedor actualizado correctamente.");
+            Navigation.NavigateTo("/Proveedores/Index");
+        }
+        else toastService.ShowError("No se pudo actualizar el proveedor.");
     }
 
     private async Task Eliminar()
@@ -141,7 +146,12 @@ else
             return;
         }
 
-        await ProveedorService.Eliminar(Proveedor.ProveedorId);
-        Navigation.NavigateTo("/Proveedores/Index");
+        var resultado = await ProveedorService.Eliminar(Proveedor.ProveedorId);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Proveedor eliminado correctamente.");
+            Navigation.NavigateTo("/Proveedores/Index");
+        }
+        else toastService.ShowError("No se pudo eliminar el proveedor.");
     }
 }

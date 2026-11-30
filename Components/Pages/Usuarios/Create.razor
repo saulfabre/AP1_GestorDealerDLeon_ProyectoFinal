@@ -5,17 +5,20 @@
 @attribute [Authorize(Roles = RolesSistema.Administrador)]
 @inject UsuariosServices UsuarioService
 @inject NavigationManager Navigation
+@inject ToastService toastService
 
 <PageTitle>Crear Usuario</PageTitle>
 
 <div class="container">
     <EditForm Model="nuevoUsuario" OnValidSubmit="CrearUsuario">
         <DataAnnotationsValidator />
+        @*Formulario para crear un usuario y asignarle un rol*@
         <div class="card shadow-lg">
             <div class="card-header">
                 <h5 class="mb-0">Crear Usuario</h5>
             </div>
             <div class="card-body">
+                @*Datos de acceso del usuario*@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label"><strong>Correo electr&oacute;nico</strong></label>
@@ -35,11 +38,8 @@
                         </InputSelect>
                     </div>
                 </div>
-                @if (!string.IsNullOrWhiteSpace(mensaje))
-                {
-                    <p class="mt-3">@mensaje</p>
-                }
             </div>
+            @*Acciones del formulario*@
             <div class="card-footer d-flex justify-content-start gap-2">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Crear Usuario</button>
                 <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;"><i class="bi bi-arrow-left me-1"></i>Volver</a>
@@ -49,21 +49,24 @@
 </div>
 
 @code {
+    // Datos necesarios para crear la cuenta.
     private UsuarioNuevo nuevoUsuario = new();
-    private string mensaje = string.Empty;
 
+    // Crea la cuenta y muestra el resultado de la operación.
     private async Task CrearUsuario()
     {
         var resultado = await UsuarioService.Crear(nuevoUsuario.Email, nuevoUsuario.Password, nuevoUsuario.Rol);
         if (!resultado.Succeeded)
         {
-            mensaje = string.Join(" ", resultado.Errors.Select(error => error.Description));
+            toastService.ShowError(string.Join(" ", resultado.Errors.Select(error => error.Description)));
             return;
         }
 
+        toastService.ShowSuccess("Usuario creado correctamente.");
         Navigation.NavigateTo("/Usuarios/Index");
     }
 
+    // Modelo del formulario con sus validaciones.
     private class UsuarioNuevo
     {
         [Required]

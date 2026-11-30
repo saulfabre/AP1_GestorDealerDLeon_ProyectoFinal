@@ -6,14 +6,13 @@
 @inject ProveedoresServices ProveedorService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject BlazorBootstrap.ToastService ToastService
+@inject ToastService toastService
 
 <PageTitle>Crear compra</PageTitle>
 
 <EditForm Model="Compra" OnValidSubmit="Guardar" FormName="CrearCompraRepuestos">
 
     <DataAnnotationsValidator />
-        <ToastValidation />
 
     @*Encabezado de la creación de compras de repuestos*@
     <div class="container">
@@ -232,12 +231,12 @@
 
         if (repuesto == null)
         {
-            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -263,12 +262,12 @@
     {
         if (Proveedores.FirstOrDefault(proveedor => proveedor.ProveedorId == Compra.ProveedorId && proveedor.Activo) == null)
         {
-            ToastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
+            toastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
             return;
         }
         if (Compra.Detalles.Count == 0 || Compra.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -277,8 +276,9 @@
         if (resultado.IsSuccess)
         {
             Compra = new();
+            toastService.ShowSuccess("Compra guardada correctamente.");
             Navigation.NavigateTo("/ComprasRepuestos/Index?resultado=creada");
         }
-        else ToastService.ShowError("No se pudo guardar la compra.");
+        else toastService.ShowError("No se pudo guardar la compra.");
     }
 }

@@ -4,13 +4,13 @@
 
 @inject ClientesServices ClienteService
 @inject NavigationManager Navigation
+@inject ToastService toastService
 
 <PageTitle>Crear Cliente</PageTitle>
 
 <EditForm Model="Cliente" OnValidSubmit="Guardar">
 
     <DataAnnotationsValidator />
-        <ToastValidation />
 
     @*Encabezado de la creación de clientes*@
     <div class="container">
@@ -89,8 +89,12 @@
 
     private async Task Guardar()
     {
-        await ClienteService.Guardar(Cliente);
-        Cliente = new();
-        Navigation.NavigateTo("/Clientes/Index");
+        var resultado = await ClienteService.Guardar(Cliente);
+        if (resultado.IsSuccess)
+        {
+            toastService.ShowSuccess("Cliente creado correctamente.");
+            Navigation.NavigateTo("/Clientes/Index");
+        }
+        else toastService.ShowError("No se pudo guardar el cliente.");
     }
 }
