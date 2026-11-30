@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>D'Leon &amp; Asociados</title>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f07822"/>
+      <stop offset="1" stop-color="#d66a20"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fondo)"/>
+  <polygon points="19,33 25,22 43,22 50,33" fill="#ffffff"/>
+  <rect x="8" y="31" width="48" height="13" rx="5" fill="#ffffff"/>
+  <polygon points="24.6,31 28,25 33,25 33,31" fill="#1d1d1f"/>
+  <polygon points="35.5,31 35.5,25 41,25 45.4,31" fill="#1d1d1f"/>
+  <circle cx="51.5" cy="36.5" r="1.8" fill="#d66a20"/>
+  <circle cx="20.5" cy="45" r="6.5" fill="#1d1d1f" stroke="#ffffff" stroke-width="1.6"/>
+  <circle cx="20.5" cy="45" r="2.6" fill="#e9ecef"/>
+  <circle cx="43.5" cy="45" r="6.5" fill="#1d1d1f" stroke="#ffffff" stroke-width="1.6"/>
+  <circle cx="43.5" cy="45" r="2.6" fill="#e9ecef"/>
+</svg>

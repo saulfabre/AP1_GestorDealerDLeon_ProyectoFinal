@@ -180,3 +180,8 @@ body { color: #212529; }
 .sesion-modal-icono { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; background: #fdecee; color: #b02a37; font-size: 1.5rem; }
 .sesion-modal-icono.aviso { background: #fff4d6; color: #8a6500; }
 .sesion-cuenta { margin-bottom: 1.25rem; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+/* El componente DragAndDropFileInput de Blazor Bootstrap trae fijo el texto en inglés
+   "Drop files here or tap to browse" (sin parámetro para cambiarlo). Se oculta y se muestra en español. */
+.bb-drag-and-drop-file-input__title { visibility: hidden; }
+.bb-drag-and-drop-file-input__title::after { content: "Arrastra la imagen aquí o haz clic para buscarla"; display: block; visibility: visible; }

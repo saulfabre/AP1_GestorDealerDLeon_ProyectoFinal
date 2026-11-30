@@ -59,7 +59,7 @@
                                                 @venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre
                                             </span>
                                             <span class="small text-muted">
-                                                @venta.Cliente?.Nombre - @venta.Fecha.ToShortDateString()
+                                                Factura @venta.NumeroFactura · @venta.Cliente?.Nombre · @venta.Fecha.ToShortDateString()@(venta.Detalles?.Count > 1 ? $" · {venta.Detalles.Count} vehículos" : "")
                                             </span>
                                         </span>
                                     </button>
@@ -106,8 +106,8 @@
                 </div>
 
                 @*Descripción o cobertura*@
-                <label class="form-label"><strong>Descripcion o cobertura</strong></label>
-                <InputTextArea class="form-control" @bind-Value="Garantia.Descripcion" placeholder="Ej: Descripcion breve" />
+                <label class="form-label"><strong>Descripción o cobertura</strong></label>
+                <InputTextArea class="form-control" @bind-Value="Garantia.Descripcion" placeholder="Ej: Descripción breve" />
                 <ValidationMessage For="@(() => Garantia.Descripcion)" />
 
                 @*Estado*@

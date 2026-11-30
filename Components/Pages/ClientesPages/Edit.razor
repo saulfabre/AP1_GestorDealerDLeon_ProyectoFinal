@@ -98,11 +98,11 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    ¿Desea la eliminación de este cliente?
+                    ¿Seguro que deseas eliminar este cliente? Esta acción no se puede deshacer.
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span></button>
-                    <button type="button" class="btn btn-outline-danger" @onclick="Eliminar" aria-label="Eliminar" title="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick="Eliminar"><i class="bi bi-trash3" aria-hidden="true"></i><span>Eliminar</span></button>
                 </div>
             </div>
         </div>

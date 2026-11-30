@@ -38,7 +38,7 @@
                 <TemplateColumn Title="Vehículo" Class="px-2 py-2">
                     @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
                     {
-                        @vehiculo.Modelo?.Marca @vehiculo.Modelo?.Nombre
+                        @($"{vehiculo.Modelo?.Marca} {vehiculo.Modelo?.Nombre}")
                     }
                     else
                     {

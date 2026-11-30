@@ -72,7 +72,10 @@ nav hr { width: calc(100% - 2rem); margin: .45rem 1rem; border-color: #dee2e6; o
 @media (min-width: 641px) {
     .navbar-toggler { display: none; }
     /* Columna: el menú se desplaza y la tarjeta del usuario queda fija abajo. */
-    .nav-scrollable { display: flex; flex-direction: column; height: calc(100vh - 3.5rem); }
+    /* El clic en el menú marca la casilla del menú móvil (.navbar-toggler) también en escritorio;
+       por eso se incluye el estado :checked, que si no ganaría con display: block. */
+    .nav-scrollable,
+    .navbar-toggler:checked ~ .nav-scrollable { display: flex; flex-direction: column; height: calc(100vh - 3.5rem); }
     /* .nav de Bootstrap trae flex-wrap: wrap; con altura limitada las opciones se iban a una
        segunda columna. Con nowrap siguen hacia abajo y el menú se desplaza con scroll. */
     .nav-scrollable > nav {

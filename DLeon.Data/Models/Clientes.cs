@@ -16,7 +16,8 @@ public class Clientes
     [Required(ErrorMessage = "El teléfono es obligatorio.")]
     public string Telefono { get; set; } = "";
 
-    [EmailAddress(ErrorMessage = "El correo no es válido.")]
+    // Opcional: vacío es válido; si se escribe, debe tener formato de correo.
+    [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "El correo no es válido.")]
     public string Correo { get; set; } = "";
 
     [Required(ErrorMessage = "La dirección es obligatoria.")]

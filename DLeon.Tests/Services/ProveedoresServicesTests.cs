@@ -146,6 +146,15 @@ public sealed class ProveedoresServicesTests : IDisposable
     // ---------- Validaciones del modelo ----------
 
     [Fact]
+    public void Validar_CorreoVacio_EsValidoPorqueEsOpcional()
+    {
+        var modelo = Datos.Proveedor();
+        modelo.Correo = "";
+
+        Assert.Empty(Validacion.ErroresDe(modelo, nameof(Proveedores.Correo)));
+    }
+
+    [Fact]
     public void Validar_ProveedorCompleto_NoTieneErrores()
     {
         Validacion.AssertValido(Datos.Proveedor());
