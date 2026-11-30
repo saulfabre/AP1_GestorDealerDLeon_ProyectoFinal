@@ -131,6 +131,15 @@ public sealed class ClientesServicesTests : IDisposable
     // ---------- Validaciones del modelo ----------
 
     [Fact]
+    public void Validar_CorreoVacio_EsValidoPorqueEsOpcional()
+    {
+        var modelo = Datos.Cliente();
+        modelo.Correo = "";
+
+        Assert.Empty(Validacion.ErroresDe(modelo, nameof(Clientes.Correo)));
+    }
+
+    [Fact]
     public void Validar_ClienteCompleto_NoTieneErrores()
     {
         Validacion.AssertValido(Datos.Cliente());

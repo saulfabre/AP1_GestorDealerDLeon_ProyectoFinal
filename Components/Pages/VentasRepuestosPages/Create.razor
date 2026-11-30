@@ -104,7 +104,7 @@
                                         @foreach (var repuesto in Repuestos)
                                         {
                                             <button type="button" class="dropdown-item d-flex align-items-center gap-2"
-                                                    @onclick="@(() => { NuevoRepuestoId = repuesto.RepuestoId; ListaRepuestosAbierta = false; })">
+                                                    @onclick="@(() => { NuevoRepuestoId = repuesto.RepuestoId; NuevoPrecio = repuesto.PrecioVenta; ListaRepuestosAbierta = false; })">
                                                 @if (!string.IsNullOrWhiteSpace(repuesto.Imagen))
                                                 {
                                                     <img src="@repuesto.Imagen" alt="" class="rounded-circle"

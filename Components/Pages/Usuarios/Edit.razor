@@ -175,8 +175,9 @@
 
     private void Mostrar(Microsoft.AspNetCore.Identity.IdentityResult resultado, string exito)
     {
+        // Éxito: solo el aviso (toast). Error: recuadro rojo dentro de la tarjeta para leerlo con calma.
         mensajeEsError = !resultado.Succeeded;
-        mensaje = resultado.Succeeded ? exito : string.Join(" ", resultado.Errors.Select(error => error.Description).Distinct());
+        mensaje = resultado.Succeeded ? string.Empty : string.Join(" ", resultado.Errors.Select(error => error.Description).Distinct());
         if (resultado.Succeeded)
             ToastService.ShowSuccess(exito);
     }

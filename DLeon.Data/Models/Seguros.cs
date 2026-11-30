@@ -24,7 +24,7 @@ public class Seguros : IValidatableObject
     public DateOnly FechaInicio { get; set; } = DateOnly.FromDateTime(DateTime.Today);
 
     [Required(ErrorMessage = "La fecha de vencimiento es obligatoria.")]
-    public DateOnly FechaFin { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    public DateOnly FechaFin { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddYears(1));
 
     [Range(typeof(decimal), "0.01", "9999999999999999.99", ErrorMessage = "El monto debe ser mayor que cero.")]
     public decimal Monto { get; set; }
