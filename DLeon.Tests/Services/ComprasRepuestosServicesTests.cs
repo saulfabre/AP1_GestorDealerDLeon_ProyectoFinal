@@ -17,7 +17,7 @@ public sealed class ComprasRepuestosServicesTests : IDisposable
     {
         ProveedorId = proveedorId,
         Fecha = DateTime.Today,
-        NumeroFactura = "B01-0001",
+        NumeroFactura = "FAC-001",
         Detalles = lineas.Select(l => new ComprasRepuestosDetalles
         {
             RepuestoId = l.repuesto.RepuestoId,
