@@ -1,0 +1,95 @@
+@page "/Account/Login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject NavigationManager Navigation
+@layout Layout.LoginLayout
+
+<PageTitle>Iniciar sesi&oacute;n | D'Leon &amp; Asociados</PageTitle>
+
+<div class="login-page">
+    <main class="login-panel">
+        <h1 class="login-title">Bienvenido</h1>
+        <p class="login-subtitle">Inicia sesi&oacute;n en tu cuenta.</p>
+
+        <EditForm Model="credenciales" OnValidSubmit="IniciarSesion" FormName="Login">
+            <DataAnnotationsValidator />
+            <div class="text-danger small mb-3"><ValidationSummary /></div>
+            @if (!string.IsNullOrWhiteSpace(mensaje))
+            {
+                <p class="text-danger small">@mensaje</p>
+            }
+            <div class="mb-3">
+                <label class="form-label login-label" for="email">Correo electr&oacute;nico</label>
+                <InputText id="email" @bind-Value="credenciales!.Email" class="form-control login-input" placeholder="nombre@correo.com" autocomplete="username" />
+                <ValidationMessage For="@(() => credenciales!.Email)" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label login-label" for="password">Contrase&ntilde;a</label>
+                <div class="password-group">
+                    <InputText id="password" @bind-Value="credenciales!.Password" type="password" class="form-control login-input" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="current-password" />
+                    <button class="password-toggle" type="button" onclick="const p=document.getElementById('password');p.type=p.type==='password'?'text':'password';this.querySelector('i').classList.toggle('bi-eye');this.querySelector('i').classList.toggle('bi-eye-slash')" aria-label="Mostrar u ocultar contrase&ntilde;a"><i class="bi bi-eye"></i></button>
+                </div>
+                <ValidationMessage For="@(() => credenciales!.Password)" />
+            </div>
+            <div class="remember-row">
+                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                    <InputCheckbox @bind-Value="credenciales!.Recordarme" class="form-check-input mt-0" />
+                    <span>Recordarme</span>
+                </label>
+                <a href="/Account/ForgotPassword">&iquest;Olvidaste tu contrase&ntilde;a?</a>
+            </div>
+            <button type="submit" class="btn btn-dark login-button w-100">Iniciar sesi&oacute;n</button>
+            <p class="login-note">Acceso exclusivo al personal autorizado.</p>
+        </EditForm>
+    </main>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "Login")]
+    private Credenciales? credenciales { get; set; }
+
+    protected override void OnInitialized()
+    {
+        credenciales ??= new();
+    }
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string mensaje = string.Empty;
+
+    private async Task IniciarSesion()
+    {
+        var resultado = await SignInManager.PasswordSignInAsync(
+            credenciales!.Email,
+            credenciales!.Password,
+            credenciales!.Recordarme,
+            lockoutOnFailure: true);
+
+        if (!resultado.Succeeded)
+        {
+            mensaje = "Correo o contrasena incorrectos.";
+            return;
+        }
+
+        var destino = Uri.TryCreate(ReturnUrl, UriKind.Relative, out _) && ReturnUrl?.StartsWith('/') == true && !ReturnUrl.StartsWith("//")
+            ? ReturnUrl
+            : "/";
+        Navigation.NavigateTo(destino, forceLoad: true);
+    }
+
+    private class Credenciales
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+
+        public bool Recordarme { get; set; }
+    }
+}

@@ -1,0 +1,171 @@
+@page "/Usuarios/Edit/{UsuarioId}"
+@using AP1_GestorDealer_ProyectoFinal.Identity
+@using Microsoft.AspNetCore.Authorization
+@using System.ComponentModel.DataAnnotations
+@attribute [Authorize(Roles = RolesSistema.Administrador)]
+@inject UsuariosServices UsuarioService
+
+<PageTitle>Editar Usuario</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header">
+            <h5 class="mb-0">Editar Usuario</h5>
+        </div>
+        @if (usuario == null)
+        {
+            <div class="card-body"><p>No se encontr&oacute; el usuario.</p></div>
+            <div class="card-footer d-flex justify-content-start">
+                <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;">Volver</a>
+            </div>
+        }
+        else
+        {
+            <div class="card-body">
+                <EditForm id="formRol" Model="edicion" OnValidSubmit="GuardarRol" FormName="formRol">
+                    <DataAnnotationsValidator />
+                    <div class="mb-4 pb-3 border-bottom">
+                        <h6 class="mb-3">Informaci&oacute;n del usuario</h6>
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Correo electr&oacute;nico</strong></label>
+                            <InputText class="form-control" @bind-Value="edicion.Correo" disabled />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Estado actual</strong></label>
+                            <InputText class="form-control" @bind-Value="edicion.Estado" disabled />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Rol actual</strong></label>
+                            <InputText class="form-control" @bind-Value="edicion.RolActual" disabled />
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <h6 class="mb-3">Permiso y acceso</h6>
+                        <label class="form-label"><strong>Rol</strong></label>
+                        <InputSelect class="form-select" @bind-Value="edicion.Rol">
+                            <option value="Empleado">Empleado</option>
+                            <option value="Administrador">Administrador</option>
+                        </InputSelect>
+                    </div>
+                </EditForm>
+
+                <div class="my-4 border-bottom"></div>
+                <EditForm id="formContrasena" Model="contrasena" OnValidSubmit="RestablecerContrasena" FormName="formContrasena">
+                    <DataAnnotationsValidator />
+                    <div>
+                        <h6 class="mb-3">Seguridad</h6>
+                        <label class="form-label"><strong>Restablecer contrase&ntilde;a</strong></label>
+                        <InputText class="form-control" type="password" @bind-Value="contrasena.Nueva" />
+                        <ValidationMessage For="@(() => contrasena.Nueva)" />
+                    </div>
+                </EditForm>
+            </div>
+            <div class="card-footer d-flex justify-content-start gap-2 flex-wrap">
+                <button type="submit" form="formRol" class="btn btn-primary">Guardar rol</button>
+                <button type="submit" form="formContrasena" class="btn btn-primary">Restablecer contraseña</button>
+                <button type="button" class="btn @(usuario.Activo ? "btn-danger" : "btn-success")" data-bs-toggle="modal" data-bs-target="#desactivarUsuario">@(usuario.Activo ? "Desactivar" : "Activar")</button>
+                <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;">Volver</a>
+            </div>
+        }
+    </div>
+</div>
+
+@if (usuario != null)
+{
+    <div class="modal fade" id="desactivarUsuario" tabindex="-1" aria-labelledby="desactivarUsuarioLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="desactivarUsuarioLabel">@(usuario.Activo ? "Desactivar usuario" : "Activar usuario")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Confirma que deseas @(usuario.Activo ? "desactivar" : "activar") la cuenta de <strong>@usuario.Cuenta.Email</strong>.</p>
+                </div>
+                <div class="modal-footer justify-content-start">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                    <button type="button" class="btn @(usuario.Activo ? "btn-danger" : "btn-success")" data-bs-dismiss="modal" @onclick="CambiarEstado">@(usuario.Activo ? "Desactivar" : "Activar")</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(mensaje))
+{
+    <div class="container mt-3"><p>@mensaje</p></div>
+}
+
+@code {
+    [Parameter]
+    public string UsuarioId { get; set; } = string.Empty;
+
+    private UsuarioAdministrar? usuario;
+    private EdicionUsuario edicion = new();
+    private NuevaContrasena contrasena = new();
+    private string mensaje = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await ActualizarUsuario();
+    }
+
+    private async Task GuardarRol()
+    {
+        var resultado = await UsuarioService.CambiarRol(UsuarioId, edicion.Rol);
+        mensaje = resultado.Succeeded ? "Rol actualizado." : string.Join(" ", resultado.Errors.Select(error => error.Description));
+        await ActualizarUsuario();
+    }
+
+    private async Task CambiarEstado()
+    {
+        if (usuario == null)
+            return;
+
+        var resultado = await UsuarioService.CambiarEstado(UsuarioId, !usuario.Activo);
+        mensaje = resultado.Succeeded ? "Estado actualizado." : string.Join(" ", resultado.Errors.Select(error => error.Description));
+        await ActualizarUsuario();
+    }
+
+    private async Task RestablecerContrasena()
+    {
+        var resultado = await UsuarioService.RestablecerContrasena(UsuarioId, contrasena.Nueva);
+        if (!resultado.Succeeded)
+        {
+            mensaje = string.Join(" ", resultado.Errors.Select(error => error.Description));
+            return;
+        }
+
+        contrasena = new NuevaContrasena();
+        mensaje = "Contrasena restablecida.";
+    }
+
+    private async Task ActualizarUsuario()
+    {
+        usuario = await UsuarioService.Buscar(UsuarioId);
+        if (usuario == null)
+            return;
+
+        edicion.Correo = usuario.Cuenta.Email ?? string.Empty;
+        edicion.Estado = usuario.Activo ? "Activo" : "Inactivo";
+        edicion.RolActual = usuario.Rol;
+        edicion.Rol = usuario.Rol;
+    }
+
+    private class EdicionUsuario
+    {
+        public string Correo { get; set; } = string.Empty;
+        public string Estado { get; set; } = string.Empty;
+        public string RolActual { get; set; } = string.Empty;
+
+        [Required]
+        public string Rol { get; set; } = RolesSistema.Empleado;
+    }
+
+    private class NuevaContrasena
+    {
+        [Required]
+        [MinLength(6)]
+        public string Nueva { get; set; } = string.Empty;
+    }
+}

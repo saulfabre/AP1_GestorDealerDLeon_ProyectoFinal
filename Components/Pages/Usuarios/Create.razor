@@ -1,0 +1,80 @@
+@page "/Usuarios/Create"
+@using AP1_GestorDealer_ProyectoFinal.Identity
+@using Microsoft.AspNetCore.Authorization
+@using System.ComponentModel.DataAnnotations
+@attribute [Authorize(Roles = RolesSistema.Administrador)]
+@inject UsuariosServices UsuarioService
+@inject NavigationManager Navigation
+
+<PageTitle>Crear Usuario</PageTitle>
+
+<div class="container">
+    <EditForm Model="nuevoUsuario" OnValidSubmit="CrearUsuario">
+        <DataAnnotationsValidator />
+        <div class="card shadow-lg">
+            <div class="card-header">
+                <h5 class="mb-0">Crear Usuario</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Correo electr&oacute;nico</strong></label>
+                        <InputText class="form-control" type="email" @bind-Value="nuevoUsuario.Email" />
+                        <ValidationMessage For="@(() => nuevoUsuario.Email)" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Contrase&ntilde;a inicial</strong></label>
+                        <InputText class="form-control" type="password" @bind-Value="nuevoUsuario.Password" />
+                        <ValidationMessage For="@(() => nuevoUsuario.Password)" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label"><strong>Rol</strong></label>
+                        <InputSelect class="form-select" @bind-Value="nuevoUsuario.Rol">
+                            <option value="Empleado">Empleado</option>
+                            <option value="Administrador">Administrador</option>
+                        </InputSelect>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(mensaje))
+                {
+                    <p class="mt-3">@mensaje</p>
+                }
+            </div>
+            <div class="card-footer d-flex justify-content-start gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Crear Usuario</button>
+                <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    private UsuarioNuevo nuevoUsuario = new();
+    private string mensaje = string.Empty;
+
+    private async Task CrearUsuario()
+    {
+        var resultado = await UsuarioService.Crear(nuevoUsuario.Email, nuevoUsuario.Password, nuevoUsuario.Rol);
+        if (!resultado.Succeeded)
+        {
+            mensaje = string.Join(" ", resultado.Errors.Select(error => error.Description));
+            return;
+        }
+
+        Navigation.NavigateTo("/Usuarios/Index");
+    }
+
+    private class UsuarioNuevo
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(6)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        public string Rol { get; set; } = RolesSistema.Empleado;
+    }
+}
