@@ -145,7 +145,6 @@
 .dash-empty { margin: 0; color: var(--muted); font-size: .9rem; }
 
 .dash-mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.dash-mini-stats.vertical { grid-template-columns: 1fr; }
 .dash-mini-stats > div { display: flex; flex-direction: column; padding: .75rem; border-radius: 12px; background: #fafafa; }
 .dash-mini-stats span { color: var(--muted); font-size: .8rem; }
 .dash-mini-stats strong { font-size: 1.25rem; font-weight: 800; }
