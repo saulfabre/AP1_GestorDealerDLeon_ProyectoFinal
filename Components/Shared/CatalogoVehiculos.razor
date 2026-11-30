@@ -12,8 +12,8 @@
             <h2 id="catalogo-titulo" class="h4 mb-0">Catalogo de vehiculos disponibles</h2>
         </div>
         <div class="card-body">
-            <div class="d-flex flex-wrap gap-3 align-items-end">
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+            <div class="catalogo-filtros">
+                <div class="d-flex flex-column">
                     <label for="catalogo-marca" class="form-label fw-semibold">Marca</label>
                     <select id="catalogo-marca" class="form-select" @bind="Marca">
                         <option value="">Todas</option>
@@ -23,7 +23,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-modelo" class="form-label fw-semibold">Modelo</label>
                     <select id="catalogo-modelo" class="form-select" @bind="Modelo">
                         <option value="">Todos</option>
@@ -33,7 +33,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-ano-desde" class="form-label fw-semibold">Año desde</label>
                     <select id="catalogo-ano-desde" class="form-select" @bind="AnoDesde">
                         <option value="">Cualquier año</option>
@@ -43,7 +43,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-ano-hasta" class="form-label fw-semibold">Año hasta</label>
                     <select id="catalogo-ano-hasta" class="form-select" @bind="AnoHasta">
                         <option value="">Cualquier año</option>
@@ -53,7 +53,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-precio" class="form-label fw-semibold">Precio máximo</label>
                     <select id="catalogo-precio" class="form-select" @bind="PrecioMaximo">
                         <option value="">Cualquier precio</option>
@@ -63,7 +63,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-tipo" class="form-label fw-semibold">Tipo</label>
                     <select id="catalogo-tipo" class="form-select" @bind="Tipo">
                         <option value="">Todos</option>
@@ -73,7 +73,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-transmision" class="form-label fw-semibold">Transmisión</label>
                     <select id="catalogo-transmision" class="form-select" @bind="Transmision">
                         <option value="">Todas</option>
@@ -83,7 +83,7 @@
                         }
                     </select>
                 </div>
-                <div class="d-flex flex-column flex-fill" style="min-width: 12rem;">
+                <div class="d-flex flex-column">
                     <label for="catalogo-combustible" class="form-label fw-semibold">Combustible</label>
                     <select id="catalogo-combustible" class="form-select" @bind="Combustible">
                         <option value="">Todos</option>
@@ -93,7 +93,7 @@
                         }
                     </select>
                 </div>
-                <div class="w-100 d-flex flex-wrap gap-2">
+                <div class="catalogo-filtros-acciones d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-primary" @onclick="Buscar">
                         <i class="bi bi-search"></i> Buscar
                     </button>

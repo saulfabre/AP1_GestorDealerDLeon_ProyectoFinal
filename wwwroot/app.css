@@ -127,3 +127,17 @@ body { color: #212529; }
     --bs-table-color-state: var(--bs-table-color-type, var(--bs-table-color));
 }
 .modal-footer { flex-wrap: wrap; }
+
+.catalogo-filtros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+.catalogo-filtros > div { min-width: 0; }
+.catalogo-filtros-acciones { grid-column: 1 / -1; }
+@media (max-width: 991.98px) {
+    .catalogo-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .catalogo-filtros { grid-template-columns: 1fr; }
+}
