@@ -8,7 +8,6 @@
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject ToastService toastService
 
 <PageTitle>Crear venta</PageTitle>
 
@@ -233,19 +232,19 @@
 
         if (repuesto == null)
         {
-            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
         var cantidadAgregada = Venta.Detalles.Where(detalle => detalle.RepuestoId == repuesto.RepuestoId).Sum(detalle => detalle.Cantidad);
         if (!repuesto.Activo || NuevaCantidad + cantidadAgregada > repuesto.Existencia)
         {
-            toastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
+            ToastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
             return;
         }
 
@@ -271,12 +270,12 @@
     {
         if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
         {
-            toastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
             return;
         }
         if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -286,7 +285,7 @@
             var cantidadVenta = Venta.Detalles.Where(item => item.RepuestoId == detalle.RepuestoId).Sum(item => item.Cantidad);
             if (repuesto == null || !repuesto.Activo || cantidadVenta > repuesto.Existencia)
             {
-                toastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
+                ToastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
                 return;
             }
         }

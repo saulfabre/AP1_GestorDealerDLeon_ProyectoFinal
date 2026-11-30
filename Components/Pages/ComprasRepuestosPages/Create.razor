@@ -8,7 +8,6 @@
 @inject ProveedoresServices ProveedorService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject ToastService toastService
 
 <PageTitle>Crear compra</PageTitle>
 
@@ -233,12 +232,12 @@
 
         if (repuesto == null)
         {
-            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -264,12 +263,12 @@
     {
         if (Proveedores.FirstOrDefault(proveedor => proveedor.ProveedorId == Compra.ProveedorId && proveedor.Activo) == null)
         {
-            toastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
             return;
         }
         if (Compra.Detalles.Count == 0 || Compra.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 

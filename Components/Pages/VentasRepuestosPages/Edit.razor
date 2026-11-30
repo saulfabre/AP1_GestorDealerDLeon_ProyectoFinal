@@ -8,7 +8,6 @@
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject ToastService toastService
 
 <PageTitle>Editar venta</PageTitle>
 
@@ -279,12 +278,12 @@ else
 
         if (repuesto == null)
         {
-            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -315,12 +314,12 @@ else
 
         if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
         {
-            toastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
             return;
         }
         if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -329,7 +328,7 @@ else
             var repuesto = Repuestos.FirstOrDefault(r => r.RepuestoId == detalle.RepuestoId);
             if (repuesto == null || !repuesto.Activo)
             {
-                toastService.ShowWarning("Quite los repuestos inactivos de la venta.", "Revisa los datos");
+                ToastService.ShowWarning("Quite los repuestos inactivos de la venta.", "Revisa los datos");
                 return;
             }
         }
