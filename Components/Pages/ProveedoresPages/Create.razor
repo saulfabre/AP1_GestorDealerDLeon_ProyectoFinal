@@ -1,9 +1,10 @@
 @page "/Proveedores/Create"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Proveedores)]
 
 
 @inject ProveedoresServices ProveedorService
 @inject NavigationManager Navigation
-@inject ToastService toastService
+@inject ToastService ToastService
 
 <PageTitle>Crear Proveedor</PageTitle>
 
@@ -87,21 +88,8 @@
     public Proveedores Proveedor { get; set; } = new();
     private async Task Guardar()
     {
-        try
-        {
-            var resultado = await ProveedorService.Guardar(Proveedor);
-            if (!resultado.IsSuccess || Proveedor.ProveedorId <= 0)
-            {
-                toastService.ShowError("No se pudo guardar el proveedor.");
-                return;
-            }
-
-            toastService.ShowSuccess("Proveedor creado correctamente.");
+        if (await ToastService.EjecutarAsync(() => ProveedorService.Guardar(Proveedor),
+                $"Proveedor {Proveedor.Nombre} creado.", "No se pudo crear el proveedor."))
             Navigation.NavigateTo("/Proveedores/Index");
-        }
-        catch (Exception)
-        {
-            toastService.ShowError("No se pudo guardar. Comprueba que SQL Server (LocalDB) esté disponible y que las migraciones estén aplicadas.");
-        }
     }
 }

@@ -1,10 +1,11 @@
 @page "/Clientes/Create"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Clientes)]
 
 @rendermode InteractiveServer
 
 @inject ClientesServices ClienteService
 @inject NavigationManager Navigation
-@inject ToastService toastService
+@inject ToastService ToastService
 
 <PageTitle>Crear Cliente</PageTitle>
 
@@ -89,12 +90,11 @@
 
     private async Task Guardar()
     {
-        var resultado = await ClienteService.Guardar(Cliente);
-        if (resultado.IsSuccess)
-        {
-            toastService.ShowSuccess("Cliente creado correctamente.");
-            Navigation.NavigateTo("/Clientes/Index");
-        }
-        else toastService.ShowError("No se pudo guardar el cliente.");
+        if (!await ToastService.EjecutarAsync(() => ClienteService.Guardar(Cliente),
+                $"Cliente {Cliente.Nombre} creado.", "No se pudo crear el cliente."))
+            return;
+
+        Cliente = new();
+        Navigation.NavigateTo("/Clientes/Index");
     }
 }

@@ -19,7 +19,7 @@ public class VentasVehiculos
     [StringLength(50, ErrorMessage = "El número de factura no puede superar 50 caracteres.")]
     public string NumeroFactura { get; set; } = "";
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "Máximo 500 caracteres.")]
     public string ArchivoFactura { get; set; } = "";
 
     public string Observacion { get; set; } = "";

@@ -1,8 +1,10 @@
 @page "/Modelos/Edit/{ModeloId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Modelos)]
 
 
 @inject ModelosServices ModeloService
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 
 <PageTitle>Editar Modelo</PageTitle>
 
@@ -109,7 +111,8 @@
             return;
         }
 
-        await ModeloService.Guardar(Modelo);
-        Navigation.NavigateTo("/Modelos/Index");
+        if (await ToastService.EjecutarAsync(() => ModeloService.Guardar(Modelo),
+                $"Modelo {Modelo.Marca} {Modelo.Nombre} actualizado.", "No se pudo actualizar el modelo."))
+            Navigation.NavigateTo("/Modelos/Index");
     }
 }

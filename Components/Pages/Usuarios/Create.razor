@@ -1,16 +1,14 @@
 @page "/Usuarios/Create"
-@using AP1_GestorDealer_ProyectoFinal.Identity
-@using Microsoft.AspNetCore.Authorization
 @using System.ComponentModel.DataAnnotations
 @attribute [Authorize(Roles = RolesSistema.Administrador)]
 @inject UsuariosServices UsuarioService
 @inject NavigationManager Navigation
-@inject ToastService toastService
+@inject ToastService ToastService
 
 <PageTitle>Crear Usuario</PageTitle>
 
 <div class="container">
-    <EditForm Model="nuevoUsuario" OnValidSubmit="CrearUsuario">
+    <EditForm Model="nuevoUsuario" OnValidSubmit="CrearUsuario" FormName="crearUsuario">
         <DataAnnotationsValidator />
         @*Formulario para crear un usuario y asignarle un rol*@
         <div class="card shadow-lg">
@@ -18,31 +16,56 @@
                 <h5 class="mb-0">Crear Usuario</h5>
             </div>
             <div class="card-body">
-                @*Datos de acceso del usuario*@
+                @if (errores.Count > 0)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>No se pudo crear el usuario:</strong>
+                        <ul class="mb-0 mt-1">
+                            @foreach (var error in errores)
+                            {
+                                <li>@error</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Correo electr&oacute;nico</strong></label>
-                        <InputText class="form-control" type="email" @bind-Value="nuevoUsuario.Email" />
+                        <label for="correo" class="form-label"><strong>Correo electrónico</strong></label>
+                        <InputText id="correo" class="form-control" type="email" @bind-Value="nuevoUsuario.Email" placeholder="nombre@correo.com" autocomplete="off" />
                         <ValidationMessage For="@(() => nuevoUsuario.Email)" />
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Contrase&ntilde;a inicial</strong></label>
-                        <InputText class="form-control" type="password" @bind-Value="nuevoUsuario.Password" />
+                        <label for="rol" class="form-label"><strong>Rol</strong></label>
+                        <InputSelect id="rol" class="form-select" @bind-Value="nuevoUsuario.Rol">
+                            <option value="@RolesSistema.Empleado">Empleado</option>
+                            <option value="@RolesSistema.Administrador">Administrador</option>
+                        </InputSelect>
+                        <small class="text-muted">
+                            @(nuevoUsuario.Rol == RolesSistema.Administrador
+                                ? "Tendrá acceso a todo el sistema."
+                                : "Solo verá los módulos habilitados en Roles y permisos.")
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="contrasena" class="form-label"><strong>Contraseña inicial</strong></label>
+                        <InputText id="contrasena" class="form-control" type="password" @bind-Value="nuevoUsuario.Password" @oninput="@(e => nuevoUsuario.Password = e.Value?.ToString() ?? string.Empty)" autocomplete="new-password" />
                         <ValidationMessage For="@(() => nuevoUsuario.Password)" />
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label"><strong>Rol</strong></label>
-                        <InputSelect class="form-select" @bind-Value="nuevoUsuario.Rol">
-                            <option value="Empleado">Empleado</option>
-                            <option value="Administrador">Administrador</option>
-                        </InputSelect>
+                        <label for="confirmar" class="form-label"><strong>Confirmar contraseña</strong></label>
+                        <InputText id="confirmar" class="form-control" type="password" @bind-Value="nuevoUsuario.Confirmacion" autocomplete="new-password" />
+                        <ValidationMessage For="@(() => nuevoUsuario.Confirmacion)" />
+                    </div>
+                    <div class="col-12">
+                        <RequisitosContrasena Contrasena="@nuevoUsuario.Password" />
                     </div>
                 </div>
             </div>
             @*Acciones del formulario*@
             <div class="card-footer d-flex justify-content-start gap-2">
-                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Crear Usuario</button>
-                <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+                <button type="submit" class="btn btn-primary" disabled="@guardando"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Usuario</span></button>
+                <a href="/Usuarios/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         </div>
     </EditForm>
@@ -51,33 +74,52 @@
 @code {
     // Datos necesarios para crear la cuenta.
     private UsuarioNuevo nuevoUsuario = new();
+    private List<string> errores = new();
+    private bool guardando;
 
     // Crea la cuenta y muestra el resultado de la operación.
     private async Task CrearUsuario()
     {
-        var resultado = await UsuarioService.Crear(nuevoUsuario.Email, nuevoUsuario.Password, nuevoUsuario.Rol);
-        if (!resultado.Succeeded)
+        guardando = true;
+        errores.Clear();
+        try
         {
-            toastService.ShowError(string.Join(" ", resultado.Errors.Select(error => error.Description)));
-            return;
-        }
+            var resultado = await UsuarioService.Crear(nuevoUsuario.Email.Trim(), nuevoUsuario.Password, nuevoUsuario.Rol);
+            if (!resultado.Succeeded)
+            {
+                errores = resultado.Errors.Select(error => error.Description).Distinct().ToList();
+                return;
+            }
 
-        toastService.ShowSuccess("Usuario creado correctamente.");
-        Navigation.NavigateTo("/Usuarios/Index");
+            ToastService.ShowSuccess($"Usuario {nuevoUsuario.Email.Trim()} creado como {nuevoUsuario.Rol}.");
+            Navigation.NavigateTo("/Usuarios/Index");
+        }
+        catch
+        {
+            errores = ["Ocurrió un error al guardar. Intente de nuevo."];
+        }
+        finally
+        {
+            guardando = false;
+        }
     }
 
     // Modelo del formulario con sus validaciones.
     private class UsuarioNuevo
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
+        [EmailAddress(ErrorMessage = "Ingrese un correo electrónico válido.")]
         public string Email { get; set; } = string.Empty;
 
-        [Required]
-        [MinLength(6)]
+        [Required(ErrorMessage = "La contraseña es obligatoria.")]
+        [MinLength(6, ErrorMessage = "La contraseña debe tener al menos 6 caracteres.")]
         public string Password { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Confirme la contraseña.")]
+        [Compare(nameof(Password), ErrorMessage = "Las contraseñas no coinciden.")]
+        public string Confirmacion { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Seleccione un rol.")]
         public string Rol { get; set; } = RolesSistema.Empleado;
     }
 }

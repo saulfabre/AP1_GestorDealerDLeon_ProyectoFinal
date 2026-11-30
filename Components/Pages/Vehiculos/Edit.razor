@@ -1,8 +1,10 @@
 @page "/Vehiculos/Edit/{VehiculoId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Vehiculos)]
 
 @implements IDisposable
 
 @inject VehiculosServices VehiculoService
+@inject ToastService ToastService
 @inject ModelosServices ModeloService
 @inject ModelosActualizadosNotifier ModelosNotifier
 @inject InventarioActualizadoNotifier InventarioNotifier
@@ -59,7 +61,7 @@
                         </div>
                         <div class="col-md-4">
                             <label for="ano" class="form-label"><strong>Año</strong></label>
-                            <InputNumber id="ano" class="form-control" @bind-Value="Vehiculo.Ano" placeholder="Ej: 2022" />
+                            <InputNumber ParsingErrorMessage="Ingrese un número válido." id="ano" class="form-control" @bind-Value="Vehiculo.Ano" placeholder="Ej: 2022" />
                             <ValidationMessage For="@(() => Vehiculo.Ano)" />
                         </div>
                         <div class="col-md-4">
@@ -74,17 +76,17 @@
                         </div>
                         <div class="col-md-4">
                             <label for="precio" class="form-label"><strong>Precio</strong></label>
-                            <InputNumber id="precio" class="form-control" @bind-Value="Vehiculo.Precio" placeholder="Ej: 1500" />
+                            <InputNumber ParsingErrorMessage="Ingrese un número válido." id="precio" class="form-control" @bind-Value="Vehiculo.Precio" placeholder="Ej: 1500" />
                             <ValidationMessage For="@(() => Vehiculo.Precio)" />
                         </div>
                         <div class="col-md-4">
                             <label for="kilometraje" class="form-label"><strong>Kilometraje</strong></label>
-                            <InputNumber id="kilometraje" class="form-control" @bind-Value="Vehiculo.Kilometraje" placeholder="Ej: 50000" />
+                            <InputNumber ParsingErrorMessage="Ingrese un número válido." id="kilometraje" class="form-control" @bind-Value="Vehiculo.Kilometraje" placeholder="Ej: 50000" />
                             <ValidationMessage For="@(() => Vehiculo.Kilometraje)" />
                         </div>
                         <div class="col-md-4">
                             <label for="cantidad" class="form-label"><strong>Cantidad</strong></label>
-                            <InputNumber id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" placeholder="Ej: 1" />
+                            <InputNumber ParsingErrorMessage="Ingrese un número válido." id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" placeholder="Ej: 1" />
                             <ValidationMessage For="@(() => Vehiculo.Cantidad)" />
                         </div>
                         <div class="col-md-4">
@@ -440,7 +442,10 @@
             return;
         }
 
-        await VehiculoService.Guardar(Vehiculo);
+        if (!await ToastService.EjecutarAsync(() => VehiculoService.Guardar(Vehiculo),
+                $"Vehículo {Vehiculo.Matricula} actualizado.", "No se pudo actualizar el vehículo."))
+            return;
+
         BorrarFotosEliminadas();
         Navigation.NavigateTo("/Vehiculos/Index");
     }
@@ -463,8 +468,9 @@
             return;
         }
 
-        await VehiculoService.Eliminar(Vehiculo.VehiculoId);
-        Navigation.NavigateTo("/Vehiculos/Index");
+        if (await ToastService.EjecutarAsync(() => VehiculoService.Eliminar(Vehiculo.VehiculoId),
+                $"Vehículo {Vehiculo.Matricula} eliminado.", "No se pudo eliminar el vehículo."))
+            Navigation.NavigateTo("/Vehiculos/Index");
     }
 
     private async Task DarDeBaja()

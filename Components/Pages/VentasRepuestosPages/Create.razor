@@ -1,12 +1,13 @@
 @page "/VentasRepuestos/Create"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.VentasRepuestos)]
 
 @rendermode InteractiveServer
 
 @inject VentasRepuestosServices VentaService
+@inject ToastService ToastService
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject ToastService toastService
 
 <PageTitle>Crear venta</PageTitle>
 
@@ -41,7 +42,7 @@
                     <div class="flex-grow-1 w-50 mb-3"">
                         @*Fecha*@
                         <label class="form-label"><strong>Fecha</strong></label>
-                        <InputDate class="form-control" @bind-Value="Venta.Fecha" />
+                        <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Venta.Fecha" />
                         <ValidationMessage For="@(() => Venta.Fecha)" />
                     </div>
                 </div>
@@ -126,14 +127,14 @@
                         <div class="w-25">
                             @*Precio de venta*@
                             <label class="form-label"><strong>Precio de venta</strong></label>
-                            <InputNumber class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
+                            <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
                         </div>
 
                         <div class="w-25">
                             @*Cantidad*@
                             <label class="form-label"><strong>Cantidad</strong></label>
                             <div class="input-group">
-                                <InputNumber class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
                                 <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle" aria-label="Agregar"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span></button>
                             </div>
                         </div>
@@ -167,7 +168,7 @@
                                     </div>
                                     <div class="flex-fill">
                                         <label class="form-label mb-1"><strong>Cantidad</strong></label>
-                                        <InputNumber class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
+                                        <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
                                     </div>
                                 </div>
                             </div>
@@ -231,19 +232,19 @@
 
         if (repuesto == null)
         {
-            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
         var cantidadAgregada = Venta.Detalles.Where(detalle => detalle.RepuestoId == repuesto.RepuestoId).Sum(detalle => detalle.Cantidad);
         if (!repuesto.Activo || NuevaCantidad + cantidadAgregada > repuesto.Existencia)
         {
-            toastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
+            ToastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
             return;
         }
 
@@ -269,12 +270,12 @@
     {
         if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
         {
-            toastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
             return;
         }
         if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -284,19 +285,17 @@
             var cantidadVenta = Venta.Detalles.Where(item => item.RepuestoId == detalle.RepuestoId).Sum(item => item.Cantidad);
             if (repuesto == null || !repuesto.Activo || cantidadVenta > repuesto.Existencia)
             {
-                toastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
+                ToastService.ShowWarning("La cantidad supera la existencia disponible.", "Revisa los datos");
                 return;
             }
         }
 
-        var resultado = await VentaService.Guardar(Venta);
-
-        if (resultado.IsSuccess)
+        var factura = Venta.NumeroFactura;
+        if (await ToastService.EjecutarAsync(() => VentaService.Guardar(Venta),
+                $"Venta {factura} registrada.", "No se pudo guardar la venta."))
         {
             Venta = new();
-            toastService.ShowSuccess("Venta guardada correctamente.");
-            Navigation.NavigateTo("/VentasRepuestos/Index?resultado=creada");
+            Navigation.NavigateTo("/VentasRepuestos/Index");
         }
-        else toastService.ShowError("No se pudo guardar la venta.");
     }
 }

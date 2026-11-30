@@ -1,4 +1,5 @@
 @page "/Garantias/Index"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Garantias)]
 
 @rendermode InteractiveServer
 
@@ -100,10 +101,10 @@
                                 </div>
                                 <div class="modal-body">
                                     <div class="d-flex align-items-center gap-3 flex-wrap">
-                                        @if (!string.IsNullOrWhiteSpace(context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
+                                        @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)))
                                         {
-                                            <img src="@context.Venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto"
-                                                 alt="Vehículo @context.Venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre"
+                                            <img src="@FotosVehiculo.Principal(context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)"
+                                                 alt="Vehículo @context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre"
                                                  class="rounded" style="width: 180px; height: 140px; object-fit: cover;" />
                                         }
                                         else

@@ -34,9 +34,9 @@
                     </select>
                 </div>
                 <div class="d-flex flex-column">
-                    <label for="catalogo-ano-desde" class="form-label fw-semibold">Año desde</label>
+                    <label for="catalogo-ano-desde" class="form-label fw-semibold">AÃ±o desde</label>
                     <select id="catalogo-ano-desde" class="form-select" @bind="AnoDesde">
-                        <option value="">Cualquier año</option>
+                        <option value="">Cualquier aÃ±o</option>
                         @foreach (var ano in AnosDisponibles)
                         {
                             <option value="@ano">@ano</option>
@@ -44,9 +44,9 @@
                     </select>
                 </div>
                 <div class="d-flex flex-column">
-                    <label for="catalogo-ano-hasta" class="form-label fw-semibold">Año hasta</label>
+                    <label for="catalogo-ano-hasta" class="form-label fw-semibold">AÃ±o hasta</label>
                     <select id="catalogo-ano-hasta" class="form-select" @bind="AnoHasta">
-                        <option value="">Cualquier año</option>
+                        <option value="">Cualquier aÃ±o</option>
                         @foreach (var ano in AnosDisponibles)
                         {
                             <option value="@ano">@ano</option>
@@ -54,7 +54,7 @@
                     </select>
                 </div>
                 <div class="d-flex flex-column">
-                    <label for="catalogo-precio" class="form-label fw-semibold">Precio máximo</label>
+                    <label for="catalogo-precio" class="form-label fw-semibold">Precio mÃ¡ximo</label>
                     <select id="catalogo-precio" class="form-select" @bind="PrecioMaximo">
                         <option value="">Cualquier precio</option>
                         @foreach (var precio in PreciosDisponibles)
@@ -74,7 +74,7 @@
                     </select>
                 </div>
                 <div class="d-flex flex-column">
-                    <label for="catalogo-transmision" class="form-label fw-semibold">Transmisión</label>
+                    <label for="catalogo-transmision" class="form-label fw-semibold">TransmisiÃ³n</label>
                     <select id="catalogo-transmision" class="form-select" @bind="Transmision">
                         <option value="">Todas</option>
                         @foreach (var transmision in TransmisionesDisponibles)
@@ -112,7 +112,7 @@
     }
     else if (Vehiculos.Count == 0)
     {
-        <div class="alert alert-info">No hay vehículos disponibles que coincidan con los filtros.</div>
+        <div class="alert alert-info">No hay vehÃ­culos disponibles que coincidan con los filtros.</div>
     }
 
     <div class="row g-4">

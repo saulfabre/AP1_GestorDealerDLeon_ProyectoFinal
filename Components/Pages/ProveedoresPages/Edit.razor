@@ -1,9 +1,10 @@
 @page "/Proveedores/Edit/{ProveedorId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Proveedores)]
 
 
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 @inject ProveedoresServices ProveedorService
-@inject ToastService toastService
 
 <PageTitle>Editar Proveedor</PageTitle>
 
@@ -130,13 +131,9 @@ else
             return;
         }
 
-        var resultado = await ProveedorService.Guardar(Proveedor);
-        if (resultado.IsSuccess)
-        {
-            toastService.ShowSuccess("Proveedor actualizado correctamente.");
+        if (await ToastService.EjecutarAsync(() => ProveedorService.Guardar(Proveedor),
+                $"Proveedor {Proveedor.Nombre} actualizado.", "No se pudo actualizar el proveedor."))
             Navigation.NavigateTo("/Proveedores/Index");
-        }
-        else toastService.ShowError("No se pudo actualizar el proveedor.");
     }
 
     private async Task Eliminar()
@@ -146,12 +143,8 @@ else
             return;
         }
 
-        var resultado = await ProveedorService.Eliminar(Proveedor.ProveedorId);
-        if (resultado.IsSuccess)
-        {
-            toastService.ShowSuccess("Proveedor eliminado correctamente.");
+        if (await ToastService.EjecutarAsync(() => ProveedorService.Eliminar(Proveedor.ProveedorId),
+                $"Proveedor {Proveedor.Nombre} eliminado.", "No se pudo eliminar el proveedor."))
             Navigation.NavigateTo("/Proveedores/Index");
-        }
-        else toastService.ShowError("No se pudo eliminar el proveedor.");
     }
 }

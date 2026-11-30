@@ -15,6 +15,7 @@ public sealed class DatabaseMigrationHostedService(
             await using var contexto = await contextFactory.CreateDbContextAsync(cancellationToken);
             await contexto.Database.MigrateAsync(cancellationToken);
             await IdentityInicializador.InicializarAsync(services, configuration);
+            await services.GetRequiredService<PermisosServices>().InicializarEmpleado();
         }
         catch (Exception ex)
         {

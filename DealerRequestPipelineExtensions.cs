@@ -14,7 +14,14 @@ public static class DealerRequestPipelineExtensions
         }
 
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-        app.UseHttpsRedirection();
+        // Solo se redirige a HTTPS cuando hay un puerto HTTPS configurado (perfil "https" o producción).
+        // Con el perfil "http" no existe, y la redirección solo llenaba la consola con
+        // "Failed to determine the https port for redirect".
+        var urls = app.Configuration["ASPNETCORE_URLS"] ?? app.Configuration["urls"] ?? "";
+        if (!app.Environment.IsDevelopment() || urls.Contains("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            app.UseHttpsRedirection();
+        }
 
         app.Use(async (context, next) =>
         {

@@ -1,8 +1,10 @@
 @page "/Garantias/Edit/{GarantiaId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Garantias)]
 
 @rendermode InteractiveServer
 
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 @inject GarantiasServices GarantiaService
 @inject VentasVehiculosServices VentaService
 
@@ -49,9 +51,9 @@
                                     {
                                         <button type="button" class="dropdown-item d-flex align-items-center gap-2"
                                                 @onclick="@(() => { Garantia.VentaVehiculoId = venta.VentaVehiculoId; ListaVentasAbierta = false; })">
-                                            @if (!string.IsNullOrWhiteSpace(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
+                                            @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)))
                                             {
-                                                <img src="@venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto" alt="" class="rounded"
+                                                <img src="@FotosVehiculo.Principal(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)" alt="" class="rounded"
                                                      style="width: 48px; height: 48px; object-fit: cover;" />
                                             }
                                             <span>
@@ -73,9 +75,9 @@
                         {
                             @*Venta seleccionada*@
                             <div class="border rounded p-2 mt-2 d-flex align-items-center gap-3">
-                                @if (!string.IsNullOrWhiteSpace(VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
+                                @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)))
                                 {
-                                    <img src="@VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Foto" alt="" class="rounded"
+                                    <img src="@FotosVehiculo.Principal(VentaSeleccionada.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)" alt="" class="rounded"
                                          style="width: 64px; height: 64px; object-fit: cover;" />
                                 }
                                 <div>
@@ -93,14 +95,14 @@
                         @*Fecha de inicio*@
                         <div class="flex-fill mb-3">
                             <label class="form-label"><strong>Fecha de inicio</strong></label>
-                            <InputDate class="form-control" @bind-Value="Garantia.FechaInicio" />
+                            <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Garantia.FechaInicio" />
                             <ValidationMessage For="@(() => Garantia.FechaInicio)" />
                         </div>
 
                         @*Fecha de fin*@
                         <div class="flex-fill mb-3">
                             <label class="form-label"><strong>Fecha de fin</strong></label>
-                            <InputDate class="form-control" @bind-Value="Garantia.FechaFin" />
+                            <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Garantia.FechaFin" />
                             <ValidationMessage For="@(() => Garantia.FechaFin)" />
                         </div>
                     </div>
@@ -197,11 +199,9 @@ else
             Garantia.Estado = Garantia.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencida" : "Vigente";
         }
 
-        var resultado = await GarantiaService.Guardar(Garantia);
-        if (resultado.IsSuccess)
-        {
+        if (await ToastService.EjecutarAsync(() => GarantiaService.Guardar(Garantia),
+                "Garantía actualizada.", "No se pudo actualizar la garantía."))
             Navigation.NavigateTo("/Garantias/Index");
-        }
     }
 
     private async Task Eliminar()
@@ -211,10 +211,8 @@ else
             return;
         }
 
-        var resultado = await GarantiaService.Eliminar(Garantia.GarantiaId);
-        if (resultado.IsSuccess)
-        {
+        if (await ToastService.EjecutarAsync(() => GarantiaService.Eliminar(Garantia.GarantiaId),
+                "Garantía eliminada.", "No se pudo eliminar la garantía."))
             Navigation.NavigateTo("/Garantias/Index");
-        }
     }
 }

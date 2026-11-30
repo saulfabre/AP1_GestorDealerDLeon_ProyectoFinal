@@ -1,12 +1,13 @@
 @page "/ComprasRepuestos/Edit/{CompraId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.ComprasRepuestos)]
 
 @rendermode InteractiveServer
 
 @inject ComprasRepuestosServices CompraService
+@inject ToastService ToastService
 @inject ProveedoresServices ProveedorService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject ToastService toastService
 
 <PageTitle>Editar compra</PageTitle>
 
@@ -43,7 +44,7 @@
                         <div class="flex-grow-1 w-50 mb-3">
                             @*Fecha*@
                             <label class="form-label"><strong>Fecha</strong></label>
-                            <InputDate class="form-control" @bind-Value="Compra.Fecha" />
+                            <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Compra.Fecha" />
                             <ValidationMessage For="@(() => Compra.Fecha)" />
                         </div>
                     </div>
@@ -128,14 +129,14 @@
                             <div class="w-25">
                                 @*Precio de compra*@
                                 <label class="form-label"><strong>Precio de compra</strong></label>
-                                <InputNumber class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
                             </div>
 
                             <div class="w-25">
                                 @*Cantidad*@
                                 <label class="form-label"><strong>Cantidad</strong></label>
                                 <div class="input-group">
-                                    <InputNumber class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
+                                    <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
                                     <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle" aria-label="Agregar"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span></button>
                                 </div>
                             </div>
@@ -169,7 +170,7 @@
                                         </div>
                                         <div class="flex-fill">
                                             <label class="form-label mb-1"><strong>Cantidad</strong></label>
-                                            <InputNumber class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
+                                            <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
                                         </div>
                                     </div>
                                 </div>
@@ -277,12 +278,12 @@ else
 
         if (repuesto == null)
         {
-            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -313,24 +314,19 @@ else
 
         if (Proveedores.FirstOrDefault(proveedor => proveedor.ProveedorId == Compra.ProveedorId && proveedor.Activo) == null)
         {
-            toastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
+            ToastService.ShowWarning("Seleccione un proveedor activo.", "Revisa los datos");
             return;
         }
         if (Compra.Detalles.Count == 0 || Compra.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
         Compra.Total = Compra.Detalles.Sum(d => d.Cantidad * d.Precio);
-        var resultado = await CompraService.Guardar(Compra);
-
-        if (resultado.IsSuccess)
-        {
-            toastService.ShowSuccess("Compra actualizada correctamente.");
-            Navigation.NavigateTo("/ComprasRepuestos/Index?resultado=actualizada");
-        }
-        else toastService.ShowError("No se pudo actualizar la compra.");
+        if (await ToastService.EjecutarAsync(() => CompraService.Guardar(Compra),
+                $"Compra {Compra.NumeroFactura} actualizada.", "No se pudo actualizar la compra."))
+            Navigation.NavigateTo("/ComprasRepuestos/Index");
     }
 
     private async Task Eliminar()
@@ -340,13 +336,8 @@ else
             return;
         }
 
-        var resultado = await CompraService.Eliminar(Compra.CompraId);
-
-        if (resultado.IsSuccess)
-        {
-            toastService.ShowSuccess("Compra eliminada correctamente.");
-            Navigation.NavigateTo("/ComprasRepuestos/Index?resultado=eliminada");
-        }
-        else toastService.ShowError("No se pudo eliminar la compra.");
+        if (await ToastService.EjecutarAsync(() => CompraService.Eliminar(Compra.CompraId),
+                $"Compra {Compra.NumeroFactura} eliminada.", "No se pudo eliminar la compra."))
+            Navigation.NavigateTo("/ComprasRepuestos/Index");
     }
 }
