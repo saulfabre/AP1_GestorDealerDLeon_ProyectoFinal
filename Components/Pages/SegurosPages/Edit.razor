@@ -155,16 +155,24 @@ else
             Seguro.Estado = Seguro.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencido" : "Vigente";
         }
 
-        if (await ToastService.EjecutarAsync(() => SeguroService.Guardar(Seguro),
-                $"Seguro con póliza {Seguro.NumeroPoliza} actualizado.", "No se pudo actualizar el seguro."))
+        var resultado = await SeguroService.Guardar(Seguro);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Seguro con póliza {Seguro.NumeroPoliza} actualizado.");
             Navigation.NavigateTo("/Seguros/Index");
+        }
+        else ToastService.ShowError("No se pudo actualizar el seguro.");
     }
 
     private async Task Eliminar()
     {
         if (Seguro == null) return;
-        if (await ToastService.EjecutarAsync(() => SeguroService.Eliminar(Seguro.SeguroId),
-                $"Seguro con póliza {Seguro.NumeroPoliza} eliminado.", "No se pudo eliminar el seguro."))
+        var resultado = await SeguroService.Eliminar(Seguro.SeguroId);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Seguro con póliza {Seguro.NumeroPoliza} eliminado.");
             Navigation.NavigateTo("/Seguros/Index");
+        }
+        else ToastService.ShowError("No se pudo eliminar el seguro.");
     }
 }

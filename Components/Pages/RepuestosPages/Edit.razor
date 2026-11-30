@@ -80,7 +80,14 @@
                         <label class="form-label mb-0">
                             <strong>Imagen</strong>
                         </label>
-                        <InputText class="form-control" @bind-Value="Repuesto.Imagen" placeholder="Ej: https://ejemplo.com/imagen.jpg"></InputText>
+                        <DragAndDropFileInput AllowedFileTypes="@allowedFileTypes"
+                                              MaxFileSize="5242880"
+                                              FilesChanged="OnFilesChanged"
+                                              HintText="Arrastra una imagen de hasta 5 MB o selecciónala para buscarla." />
+                        @if (!string.IsNullOrEmpty(Repuesto.Imagen))
+                        {
+                            <img src="@Repuesto.Imagen" alt="Vista previa del repuesto" class="img-thumbnail mt-2" style="max-width: 200px; max-height: 200px;" />
+                        }
 
                         @*Estado*@
                         <div class="form-check mt-2">
@@ -130,6 +137,8 @@ else
 
 @code
 {
+    private readonly string[] allowedFileTypes = ["png", "jpg", "jpeg", "webp"];
+
     [Parameter]
     public int RepuestoId { get; set; } = new();
 
@@ -140,6 +149,20 @@ else
         Repuesto = (await RepuestoService.Buscar(RepuestoId)).Value;
     }
 
+    private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
+    {
+        var file = files.FirstOrDefault();
+        if (file == null || Repuesto == null)
+        {
+            return;
+        }
+
+        using var stream = file.OpenReadStream(5242880);
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory);
+        Repuesto.Imagen = $"data:{file.ContentType};base64,{Convert.ToBase64String(memory.ToArray())}";
+    }
+
     private async Task Editar()
     {
         if (Repuesto == null)
@@ -147,9 +170,13 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => RepuestoService.Guardar(Repuesto),
-                $"Repuesto {Repuesto.Nombre} actualizado.", "No se pudo actualizar el repuesto."))
+        var resultado = await RepuestoService.Guardar(Repuesto);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Repuesto {Repuesto.Nombre} actualizado.");
             Navigation.NavigateTo("/Repuestos/Index");
+        }
+        else ToastService.ShowError("No se pudo actualizar el repuesto.");
     }
 
     private async Task Eliminar()
@@ -159,9 +186,13 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => RepuestoService.Eliminar(Repuesto.RepuestoId),
-                $"Repuesto {Repuesto.Nombre} eliminado.", "No se pudo eliminar el repuesto."))
+        var resultado = await RepuestoService.Eliminar(Repuesto.RepuestoId);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Repuesto {Repuesto.Nombre} eliminado.");
             Navigation.NavigateTo("/Repuestos/Index");
+        }
+        else ToastService.ShowError("No se pudo eliminar el repuesto.");
     }
 
 }

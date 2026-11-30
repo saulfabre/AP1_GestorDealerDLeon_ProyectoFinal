@@ -60,8 +60,21 @@ public class VentasRepuestosServices(IDbContextFactory<Contexto> contextFactory
 
         venta.Total = venta.Detalles.Sum(d => d.Cantidad * d.Precio);
         contexto.VentasRepuestos.Add(venta);
+        await using var transaccion = await contexto.Database.BeginTransactionAsync();
+        var insertada = await contexto.SaveChangesAsync() > 0;
+        if (!insertada)
+        {
+            return false;
+        }
 
-        return await contexto.SaveChangesAsync() > 0;
+        venta.NumeroFactura = $"FAC-00{venta.VentaId}";
+        var facturaGuardada = await contexto.SaveChangesAsync() > 0;
+        if (facturaGuardada)
+        {
+            await transaccion.CommitAsync();
+        }
+
+        return facturaGuardada;
     }
 
     public async Task<bool> Modificar(VentasRepuestos venta)
@@ -109,7 +122,7 @@ public class VentasRepuestosServices(IDbContextFactory<Contexto> contextFactory
 
         ventaExistente.ClienteId = venta.ClienteId;
         ventaExistente.Fecha = venta.Fecha;
-        ventaExistente.NumeroFactura = venta.NumeroFactura;
+        ventaExistente.NumeroFactura = $"FAC-00{venta.VentaId}";
         ventaExistente.Observacion = venta.Observacion;
         ventaExistente.Total = venta.Detalles.Sum(d => d.Cantidad * d.Precio);
 

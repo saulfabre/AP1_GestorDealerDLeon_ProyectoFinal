@@ -132,8 +132,12 @@
             Seguro.Estado = Seguro.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencido" : "Vigente";
         }
 
-        if (await ToastService.EjecutarAsync(() => SeguroService.Guardar(Seguro),
-                $"Seguro con póliza {Seguro.NumeroPoliza} creado.", "No se pudo crear el seguro."))
+        var resultado = await SeguroService.Guardar(Seguro);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Seguro con póliza {Seguro.NumeroPoliza} creado.");
             Navigation.NavigateTo("/Seguros/Index");
+        }
+        else ToastService.ShowError("No se pudo crear el seguro.");
     }
 }

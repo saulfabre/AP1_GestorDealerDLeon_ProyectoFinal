@@ -88,8 +88,12 @@
     public Proveedores Proveedor { get; set; } = new();
     private async Task Guardar()
     {
-        if (await ToastService.EjecutarAsync(() => ProveedorService.Guardar(Proveedor),
-                $"Proveedor {Proveedor.Nombre} creado.", "No se pudo crear el proveedor."))
+        var resultado = await ProveedorService.Guardar(Proveedor);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Proveedor {Proveedor.Nombre} creado.");
             Navigation.NavigateTo("/Proveedores/Index");
+        }
+        else ToastService.ShowError("No se pudo crear el proveedor.");
     }
 }

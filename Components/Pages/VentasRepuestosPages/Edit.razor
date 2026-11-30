@@ -53,8 +53,7 @@
                         <div class="flex-fill mb-3">
                             @*Número de factura*@
                             <label class="form-label"><strong>N.° de factura</strong></label>
-                            <InputText class="form-control" @bind-Value="Venta.NumeroFactura" placeholder="Ej: FAC-001" />
-                            <ValidationMessage For="@(() => Venta.NumeroFactura)" />
+                            <InputText class="form-control" @bind-Value="Venta.NumeroFactura" readonly />
                         </div>
 
                         <div class="flex-fill mb-3">
@@ -264,6 +263,10 @@ else
         if (ventaResult.IsSuccess)
         {
             Venta = ventaResult.Value;
+            if (Venta != null)
+            {
+                Venta.NumeroFactura = $"FAC-00{Venta.VentaId}";
+            }
         }
     }
 
@@ -334,9 +337,13 @@ else
         }
 
         Venta.Total = Venta.Detalles.Sum(d => d.Cantidad * d.Precio);
-        if (await ToastService.EjecutarAsync(() => VentaService.Guardar(Venta),
-                $"Venta {Venta.NumeroFactura} actualizada.", "No se pudo actualizar la venta."))
+        var resultado = await VentaService.Guardar(Venta);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Venta {Venta.NumeroFactura} actualizada.");
             Navigation.NavigateTo("/VentasRepuestos/Index");
+        }
+        else ToastService.ShowError("No se pudo actualizar la venta.");
     }
 
     private async Task Eliminar()
@@ -346,8 +353,12 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => VentaService.Eliminar(Venta.VentaId),
-                $"Venta {Venta.NumeroFactura} eliminada.", "No se pudo eliminar la venta."))
+        var resultado = await VentaService.Eliminar(Venta.VentaId);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Venta {Venta.NumeroFactura} eliminada.");
             Navigation.NavigateTo("/VentasRepuestos/Index");
+        }
+        else ToastService.ShowError("No se pudo eliminar la venta.");
     }
 }

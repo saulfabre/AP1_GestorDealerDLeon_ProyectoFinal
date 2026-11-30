@@ -131,9 +131,13 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => ProveedorService.Guardar(Proveedor),
-                $"Proveedor {Proveedor.Nombre} actualizado.", "No se pudo actualizar el proveedor."))
+        var resultado = await ProveedorService.Guardar(Proveedor);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Proveedor {Proveedor.Nombre} actualizado.");
             Navigation.NavigateTo("/Proveedores/Index");
+        }
+        else ToastService.ShowError("No se pudo actualizar el proveedor.");
     }
 
     private async Task Eliminar()
@@ -143,8 +147,12 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => ProveedorService.Eliminar(Proveedor.ProveedorId),
-                $"Proveedor {Proveedor.Nombre} eliminado.", "No se pudo eliminar el proveedor."))
+        var resultado = await ProveedorService.Eliminar(Proveedor.ProveedorId);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Proveedor {Proveedor.Nombre} eliminado.");
             Navigation.NavigateTo("/Proveedores/Index");
+        }
+        else ToastService.ShowError("No se pudo eliminar el proveedor.");
     }
 }

@@ -134,9 +134,14 @@
 
     private async Task Guardar()
     {
-        if (!await ToastService.EjecutarAsync(() => RepuestoService.Guardar(Repuesto),
-                $"Repuesto {Repuesto.Nombre} creado.", "No se pudo crear el repuesto."))
+        var resultado = await RepuestoService.Guardar(Repuesto);
+        if (!resultado.IsSuccess)
+        {
+            ToastService.ShowError("No se pudo crear el repuesto.");
             return;
+        }
+
+        ToastService.ShowSuccess($"Repuesto {Repuesto.Nombre} creado.");
 
         Repuesto = new();
         Navigation.NavigateTo("/Repuestos/Index");

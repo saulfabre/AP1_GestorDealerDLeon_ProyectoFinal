@@ -90,9 +90,14 @@
 
     private async Task Guardar()
     {
-        if (!await ToastService.EjecutarAsync(() => ClienteService.Guardar(Cliente),
-                $"Cliente {Cliente.Nombre} creado.", "No se pudo crear el cliente."))
+        var resultado = await ClienteService.Guardar(Cliente);
+        if (!resultado.IsSuccess)
+        {
+            ToastService.ShowError("No se pudo crear el cliente.");
             return;
+        }
+
+        ToastService.ShowSuccess($"Cliente {Cliente.Nombre} creado.");
 
         Cliente = new();
         Navigation.NavigateTo("/Clientes/Index");

@@ -51,8 +51,7 @@
                     <div class="flex-fill mb-3">
                         @*Número de factura*@
                         <label class=" form-label"><strong>N.° de factura</strong></label>
-                        <InputText class="form-control" @bind-Value="Venta.NumeroFactura" placeholder="Ej: FAC-001" />
-                        <ValidationMessage For="@(() => Venta.NumeroFactura)" />
+                        <input class="form-control" value="Se genera como FAC-00{ID} al guardar" readonly />
                     </div>
 
                     <div class="flex-fill mb-3">
@@ -202,7 +201,7 @@
 </EditForm>
 
 @code {
-    private VentasRepuestos Venta { get; set; } = new();
+    private VentasRepuestos Venta { get; set; } = new() { NumeroFactura = "Pendiente" };
     private List<Clientes> Clientes { get; set; } = new();
     private List<Repuestos> Repuestos { get; set; } = new();
     private int NuevoRepuestoId { get; set; }
@@ -290,12 +289,13 @@
             }
         }
 
-        var factura = Venta.NumeroFactura;
-        if (await ToastService.EjecutarAsync(() => VentaService.Guardar(Venta),
-                $"Venta {factura} registrada.", "No se pudo guardar la venta."))
+        var resultado = await VentaService.Guardar(Venta);
+        if (resultado.IsSuccess)
         {
+            ToastService.ShowSuccess($"Venta {Venta.NumeroFactura} registrada.");
             Venta = new();
             Navigation.NavigateTo("/VentasRepuestos/Index");
         }
+        else ToastService.ShowError("No se pudo guardar la venta.");
     }
 }

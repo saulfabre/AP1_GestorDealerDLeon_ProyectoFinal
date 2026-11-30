@@ -156,8 +156,12 @@
             Garantia.Estado = Garantia.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencida" : "Vigente";
         }
 
-        if (await ToastService.EjecutarAsync(() => GarantiaService.Guardar(Garantia),
-                "Garantía creada.", "No se pudo crear la garantía."))
+        var resultado = await GarantiaService.Guardar(Garantia);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess("Garantía creada.");
             Navigation.NavigateTo("/Garantias/Index");
+        }
+        else ToastService.ShowError("No se pudo crear la garantía.");
     }
 }

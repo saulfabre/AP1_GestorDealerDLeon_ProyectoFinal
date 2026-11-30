@@ -53,8 +53,7 @@
                         <div class="flex-fill mb-3">
                             @*Número de factura*@
                             <label class="form-label"><strong>N.° de factura</strong></label>
-                            <InputText class="form-control" @bind-Value="Compra.NumeroFactura" placeholder="Ej: FAC-001" />
-                            <ValidationMessage For="@(() => Compra.NumeroFactura)" />
+                            <InputText class="form-control" @bind-Value="Compra.NumeroFactura" readonly />
                         </div>
 
                         <div class="flex-fill mb-3">
@@ -264,6 +263,10 @@ else
         if (compraResult.IsSuccess)
         {
             Compra = compraResult.Value;
+            if (Compra != null)
+            {
+                Compra.NumeroFactura = $"FAC-00{Compra.CompraId}";
+            }
         }
     }
 
@@ -324,9 +327,13 @@ else
         }
 
         Compra.Total = Compra.Detalles.Sum(d => d.Cantidad * d.Precio);
-        if (await ToastService.EjecutarAsync(() => CompraService.Guardar(Compra),
-                $"Compra {Compra.NumeroFactura} actualizada.", "No se pudo actualizar la compra."))
+        var resultado = await CompraService.Guardar(Compra);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Compra {Compra.NumeroFactura} actualizada.");
             Navigation.NavigateTo("/ComprasRepuestos/Index");
+        }
+        else ToastService.ShowError("No se pudo actualizar la compra.");
     }
 
     private async Task Eliminar()
@@ -336,8 +343,12 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => CompraService.Eliminar(Compra.CompraId),
-                $"Compra {Compra.NumeroFactura} eliminada.", "No se pudo eliminar la compra."))
+        var resultado = await CompraService.Eliminar(Compra.CompraId);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess($"Compra {Compra.NumeroFactura} eliminada.");
             Navigation.NavigateTo("/ComprasRepuestos/Index");
+        }
+        else ToastService.ShowError("No se pudo eliminar la compra.");
     }
 }

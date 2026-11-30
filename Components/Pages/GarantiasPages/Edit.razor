@@ -199,9 +199,13 @@ else
             Garantia.Estado = Garantia.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencida" : "Vigente";
         }
 
-        if (await ToastService.EjecutarAsync(() => GarantiaService.Guardar(Garantia),
-                "Garantía actualizada.", "No se pudo actualizar la garantía."))
+        var resultado = await GarantiaService.Guardar(Garantia);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess("Garantía actualizada.");
             Navigation.NavigateTo("/Garantias/Index");
+        }
+        else ToastService.ShowError("No se pudo actualizar la garantía.");
     }
 
     private async Task Eliminar()
@@ -211,8 +215,12 @@ else
             return;
         }
 
-        if (await ToastService.EjecutarAsync(() => GarantiaService.Eliminar(Garantia.GarantiaId),
-                "Garantía eliminada.", "No se pudo eliminar la garantía."))
+        var resultado = await GarantiaService.Eliminar(Garantia.GarantiaId);
+        if (resultado.IsSuccess)
+        {
+            ToastService.ShowSuccess("Garantía eliminada.");
             Navigation.NavigateTo("/Garantias/Index");
+        }
+        else ToastService.ShowError("No se pudo eliminar la garantía.");
     }
 }
