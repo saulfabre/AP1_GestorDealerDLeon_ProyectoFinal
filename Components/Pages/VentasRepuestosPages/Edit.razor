@@ -103,7 +103,7 @@
                                     {
                                         <div id="repuestosDisponibles" class="dropdown-menu show w-100 p-1"
                                              style="max-height: 280px; overflow-y: auto;">
-                                            @foreach (var repuesto in Repuestos)
+                                            @foreach (var repuesto in Repuestos.Where(repuesto => repuesto.Activo && repuesto.Existencia > 0))
                                             {
                                                 <button type="button" class="dropdown-item d-flex align-items-center gap-2"
                                                         @onclick="@(() => { NuevoRepuestoId = repuesto.RepuestoId; ListaRepuestosAbierta = false; })">
@@ -248,7 +248,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var clientesResult = await ClienteService.GetList(p => true);
+        var clientesResult = await ClienteService.GetList(p => p.Activo);
         if (clientesResult.IsSuccess)
         {
             Clientes = clientesResult.Value;
@@ -312,10 +312,25 @@ else
             return;
         }
 
+        if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
+        {
+            ToastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
+            return;
+        }
         if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
             ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
+        }
+
+        foreach (var detalle in Venta.Detalles)
+        {
+            var repuesto = Repuestos.FirstOrDefault(r => r.RepuestoId == detalle.RepuestoId);
+            if (repuesto == null || !repuesto.Activo)
+            {
+                ToastService.ShowWarning("Quite los repuestos inactivos de la venta.", "Revisa los datos");
+                return;
+            }
         }
 
         Venta.Total = Venta.Detalles.Sum(d => d.Cantidad * d.Precio);
