@@ -18,7 +18,7 @@
     else
     {
         <a href="@(VistaCatalogo ? "/Vehiculos/Catalogo" : "/#vehiculos")" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-3">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i> @(VistaCatalogo ? "Volver al catálogo" : "Volver a vehículos")
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> @(VistaCatalogo ? "Volver al catálogo" : "Volver a vehiculos")
         </a>
 
         <div class="vehicle-detail card border-0 shadow-sm overflow-hidden">
@@ -63,7 +63,7 @@
                             <div>
                                 <span class="text-danger fw-semibold small text-uppercase">@(Vehiculo.Modelo?.Marca ?? "Vehículo")</span>
                                 <h1 class="h2 fw-bold mb-1">@Vehiculo.Modelo?.Nombre</h1>
-                                <p class="text-secondary mb-0">AÃ±o @Vehiculo.Ano Â· @Vehiculo.Tipo</p>
+                                <p class="text-secondary mb-0">A&ntilde;o @Vehiculo.Ano &middot; @Vehiculo.Tipo</p>
                             </div>
                             <span class="badge rounded-pill @EstadoClase(Vehiculo.Estado) px-3 py-2">@Vehiculo.Estado</span>
                         </div>
@@ -83,7 +83,7 @@
                                 <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Kilometraje</dt><dd class="col mb-0 text-secondary">@Vehiculo.Kilometraje.ToString("N0") km</dd></div>
                                 <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Cantidad</dt><dd class="col mb-0 text-secondary">@Vehiculo.Cantidad</dd></div>
                                 <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Combustible</dt><dd class="col mb-0 text-secondary">@Vehiculo.Combustible</dd></div>
-                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">TransmisiÃ³n</dt><dd class="col mb-0 text-secondary">@Vehiculo.Transmision</dd></div>
+                                <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Transmisi&oacute;n</dt><dd class="col mb-0 text-secondary">@Vehiculo.Transmision</dd></div>
                                 <div class="row border-bottom py-2"><dt class="col-5 col-md-4 mb-0">Tipo</dt><dd class="col mb-0 text-secondary">@Vehiculo.Tipo</dd></div>
                             </dl>
                         </section>
@@ -94,7 +94,7 @@
                                 <a href="@($"/Vehiculos/Edit/{Vehiculo.VehiculoId}")" class="btn btn-warning px-4">
                                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Editar vehículo
                                 </a>
-                                <a href="/Vehiculos/Catalogo" class="btn btn-outline-secondary px-4">Seguir mirando vehículos</a>
+                                <a href="/Vehiculos/Catalogo" class="btn btn-outline-secondary px-4">Seguir mirando vehiculos</a>
                             </div>
                         }
 
@@ -140,7 +140,7 @@
 
     private async Task CargarVehiculo()
     {
-        Mensaje = null;
+        Mensaje = "No se encontro el vehiculo solicitado.";
         var resultado = await VehiculoService.GetList(v => v.VehiculoId == VehiculoId);
         if (resultado.IsSuccess)
         {
@@ -148,12 +148,12 @@
             if (FotoSeleccionada >= Fotos.Count) FotoSeleccionada = 0;
             if (Vehiculo is null)
             {
-                Mensaje = "No se encontrÃ³ el vehÃ­culo solicitado.";
+                Mensaje = "No se encontro el vehiculo solicitado.";
             }
         }
         else
         {
-            Mensaje = resultado.Error.Description;
+            Mensaje = "No se encontro el vehiculo solicitado.";
         }
     }
 
@@ -174,7 +174,7 @@
         }
         catch (System.Text.Json.JsonException)
         {
-            // Compatibilidad con vehÃ­culos que guardaron una sola ruta antes de la galerÃ­a.
+            // Compatibilidad con vehiculos que guardaron una sola ruta antes de la galeria.
         }
 
         return new() { valor };

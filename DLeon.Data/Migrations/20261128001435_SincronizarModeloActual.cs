@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -11,7 +11,7 @@ namespace DLeon.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             // Las tablas se crean en las migraciones AgregarProveedores y AgregarRepuestos.
-            // Esta migraciÃ³n solo sincroniza el snapshot con el modelo combinado actual.
+            // Esta migracion solo sincroniza el snapshot con el modelo combinado actual.
         }
 
         /// <inheritdoc />
