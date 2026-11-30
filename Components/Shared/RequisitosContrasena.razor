@@ -1,0 +1,28 @@
+@* Lista de requisitos de contraseña de Identity, marcados en vivo mientras se escribe. *@
+<ul class="requisitos" aria-label="Requisitos de la contraseña">
+    @foreach (var (texto, cumple) in Requisitos)
+    {
+        <li class="@(cumple ? "ok" : "")">
+            <i class="bi @(cumple ? "bi-check-circle-fill" : "bi-circle")" aria-hidden="true"></i>
+            <span>@texto</span>
+        </li>
+    }
+</ul>
+
+
+@code {
+    [Parameter] public string? Contrasena { get; set; }
+
+    private IEnumerable<(string, bool)> Requisitos
+    {
+        get
+        {
+            var c = Contrasena ?? "";
+            yield return ("Mínimo 6 caracteres", c.Length >= 6);
+            yield return ("Una mayúscula", c.Any(char.IsUpper));
+            yield return ("Una minúscula", c.Any(char.IsLower));
+            yield return ("Un número", c.Any(char.IsDigit));
+            yield return ("Un símbolo (! @ # $ ...)", c.Any(ch => !char.IsLetterOrDigit(ch)));
+        }
+    }
+}

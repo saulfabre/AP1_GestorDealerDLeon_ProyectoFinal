@@ -18,7 +18,7 @@
     else
     {
         <a href="@(VistaCatalogo ? "/Vehiculos/Catalogo" : "/#vehiculos")" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-3">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i> @(VistaCatalogo ? "Volver al catálogo" : "Volver a vehiculos")
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> @(VistaCatalogo ? "Volver al catálogo" : "Volver a vehículos")
         </a>
 
         <div class="vehicle-detail card border-0 shadow-sm overflow-hidden">
@@ -94,7 +94,7 @@
                                 <a href="@($"/Vehiculos/Edit/{Vehiculo.VehiculoId}")" class="btn btn-warning px-4">
                                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Editar vehículo
                                 </a>
-                                <a href="/Vehiculos/Catalogo" class="btn btn-outline-secondary px-4">Seguir mirando vehiculos</a>
+                                <a href="/Vehiculos/Catalogo" class="btn btn-outline-secondary px-4">Seguir mirando vehículos</a>
                             </div>
                         }
 
@@ -140,7 +140,7 @@
 
     private async Task CargarVehiculo()
     {
-        Mensaje = "No se encontro el vehiculo solicitado.";
+        Mensaje = null;
         var resultado = await VehiculoService.GetList(v => v.VehiculoId == VehiculoId);
         if (resultado.IsSuccess)
         {
@@ -148,12 +148,12 @@
             if (FotoSeleccionada >= Fotos.Count) FotoSeleccionada = 0;
             if (Vehiculo is null)
             {
-                Mensaje = "No se encontro el vehiculo solicitado.";
+                Mensaje = "No se encontró el vehículo solicitado.";
             }
         }
         else
         {
-            Mensaje = "No se encontro el vehiculo solicitado.";
+            Mensaje = "No se pudo cargar el vehículo. Intente de nuevo.";
         }
     }
 

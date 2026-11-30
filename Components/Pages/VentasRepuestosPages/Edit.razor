@@ -1,8 +1,10 @@
 @page "/VentasRepuestos/Edit/{VentaId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.VentasRepuestos)]
 
 @rendermode InteractiveServer
 
 @inject VentasRepuestosServices VentaService
+@inject ToastService ToastService
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
@@ -44,7 +46,7 @@
                         <div class="flex-grow-1 w-50 mb-3">
                             @*Fecha*@
                             <label class="form-label"><strong>Fecha</strong></label>
-                            <InputDate class="form-control" @bind-Value="Venta.Fecha" />
+                            <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Venta.Fecha" />
                             <ValidationMessage For="@(() => Venta.Fecha)" />
                         </div>
                     </div>
@@ -129,14 +131,14 @@
                             <div class="w-25">
                                 @*Precio de venta*@
                                 <label class="form-label"><strong>Precio de venta</strong></label>
-                                <InputNumber class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="NuevoPrecio" placeholder="Ej: 1500" />
                             </div>
 
                             <div class="w-25">
                                 @*Cantidad*@
                                 <label class="form-label"><strong>Cantidad</strong></label>
                                 <div class="input-group">
-                                    <InputNumber class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
+                                    <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="NuevaCantidad" placeholder="Ej: 1" />
                                     <button type="button" class="btn btn-outline-primary" @onclick="AgregarDetalle" aria-label="Agregar"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span></button>
                                 </div>
                             </div>
@@ -170,7 +172,7 @@
                                         </div>
                                         <div class="flex-fill">
                                             <label class="form-label mb-1"><strong>Cantidad</strong></label>
-                                            <InputNumber class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
+                                            <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="detalle.Cantidad" placeholder="Ej: 1" />
                                         </div>
                                     </div>
                                 </div>
@@ -334,13 +336,9 @@ else
         }
 
         Venta.Total = Venta.Detalles.Sum(d => d.Cantidad * d.Precio);
-        var resultado = await VentaService.Guardar(Venta);
-
-        if (resultado.IsSuccess)
-        {
-            Navigation.NavigateTo("/VentasRepuestos/Index?resultado=actualizada");
-        }
-        else ToastService.ShowError("No se pudo actualizar la venta.");
+        if (await ToastService.EjecutarAsync(() => VentaService.Guardar(Venta),
+                $"Venta {Venta.NumeroFactura} actualizada.", "No se pudo actualizar la venta."))
+            Navigation.NavigateTo("/VentasRepuestos/Index");
     }
 
     private async Task Eliminar()
@@ -350,11 +348,8 @@ else
             return;
         }
 
-        var resultado = await VentaService.Eliminar(Venta.VentaId);
-
-        if (resultado.IsSuccess)
-        {
-            Navigation.NavigateTo("/VentasRepuestos/Index?resultado=eliminada");
-        }
+        if (await ToastService.EjecutarAsync(() => VentaService.Eliminar(Venta.VentaId),
+                $"Venta {Venta.NumeroFactura} eliminada.", "No se pudo eliminar la venta."))
+            Navigation.NavigateTo("/VentasRepuestos/Index");
     }
 }

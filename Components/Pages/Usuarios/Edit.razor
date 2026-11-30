@@ -1,70 +1,93 @@
 @page "/Usuarios/Edit/{UsuarioId}"
-@using AP1_GestorDealer_ProyectoFinal.Identity
-@using Microsoft.AspNetCore.Authorization
 @using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
 @attribute [Authorize(Roles = RolesSistema.Administrador)]
 @inject UsuariosServices UsuarioService
+@inject ToastService ToastService
 
 <PageTitle>Editar Usuario</PageTitle>
 
 <div class="container">
     <div class="card shadow-lg">
-        <div class="card-header">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="mb-0">Editar Usuario</h5>
+            @if (usuario != null)
+            {
+                <span class="badge rounded-pill @(usuario.Activo ? "text-bg-success" : "text-bg-danger")">@(usuario.Activo ? "Activo" : "Inactivo")</span>
+            }
         </div>
-        @if (usuario == null)
+        @if (cargando)
         {
-            <div class="card-body"><p>No se encontr&oacute; el usuario.</p></div>
+            <div class="card-body"><div class="spinner-border spinner-border-sm text-secondary me-2" role="status"></div>Cargando usuario...</div>
+        }
+        else if (usuario == null)
+        {
+            <div class="card-body"><div class="alert alert-warning mb-0">No se encontró el usuario.</div></div>
             <div class="card-footer d-flex justify-content-start">
-                <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;">Volver</a>
+                <a href="/Usuarios/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
             </div>
         }
         else
         {
             <div class="card-body">
-                <EditForm id="formRol" Model="edicion" OnValidSubmit="GuardarRol" FormName="formRol">
-                    <DataAnnotationsValidator />
-                    <div class="mb-4 pb-3 border-bottom">
-                        <h6 class="mb-3">Informaci&oacute;n del usuario</h6>
-                        <div class="mb-3">
-                            <label class="form-label"><strong>Correo electr&oacute;nico</strong></label>
-                            <InputText class="form-control" @bind-Value="edicion.Correo" disabled />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label"><strong>Estado actual</strong></label>
-                            <InputText class="form-control" @bind-Value="edicion.Estado" disabled />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label"><strong>Rol actual</strong></label>
-                            <InputText class="form-control" @bind-Value="edicion.RolActual" disabled />
-                        </div>
+                @if (!string.IsNullOrWhiteSpace(mensaje))
+                {
+                    <div class="alert @(mensajeEsError ? "alert-danger" : "alert-success") alert-dismissible" role="alert">
+                        @mensaje
+                        <button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => mensaje = string.Empty"></button>
                     </div>
-                    <div class="mb-2">
-                        <h6 class="mb-3">Permiso y acceso</h6>
-                        <label class="form-label"><strong>Rol</strong></label>
-                        <InputSelect class="form-select" @bind-Value="edicion.Rol">
-                            <option value="Empleado">Empleado</option>
-                            <option value="Administrador">Administrador</option>
-                        </InputSelect>
-                    </div>
-                </EditForm>
+                }
+                @if (EsUsuarioActual)
+                {
+                    <div class="alert alert-info"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Esta es tu cuenta: no puedes cambiar tu propio rol ni desactivarte.</div>
+                }
 
-                <div class="my-4 border-bottom"></div>
-                <EditForm id="formContrasena" Model="contrasena" OnValidSubmit="RestablecerContrasena" FormName="formContrasena">
-                    <DataAnnotationsValidator />
-                    <div>
-                        <h6 class="mb-3">Seguridad</h6>
-                        <label class="form-label"><strong>Restablecer contrase&ntilde;a</strong></label>
-                        <InputText class="form-control" type="password" @bind-Value="contrasena.Nueva" />
-                        <ValidationMessage For="@(() => contrasena.Nueva)" />
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <EditForm Model="edicion" OnValidSubmit="GuardarRol" FormName="formRol">
+                            <DataAnnotationsValidator />
+                            <h6 class="mb-3"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Información y rol</h6>
+                            <div class="mb-3">
+                                <label for="correo" class="form-label"><strong>Correo electrónico</strong></label>
+                                <input id="correo" class="form-control" value="@usuario.Cuenta.Email" disabled />
+                            </div>
+                            <div class="mb-3">
+                                <label for="rol" class="form-label"><strong>Rol</strong></label>
+                                <InputSelect id="rol" class="form-select" @bind-Value="edicion.Rol" disabled="@EsUsuarioActual">
+                                    <option value="@RolesSistema.Empleado">Empleado</option>
+                                    <option value="@RolesSistema.Administrador">Administrador</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => edicion.Rol)" />
+                            </div>
+                            <button type="submit" class="btn btn-primary" disabled="@(EsUsuarioActual || edicion.Rol == usuario.Rol)"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar rol</span></button>
+                        </EditForm>
                     </div>
-                </EditForm>
+
+                    <div class="col-lg-6">
+                        <EditForm Model="contrasena" OnValidSubmit="RestablecerContrasena" FormName="formContrasena">
+                            <DataAnnotationsValidator />
+                            <h6 class="mb-3"><i class="bi bi-key me-1" aria-hidden="true"></i>Restablecer contraseña</h6>
+                            <div class="mb-3">
+                                <label for="nueva" class="form-label"><strong>Nueva contraseña</strong></label>
+                                <InputText id="nueva" class="form-control" type="password" @bind-Value="contrasena.Nueva" @oninput="@(e => contrasena.Nueva = e.Value?.ToString() ?? string.Empty)" autocomplete="new-password" />
+                                <ValidationMessage For="@(() => contrasena.Nueva)" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirmar" class="form-label"><strong>Confirmar contraseña</strong></label>
+                                <InputText id="confirmar" class="form-control" type="password" @bind-Value="contrasena.Confirmacion" autocomplete="new-password" />
+                                <ValidationMessage For="@(() => contrasena.Confirmacion)" />
+                            </div>
+                            <div class="mb-3"><RequisitosContrasena Contrasena="@contrasena.Nueva" /></div>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-key" aria-hidden="true"></i><span>Restablecer contraseña</span></button>
+                        </EditForm>
+                    </div>
+                </div>
             </div>
-            <div class="card-footer d-flex justify-content-start gap-2 flex-wrap">
-                <button type="submit" form="formRol" class="btn btn-primary">Guardar rol</button>
-                <button type="submit" form="formContrasena" class="btn btn-primary">Restablecer contraseña</button>
-                <button type="button" class="btn @(usuario.Activo ? "btn-danger" : "btn-success")" data-bs-toggle="modal" data-bs-target="#desactivarUsuario">@(usuario.Activo ? "Desactivar" : "Activar")</button>
-                <a href="/Usuarios/Index" class="btn btn-outline-secondary" style="border-radius: .65rem;">Volver</a>
+            <div class="card-footer d-flex justify-content-between gap-2 flex-wrap">
+                <a href="/Usuarios/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
+                <button type="button" class="btn @(usuario.Activo ? "btn-danger" : "btn-success")" data-bs-toggle="modal" data-bs-target="#desactivarUsuario" disabled="@EsUsuarioActual">
+                    <i class="bi @(usuario.Activo ? "bi-person-x" : "bi-person-check")" aria-hidden="true"></i><span>@(usuario.Activo ? "Desactivar usuario" : "Activar usuario")</span>
+                </button>
             </div>
         }
     </div>
@@ -80,10 +103,11 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Confirma que deseas @(usuario.Activo ? "desactivar" : "activar") la cuenta de <strong>@usuario.Cuenta.Email</strong>.</p>
+                    <p class="mb-0">¿Seguro que deseas @(usuario.Activo ? "desactivar" : "activar") la cuenta de <strong>@usuario.Cuenta.Email</strong>?
+                        @(usuario.Activo ? " No podrá iniciar sesión hasta que la actives de nuevo." : "")</p>
                 </div>
-                <div class="modal-footer justify-content-start">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn @(usuario.Activo ? "btn-danger" : "btn-success")" data-bs-dismiss="modal" @onclick="CambiarEstado">@(usuario.Activo ? "Desactivar" : "Activar")</button>
                 </div>
             </div>
@@ -91,53 +115,66 @@
     </div>
 }
 
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="container mt-3"><p>@mensaje</p></div>
-}
-
 @code {
     [Parameter]
     public string UsuarioId { get; set; } = string.Empty;
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
     private UsuarioAdministrar? usuario;
     private EdicionUsuario edicion = new();
     private NuevaContrasena contrasena = new();
     private string mensaje = string.Empty;
+    private bool mensajeEsError;
+    private bool cargando = true;
+    private string? usuarioActualId;
+
+    private bool EsUsuarioActual => usuario != null && usuario.Cuenta.Id == usuarioActualId;
 
     protected override async Task OnParametersSetAsync()
     {
+        if (AuthState != null)
+            usuarioActualId = (await AuthState).User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         await ActualizarUsuario();
+        cargando = false;
     }
 
     private async Task GuardarRol()
     {
+        if (EsUsuarioActual)
+            return;
+
         var resultado = await UsuarioService.CambiarRol(UsuarioId, edicion.Rol);
-        mensaje = resultado.Succeeded ? "Rol actualizado." : string.Join(" ", resultado.Errors.Select(error => error.Description));
+        Mostrar(resultado, $"Rol cambiado a {edicion.Rol}. El usuario tendrá que iniciar sesión de nuevo.");
         await ActualizarUsuario();
     }
 
     private async Task CambiarEstado()
     {
-        if (usuario == null)
+        if (usuario == null || EsUsuarioActual)
             return;
 
-        var resultado = await UsuarioService.CambiarEstado(UsuarioId, !usuario.Activo);
-        mensaje = resultado.Succeeded ? "Estado actualizado." : string.Join(" ", resultado.Errors.Select(error => error.Description));
+        var activar = !usuario.Activo;
+        var resultado = await UsuarioService.CambiarEstado(UsuarioId, activar);
+        Mostrar(resultado, activar ? "Usuario activado." : "Usuario desactivado.");
         await ActualizarUsuario();
     }
 
     private async Task RestablecerContrasena()
     {
         var resultado = await UsuarioService.RestablecerContrasena(UsuarioId, contrasena.Nueva);
-        if (!resultado.Succeeded)
-        {
-            mensaje = string.Join(" ", resultado.Errors.Select(error => error.Description));
-            return;
-        }
+        Mostrar(resultado, "Contraseña restablecida.");
+        if (resultado.Succeeded)
+            contrasena = new NuevaContrasena();
+    }
 
-        contrasena = new NuevaContrasena();
-        mensaje = "Contrasena restablecida.";
+    private void Mostrar(Microsoft.AspNetCore.Identity.IdentityResult resultado, string exito)
+    {
+        mensajeEsError = !resultado.Succeeded;
+        mensaje = resultado.Succeeded ? exito : string.Join(" ", resultado.Errors.Select(error => error.Description).Distinct());
+        if (resultado.Succeeded)
+            ToastService.ShowSuccess(exito);
     }
 
     private async Task ActualizarUsuario()
@@ -146,26 +183,24 @@
         if (usuario == null)
             return;
 
-        edicion.Correo = usuario.Cuenta.Email ?? string.Empty;
-        edicion.Estado = usuario.Activo ? "Activo" : "Inactivo";
-        edicion.RolActual = usuario.Rol;
-        edicion.Rol = usuario.Rol;
+        edicion.Rol = usuario.Rol.Split(", ").FirstOrDefault(r => r == RolesSistema.Administrador || r == RolesSistema.Empleado)
+            ?? RolesSistema.Empleado;
     }
 
     private class EdicionUsuario
     {
-        public string Correo { get; set; } = string.Empty;
-        public string Estado { get; set; } = string.Empty;
-        public string RolActual { get; set; } = string.Empty;
-
-        [Required]
+        [Required(ErrorMessage = "Seleccione un rol.")]
         public string Rol { get; set; } = RolesSistema.Empleado;
     }
 
     private class NuevaContrasena
     {
-        [Required]
-        [MinLength(6)]
+        [Required(ErrorMessage = "Escriba la nueva contraseña.")]
+        [MinLength(6, ErrorMessage = "La contraseña debe tener al menos 6 caracteres.")]
         public string Nueva { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirme la contraseña.")]
+        [Compare(nameof(Nueva), ErrorMessage = "Las contraseñas no coinciden.")]
+        public string Confirmacion { get; set; } = string.Empty;
     }
 }

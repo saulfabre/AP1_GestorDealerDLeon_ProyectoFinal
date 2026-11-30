@@ -1,8 +1,10 @@
 @page "/Modelos/Delete/{ModeloId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Modelos)]
 
 
 @inject ModelosServices ModeloService
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 
 <PageTitle>Eliminar Modelo</PageTitle>
 
@@ -76,8 +78,9 @@
             return;
         }
 
-        await ModeloService.Eliminar(Modelo.ModeloId);
-        Navigation.NavigateTo("/Modelos/Index");
+        if (await ToastService.EjecutarAsync(() => ModeloService.Eliminar(Modelo.ModeloId),
+                $"Modelo {Modelo.Marca} {Modelo.Nombre} eliminado.", "No se pudo eliminar el modelo."))
+            Navigation.NavigateTo("/Modelos/Index");
     }
 
     private async Task CambiarActivo()
@@ -87,7 +90,9 @@
             return;
         }
 
-        await ModeloService.CambiarActivo(Modelo.ModeloId, !Modelo.Activo);
-        Navigation.NavigateTo("/Modelos/Index");
+        var activar = !Modelo.Activo;
+        if (await ToastService.EjecutarAsync(() => ModeloService.CambiarActivo(Modelo.ModeloId, activar),
+                $"Modelo {Modelo.Marca} {Modelo.Nombre} {(activar ? "activado" : "desactivado")}.", "No se pudo cambiar el estado del modelo."))
+            Navigation.NavigateTo("/Modelos/Index");
     }
 }

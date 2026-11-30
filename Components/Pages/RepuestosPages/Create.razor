@@ -1,8 +1,10 @@
 @page "/Repuestos/Create"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Repuestos)]
 
 
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 
 <PageTitle>Crear Repuesto</PageTitle>
 
@@ -76,7 +78,7 @@
                     <label class="form-label mb-0">
                         <strong>Precio de Venta</strong>
                     </label>
-                    <InputNumber class="form-control" @bind-Value="Repuesto.PrecioVenta" placeholder="Ej: 1500.00" step="0.01" />
+                    <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="Repuesto.PrecioVenta" placeholder="Ej: 1500.00" step="0.01" />
                     <ValidationMessage For="@(() => Repuesto.PrecioVenta)" />
 
                     @*Imagen*@
@@ -110,7 +112,10 @@
 
     private async Task Guardar()
     {
-        await RepuestoService.Guardar(Repuesto);
+        if (!await ToastService.EjecutarAsync(() => RepuestoService.Guardar(Repuesto),
+                $"Repuesto {Repuesto.Nombre} creado.", "No se pudo crear el repuesto."))
+            return;
+
         Repuesto = new();
         Navigation.NavigateTo("/Repuestos/Index");
     }

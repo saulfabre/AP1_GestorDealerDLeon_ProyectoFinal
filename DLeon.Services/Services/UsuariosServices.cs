@@ -32,7 +32,7 @@ public class UsuariosServices(UserManager<IdentityUser> usuarios)
     public async Task<IdentityResult> Crear(string correo, string contrasena, string rol)
     {
         if (!RolValido(rol))
-            return Error("Seleccione un rol valido.");
+            return Error("Seleccione un rol válido.");
 
         var usuario = new IdentityUser { UserName = correo, Email = correo, EmailConfirmed = true };
         var resultado = await usuarios.CreateAsync(usuario, contrasena);
@@ -58,14 +58,17 @@ public class UsuariosServices(UserManager<IdentityUser> usuarios)
     var rolesAnteriores = await usuarios.GetRolesAsync(usuario);
 
     await usuarios.RemoveFromRolesAsync(usuario, rolesAnteriores);
-    return await usuarios.AddToRoleAsync(usuario, rol);
+    var resultado = await usuarios.AddToRoleAsync(usuario, rol);
+    if (resultado.Succeeded)
+        await usuarios.UpdateSecurityStampAsync(usuario); // cierra su sesión para que entre con el rol nuevo
+    return resultado;
 }
 
     public async Task<IdentityResult> CambiarEstado(string usuarioId, bool activo)
     {
         var usuario = await usuarios.FindByIdAsync(usuarioId);
         if (usuario == null)
-            return Error("No se encontro el usuario.");
+            return Error("No se encontró el usuario.");
 
         usuario.LockoutEnabled = true;
         usuario.LockoutEnd = activo ? null : DateTimeOffset.MaxValue;
@@ -77,7 +80,7 @@ public class UsuariosServices(UserManager<IdentityUser> usuarios)
     {
         var usuario = await usuarios.FindByIdAsync(usuarioId);
         if (usuario == null)
-            return Error("No se encontro el usuario.");
+            return Error("No se encontró el usuario.");
 
         var token = await usuarios.GeneratePasswordResetTokenAsync(usuario);
         return await usuarios.ResetPasswordAsync(usuario, token, contrasena);

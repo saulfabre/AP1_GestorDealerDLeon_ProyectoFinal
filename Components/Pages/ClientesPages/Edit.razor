@@ -1,8 +1,10 @@
 @page "/Clientes/Edit/{ClienteId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Clientes)]
 
 @rendermode InteractiveServer
 
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 @inject ClientesServices ClienteService
 
 <PageTitle>Editar Cliente</PageTitle>
@@ -131,8 +133,9 @@ else
             return;
         }
 
-        await ClienteService.Guardar(Cliente);
-        Navigation.NavigateTo("/Clientes/Index");
+        if (await ToastService.EjecutarAsync(() => ClienteService.Guardar(Cliente),
+                $"Cliente {Cliente.Nombre} actualizado.", "No se pudo actualizar el cliente."))
+            Navigation.NavigateTo("/Clientes/Index");
     }
 
     private async Task Eliminar()
@@ -142,7 +145,8 @@ else
             return;
         }
 
-        await ClienteService.Eliminar(Cliente.ClienteId);
-        Navigation.NavigateTo("/Clientes/Index");
+        if (await ToastService.EjecutarAsync(() => ClienteService.Eliminar(Cliente.ClienteId),
+                $"Cliente {Cliente.Nombre} eliminado.", "No se pudo eliminar el cliente."))
+            Navigation.NavigateTo("/Clientes/Index");
     }
 }

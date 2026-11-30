@@ -1,8 +1,10 @@
 @page "/Vehiculos/Create"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Vehiculos)]
 
 @implements IDisposable
 
 @inject VehiculosServices VehiculoService
+@inject ToastService ToastService
 @inject ModelosServices ModeloService
 @inject ModelosActualizadosNotifier ModelosNotifier
 @inject NavigationManager Navigation
@@ -65,7 +67,7 @@
                                 <label for="ano" class="form-label">
                                     <strong>Año</strong>
                                 </label>
-                                <InputNumber id="ano" 
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." id="ano" 
                                             class="form-control" 
                                             @bind-Value="Vehiculo.Ano" placeholder="Ej: 2022" />
 
@@ -93,7 +95,7 @@
                                 <label for="precio" class="form-label">
                                     <strong>Precio</strong>
                                 </label>
-                                <InputNumber id="precio" 
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." id="precio" 
                                             class="form-control" 
                                             @bind-Value="Vehiculo.Precio" placeholder="Ej: 850000" />
                                 <ValidationMessage For="@(() => Vehiculo.Precio)" />
@@ -102,14 +104,14 @@
                                 <label for="kilometraje" class="form-label">
                                     <strong>Kilometraje</strong>
                                 </label>
-                                <InputNumber id="kilometraje" 
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." id="kilometraje" 
                                             class="form-control" 
                                             @bind-Value="Vehiculo.Kilometraje" placeholder="Ej: 50000" />
                                 <ValidationMessage For="@(() => Vehiculo.Kilometraje)" />
                             </div>
                             <div class="col-md-4">
                                 <label for="cantidad" class="form-label"><strong>Cantidad</strong></label>
-                                <InputNumber id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" placeholder="Ej: 1" />
+                                <InputNumber ParsingErrorMessage="Ingrese un número válido." id="cantidad" class="form-control" min="0" @bind-Value="Vehiculo.Cantidad" placeholder="Ej: 1" />
                                 <ValidationMessage For="@(() => Vehiculo.Cantidad)" />
                             </div>
                             <div class="col-md-4">
@@ -211,9 +213,9 @@
                             <div class="alert alert-warning mb-0">@MensajeImagen</div>
                         }
                         <div class="ratio ratio-16x9 border rounded overflow-hidden">
-                            @if (!string.IsNullOrWhiteSpace(Vehiculo.Foto))
+                            @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(Vehiculo.Foto)))
                             {
-                                <img src="@Vehiculo.Foto" alt="Vista previa del vehículo" class="w-100 h-100 object-fit-cover" />
+                                <img src="@FotosVehiculo.Principal(Vehiculo.Foto)" alt="Vista previa del vehículo" class="w-100 h-100 object-fit-cover" />
                             }
                             else
                             {
@@ -389,14 +391,16 @@
             Vehiculo.Foto = rutasFotos.Count == 0
                 ? ""
                 : System.Text.Json.JsonSerializer.Serialize(rutasFotos);
-            await VehiculoService.Guardar(Vehiculo);
         }
         catch (Exception)
         {
             Mensaje = "No se pudieron guardar las fotos. Revisa los archivos e inténtalo de nuevo.";
             return;
         }
-        Navigation.NavigateTo("/Vehiculos/Index");
+
+        if (await ToastService.EjecutarAsync(() => VehiculoService.Guardar(Vehiculo),
+                $"Vehículo {Vehiculo.Matricula} creado.", "No se pudo crear el vehículo."))
+            Navigation.NavigateTo("/Vehiculos/Index");
     }
 
     public void Dispose()

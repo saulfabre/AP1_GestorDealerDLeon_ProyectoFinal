@@ -1,7 +1,9 @@
 @page "/Repuestos/Edit/{RepuestoId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Repuestos)]
 
 
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 @inject RepuestosServices RepuestoService
 
 <PageTitle>Editar Repuesto</PageTitle>
@@ -72,7 +74,7 @@
                         <label class="form-label mb-0">
                             <strong>Precio de Venta</strong>
                         </label>
-                        <InputNumber class="form-control" @bind-Value="Repuesto.PrecioVenta" placeholder="Ej: 1500.00" step="0.01" />
+                        <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="Repuesto.PrecioVenta" placeholder="Ej: 1500.00" step="0.01" />
                         <ValidationMessage For="@(() => Repuesto.PrecioVenta)" />
 
                         @*Imagen*@
@@ -146,8 +148,9 @@ else
             return;
         }
 
-        await RepuestoService.Guardar(Repuesto);
-        Navigation.NavigateTo("/Repuestos/Index");
+        if (await ToastService.EjecutarAsync(() => RepuestoService.Guardar(Repuesto),
+                $"Repuesto {Repuesto.Nombre} actualizado.", "No se pudo actualizar el repuesto."))
+            Navigation.NavigateTo("/Repuestos/Index");
     }
 
     private async Task Eliminar()
@@ -157,8 +160,9 @@ else
             return;
         }
 
-        await RepuestoService.Eliminar(Repuesto.RepuestoId);
-        Navigation.NavigateTo("/Repuestos/Index");
+        if (await ToastService.EjecutarAsync(() => RepuestoService.Eliminar(Repuesto.RepuestoId),
+                $"Repuesto {Repuesto.Nombre} eliminado.", "No se pudo eliminar el repuesto."))
+            Navigation.NavigateTo("/Repuestos/Index");
     }
 
 }

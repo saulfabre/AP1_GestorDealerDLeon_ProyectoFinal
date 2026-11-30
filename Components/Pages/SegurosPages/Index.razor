@@ -1,4 +1,5 @@
 @page "/Seguros/Index"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Seguros)]
 @rendermode InteractiveServer
 
 @inject SegurosServices SeguroService
@@ -74,9 +75,9 @@
                                 @if (context.Venta?.Detalles?.FirstOrDefault()?.Vehiculo is { } vehiculo)
                                 {
                                     <div class="d-flex align-items-center gap-3 flex-wrap">
-                                        @if (!string.IsNullOrWhiteSpace(vehiculo.Foto))
+                                        @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(vehiculo.Foto)))
                                         {
-                                            <img src="@vehiculo.Foto" alt="Vehículo @vehiculo.Modelo?.Nombre" class="img-thumbnail flex-shrink-0" style="width: 180px; height: 140px; object-fit: cover;" />
+                                            <img src="@FotosVehiculo.Principal(vehiculo.Foto)" alt="Vehículo @vehiculo.Modelo?.Nombre" class="img-thumbnail flex-shrink-0" style="width: 180px; height: 140px; object-fit: cover;" />
                                         }
                                         else
                                         {

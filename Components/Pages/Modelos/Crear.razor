@@ -1,8 +1,10 @@
 @page "/Modelos/Create"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Modelos)]
 
 
 @inject ModelosServices ModeloService
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 
 <PageTitle>Crear Modelo</PageTitle>
 
@@ -80,7 +82,8 @@
             return;
         }
 
-        await ModeloService.Guardar(Modelo);
-        Navigation.NavigateTo("/Modelos/Index");
+        if (await ToastService.EjecutarAsync(() => ModeloService.Guardar(Modelo),
+                $"Modelo {Modelo.Marca} {Modelo.Nombre} creado.", "No se pudo crear el modelo."))
+            Navigation.NavigateTo("/Modelos/Index");
     }
 }

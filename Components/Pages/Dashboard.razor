@@ -1,0 +1,403 @@
+@page "/"
+@page "/Dashboard"
+@rendermode InteractiveServer
+
+@inject DashboardServices DashboardService
+@inject PermisosServices Permisos
+
+<PageTitle>D'Leon & Asociados | Dashboard</PageTitle>
+
+<div class="dash">
+    <header class="dash-hero">
+        <div>
+            <p class="dash-eyebrow">D'LEON &amp; ASOCIADOS</p>
+            <h1>@(SinAcceso ? "Bienvenido" : "Panel general")</h1>
+            <p class="dash-sub">Resumen de ventas, inventario y servicios · @DateTime.Today.ToString("MMMM yyyy", Cultura)</p>
+        </div>
+        @if (!SinAcceso)
+        {
+            <div class="dash-hero-actions">
+                <a class="dash-pill dash-pill-light" href="/VentasVehiculos/Create"><i class="bi bi-receipt" aria-hidden="true"></i><span>Nueva venta</span></a>
+                <button type="button" class="dash-pill dash-pill-ghost" @onclick="Cargar" disabled="@Cargando" aria-label="Actualizar">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Actualizar</span>
+                </button>
+            </div>
+        }
+    </header>
+
+    @if (SinAcceso)
+    {
+        <section class="dash-card mt-3">
+            <div class="dash-card-head"><h2>Tus módulos</h2></div>
+            @if (ModulosPermitidos.Count == 0)
+            {
+                <p class="dash-empty">Todavía no tienes módulos asignados. Pídele acceso a un administrador.</p>
+            }
+            else
+            {
+                <div class="dash-accesos">
+                    @foreach (var modulo in ModulosPermitidos)
+                    {
+                        <a class="dash-acceso" href="@modulo.Ruta"><i class="bi @modulo.Icono" aria-hidden="true"></i><span>@modulo.Nombre</span></a>
+                    }
+                </div>
+            }
+        </section>
+    }
+    else if (Error)
+    {
+        <div class="alert alert-danger mt-3">No se pudo cargar el resumen del dashboard.</div>
+    }
+    else if (Resumen is null)
+    {
+        <div class="dash-loading"><div class="spinner-border text-warning" role="status"></div><span>Cargando resumen...</span></div>
+    }
+    else
+    {
+        var mes = Resumen.MesActual;
+        var variacion = DashboardResumen.Variacion(mes.Total, Resumen.MesAnterior.Total);
+
+        <section class="dash-kpis" aria-label="Indicadores principales">
+            <div class="dash-kpi">
+                <div class="dash-kpi-icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></div>
+                <span class="dash-kpi-label">Ingresos del mes</span>
+                <strong class="dash-kpi-value">RD$ @mes.Total.ToString("N0")</strong>
+                @if (variacion is decimal v)
+                {
+                    <span class="dash-kpi-trend @(v >= 0 ? "up" : "down")">
+                        <i class="bi @(v >= 0 ? "bi-arrow-up-right" : "bi-arrow-down-right")" aria-hidden="true"></i>
+                        @Math.Abs(v).ToString("N1")% vs. mes anterior
+                    </span>
+                }
+                else
+                {
+                    <span class="dash-kpi-foot">Sin datos del mes anterior</span>
+                }
+            </div>
+            <div class="dash-kpi">
+                <div class="dash-kpi-icon"><i class="bi bi-car-front" aria-hidden="true"></i></div>
+                <span class="dash-kpi-label">Vehículos disponibles</span>
+                <strong class="dash-kpi-value">@Resumen.VehiculosDisponibles</strong>
+                <span class="dash-kpi-foot">Inventario: RD$ @Resumen.ValorInventario.ToString("N0")</span>
+            </div>
+            <div class="dash-kpi">
+                <div class="dash-kpi-icon"><i class="bi bi-receipt" aria-hidden="true"></i></div>
+                <span class="dash-kpi-label">Ventas este mes</span>
+                <strong class="dash-kpi-value">@mes.CantidadVentas</strong>
+                <span class="dash-kpi-foot">@mes.VentasVehiculos vehículos · @mes.VentasRepuestos repuestos</span>
+            </div>
+            <div class="dash-kpi">
+                <div class="dash-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+                <span class="dash-kpi-label">Clientes activos</span>
+                <strong class="dash-kpi-value">@Resumen.ClientesActivos</strong>
+                <span class="dash-kpi-foot">@Resumen.VehiculosVendidos vehículos vendidos en total</span>
+            </div>
+        </section>
+
+        <section class="dash-grid">
+            <div class="dash-card dash-span-2">
+                <div class="dash-card-head"><h2>Ingresos últimos 6 meses</h2></div>
+                <BarChart @ref="graficoIngresos" ContainerStyle="@AltoGrafico(280)" role="img" aria-label="Ingresos mensuales por vehículos y repuestos" />
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-head"><h2>Inventario por estado</h2></div>
+                @if (Resumen.InventarioPorEstado.Count == 0)
+                {
+                    <p class="dash-empty">No hay vehículos registrados.</p>
+                }
+                else
+                {
+                    <DoughnutChart @ref="graficoInventario" ContainerStyle="@AltoGrafico(220)" role="img" aria-label="Vehículos por estado" />
+                }
+                <hr />
+                <div class="dash-mini-stats">
+                    <div><span>Garantías vigentes</span><strong>@Resumen.GarantiasVigentes</strong></div>
+                    <div><span>Seguros vigentes</span><strong>@Resumen.SegurosVigentes</strong></div>
+                </div>
+            </div>
+
+            <div class="dash-card dash-span-2">
+                <div class="dash-card-head">
+                    <h2>Ventas recientes</h2>
+                    <a href="/VentasVehiculos/Index" class="dash-link">Ver todas <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                @if (Resumen.VentasRecientes.Count == 0)
+                {
+                    <p class="dash-empty">Todavía no hay ventas registradas.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 dash-table">
+                            <thead><tr><th>Factura</th><th>Tipo</th><th>Cliente</th><th>Fecha</th><th class="text-end">Total</th></tr></thead>
+                            <tbody>
+                                @foreach (var venta in Resumen.VentasRecientes)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@venta.Factura</td>
+                                        <td><span class="dash-badge @(venta.Tipo == "Vehículo" ? "veh" : "rep")">@venta.Tipo</span></td>
+                                        <td>@venta.Cliente</td>
+                                        <td>@venta.Fecha.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-end fw-semibold">RD$ @venta.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-head"><h2>Marcas en inventario</h2></div>
+                @if (Resumen.TopMarcas.Count == 0)
+                {
+                    <p class="dash-empty">Sin vehículos disponibles.</p>
+                }
+                else
+                {
+                    <BarChart @ref="graficoMarcas" ContainerStyle="@AltoGrafico(220)" role="img" aria-label="Unidades disponibles por marca" />
+                }
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h2>Repuestos con poca existencia</h2>
+                    <a href="/Repuestos/Index" class="dash-link">Ver <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                @if (Resumen.RepuestosBajos.Count == 0)
+                {
+                    <p class="dash-empty"><i class="bi bi-check-circle text-success" aria-hidden="true"></i> Todo el inventario está en buen nivel.</p>
+                }
+                else
+                {
+                    <ul class="dash-list">
+                        @foreach (var rep in Resumen.RepuestosBajos)
+                        {
+                            <li>
+                                <div><strong>@rep.Nombre</strong><span>@rep.Marca</span></div>
+                                <span class="dash-badge @(rep.Existencia == 0 ? "danger" : "warn")">@(rep.Existencia == 0 ? "Agotado" : $"{rep.Existencia} uds.")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-head"><h2>Vencen en 30 días</h2></div>
+                @if (Resumen.Vencimientos.Count == 0)
+                {
+                    <p class="dash-empty">No hay garantías ni seguros por vencer.</p>
+                }
+                else
+                {
+                    <ul class="dash-list">
+                        @foreach (var item in Resumen.Vencimientos)
+                        {
+                            var dias = item.FechaFin.DayNumber - DateOnly.FromDateTime(DateTime.Today).DayNumber;
+                            <li>
+                                <div><strong>@item.Tipo</strong><span>@item.Descripcion</span></div>
+                                <span class="dash-badge @(dias <= 7 ? "danger" : "warn")">@(dias == 0 ? "Hoy" : $"{dias} días")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-head"><h2>Repuestos</h2></div>
+                <div class="dash-mini-stats vertical">
+                    <div><span>Ingresos por repuestos (mes)</span><strong>RD$ @mes.Repuestos.ToString("N0")</strong></div>
+                    <div><span>Compras a proveedores (mes)</span><strong>RD$ @Resumen.ComprasRepuestosMes.ToString("N0")</strong></div>
+                    <div><span>Repuestos activos</span><strong>@Resumen.RepuestosActivos</strong></div>
+                </div>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo Cultura = new("es-DO");
+    private const string Naranja = "rgb(214, 106, 32)";
+    private const string Negro = "rgb(43, 43, 43)";
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private DashboardResumen? Resumen { get; set; }
+    private bool Cargando { get; set; }
+    private bool Error { get; set; }
+    private bool SinAcceso { get; set; }
+    private bool GraficosPendientes { get; set; }
+    private List<ModuloSistema> ModulosPermitidos { get; set; } = new();
+
+    private BarChart? graficoIngresos;
+    private DoughnutChart? graficoInventario;
+    private BarChart? graficoMarcas;
+
+    // Gráficos ya inicializados: al pulsar "Actualizar" solo se reemplazan los datos.
+    private readonly HashSet<object> iniciados = new(ReferenceEqualityComparer.Instance);
+
+    // El alto va en el contenedor propio del gráfico; así el lienzo nunca se sale encima del texto de abajo.
+    private static string AltoGrafico(int px) => $"position: relative; width: 100%; height: {px}px;";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var usuario = AuthState is null ? null : (await AuthState).User;
+        if (usuario is null || !await Permisos.TieneAcceso(usuario, ModulosSistema.Dashboard))
+        {
+            SinAcceso = true;
+            if (usuario is not null)
+            {
+                foreach (var modulo in ModulosSistema.Todos.Where(m => m.Clave != ModulosSistema.Dashboard))
+                {
+                    if (await Permisos.TieneAcceso(usuario, modulo.Clave))
+                        ModulosPermitidos.Add(modulo);
+                }
+            }
+            return;
+        }
+
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        Cargando = true;
+        try
+        {
+            Resumen = await DashboardService.ObtenerResumen();
+            Error = false;
+            GraficosPendientes = true;
+        }
+        catch
+        {
+            Error = true;
+        }
+        finally
+        {
+            Cargando = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!GraficosPendientes || Resumen is null)
+            return;
+
+        GraficosPendientes = false;
+        if (graficoIngresos is not null)
+            await Dibujar(graficoIngresos, DatosIngresos(), OpcionesIngresos());
+        if (graficoInventario is not null && Resumen.InventarioPorEstado.Count > 0)
+            await Dibujar(graficoInventario, DatosInventario(), OpcionesInventario());
+        if (graficoMarcas is not null && Resumen.TopMarcas.Count > 0)
+            await Dibujar(graficoMarcas, DatosMarcas(), OpcionesMarcas());
+    }
+
+    private Task Dibujar(BarChart g, ChartData d, IChartOptions o) => iniciados.Add(g) ? g.InitializeAsync(d, o) : g.UpdateAsync(d, o);
+    private Task Dibujar(DoughnutChart g, ChartData d, IChartOptions o) => iniciados.Add(g) ? g.InitializeAsync(d, o) : g.UpdateAsync(d, o);
+
+    private ChartData DatosIngresos()
+    {
+        var serie = Resumen!.VentasPorMes.TakeLast(6).ToList();
+        return new ChartData
+        {
+            Labels = serie.Select(m => m.Mes).ToList(),
+            Datasets = new List<IChartDataset>
+            {
+                new BarChartDataset
+                {
+                    Label = "Vehículos",
+                    Data = serie.Select(m => (double?)m.Vehiculos).ToList(),
+                    BackgroundColor = new List<string> { Naranja },
+                    BorderRadius = new List<double> { 6 },
+                    MaxBarThickness = 46,
+                },
+                new BarChartDataset
+                {
+                    Label = "Repuestos",
+                    Data = serie.Select(m => (double?)m.Repuestos).ToList(),
+                    BackgroundColor = new List<string> { Negro },
+                    BorderRadius = new List<double> { 6 },
+                    MaxBarThickness = 46,
+                },
+            },
+        };
+    }
+
+    private static BarChartOptions OpcionesIngresos()
+    {
+        var o = new BarChartOptions { Responsive = true, MaintainAspectRatio = false };
+        o.Interaction.Mode = InteractionMode.Index;
+        o.Interaction.Intersect = false;
+        o.Scales.X!.Stacked = true;
+        o.Scales.X.Grid = new ChartAxesGrid { Display = false };
+        o.Scales.Y!.Stacked = true;
+        o.Scales.Y.BeginAtZero = true;
+        o.Scales.Y.Grid = new ChartAxesGrid { Color = "rgba(0, 0, 0, 0.06)" };
+        o.Scales.Y.Ticks = new ChartAxesTicks { Callback = new ChartFunction("dleonEjeMoneda"), MaxTicksLimit = 5 };
+        o.Plugins.Legend.Position = "bottom";
+        o.Plugins.Tooltip = new ChartPluginsTooltip { Callbacks = new ChartPluginsTooltipCallbacks { Label = new ChartFunction("dleonTooltipMoneda") } };
+        return o;
+    }
+
+    private ChartData DatosInventario() => new()
+    {
+        Labels = Resumen!.InventarioPorEstado.Select(e => e.Nombre).ToList(),
+        Datasets = new List<IChartDataset>
+        {
+            new DoughnutChartDataset
+            {
+                Label = "Vehículos",
+                Data = Resumen.InventarioPorEstado.Select(e => (double?)e.Cantidad).ToList(),
+                BackgroundColor = Resumen.InventarioPorEstado.Select(e => ColorEstado(e.Nombre)).ToList(),
+                BorderWidth = new List<double> { 2 },
+                BorderColor = new List<string> { "#fff" },
+            },
+        },
+    };
+
+    private static DoughnutChartOptions OpcionesInventario()
+    {
+        var o = new DoughnutChartOptions { Responsive = true, MaintainAspectRatio = false };
+        o.Cutout = "65%";
+        o.Plugins.Legend.Position = "bottom";
+        o.Plugins.Tooltip = new ChartPluginsTooltip { Callbacks = new ChartPluginsTooltipCallbacks { Label = new ChartFunction("dleonTooltipUnidades") } };
+        return o;
+    }
+
+    private ChartData DatosMarcas() => new()
+    {
+        Labels = Resumen!.TopMarcas.Select(m => m.Nombre).ToList(),
+        Datasets = new List<IChartDataset>
+        {
+            new BarChartDataset
+            {
+                Label = "Unidades disponibles",
+                Data = Resumen.TopMarcas.Select(m => (double?)m.Cantidad).ToList(),
+                BackgroundColor = new List<string> { Naranja },
+                BorderRadius = new List<double> { 6 },
+                MaxBarThickness = 24,
+            },
+        },
+    };
+
+    private static BarChartOptions OpcionesMarcas()
+    {
+        var o = new BarChartOptions { Responsive = true, MaintainAspectRatio = false, IndexAxis = "y" };
+        o.Plugins.Legend.Display = false;
+        o.Plugins.Tooltip = new ChartPluginsTooltip { Callbacks = new ChartPluginsTooltipCallbacks { Label = new ChartFunction("dleonTooltipUnidades") } };
+        o.Scales.X!.BeginAtZero = true;
+        o.Scales.X.Ticks = new ChartAxesTicks { Precision = 0 };
+        o.Scales.X.Grid = new ChartAxesGrid { Color = "rgba(0, 0, 0, 0.06)" };
+        o.Scales.Y!.Grid = new ChartAxesGrid { Display = false };
+        return o;
+    }
+
+    private static string ColorEstado(string estado) => estado switch
+    {
+        "Disponible" => "rgb(25, 135, 84)",
+        "Vendido" => Naranja,
+        "Inactivo" => "rgb(173, 181, 189)",
+        _ => "rgb(13, 110, 253)"
+    };
+}

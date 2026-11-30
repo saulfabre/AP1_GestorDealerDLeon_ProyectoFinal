@@ -1,5 +1,6 @@
 @page "/Vehiculos/Catalogo"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Catalogo)]
 
-<PageTitle>Catalogo</PageTitle>
+<PageTitle>Catálogo</PageTitle>
 
 <CatalogoVehiculos />

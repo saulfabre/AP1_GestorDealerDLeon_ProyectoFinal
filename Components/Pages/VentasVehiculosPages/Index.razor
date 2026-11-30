@@ -1,4 +1,5 @@
 @page "/VentasVehiculos/Index"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.VentasVehiculos)]
 @rendermode InteractiveServer
 
 @inject VentasVehiculosServices VentaService
@@ -42,8 +43,24 @@
                     <TemplateColumn Title="Cliente" Sortable="true" Class="px-2 py-2">
                         @context.Cliente?.Nombre
                     </TemplateColumn>
-                    <TemplateColumn Title="Vehículos" Sortable="true"Class="px-2 py-2">
-                        @context.Detalles.Sum(detalle => detalle.Cantidad)
+                    <TemplateColumn Title="Vehículos" Class="px-2 py-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="venta-fotos">
+                                @foreach (var detalle in context.Detalles.Take(3))
+                                {
+                                    var foto = FotosVehiculo.Principal(detalle.Vehiculo?.Foto);
+                                    @if (string.IsNullOrWhiteSpace(foto))
+                                    {
+                                        <span class="venta-foto venta-foto-vacia" title="Sin foto"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+                                    }
+                                    else
+                                    {
+                                        <img class="venta-foto" src="@foto" alt="@detalle.Vehiculo?.Modelo?.Marca @detalle.Vehiculo?.Modelo?.Nombre" title="@detalle.Vehiculo?.Modelo?.Marca @detalle.Vehiculo?.Modelo?.Nombre" />
+                                    }
+                                }
+                            </div>
+                            <span>@context.Detalles.Sum(detalle => detalle.Cantidad)</span>
+                        </div>
                     </TemplateColumn>
                     <TemplateColumn Title="Total" Sortable="true" Class="px-2 py-2">
                         RD$ @context.Total.ToString("N2")
@@ -81,9 +98,36 @@
                     <hr />
                     @foreach (var detalle in venta.Detalles)
                     {
-                        <div class="d-flex justify-content-between border-bottom py-2">
-                            <span>@detalle.Vehiculo?.Modelo?.Marca @detalle.Vehiculo?.Modelo?.Nombre @detalle.Vehiculo?.Ano — @detalle.Vehiculo?.Matricula · @detalle.Cantidad unidades</span>
-                            <strong>RD$ @((detalle.Cantidad * detalle.Precio).ToString("N2"))</strong>
+                        var fotos = FotosVehiculo.Obtener(detalle.Vehiculo?.Foto);
+                        <div class="d-flex align-items-start gap-3 border-bottom py-3">
+                            @if (fotos.Count > 0)
+                            {
+                                <img src="@fotos[0]" alt="@detalle.Vehiculo?.Modelo?.Marca @detalle.Vehiculo?.Modelo?.Nombre" class="rounded border flex-shrink-0" style="width: 140px; height: 105px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="rounded border bg-light d-flex align-items-center justify-content-center flex-shrink-0 text-secondary" style="width: 140px; height: 105px;">
+                                    <i class="bi bi-car-front fs-2" aria-hidden="true"></i>
+                                </div>
+                            }
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                    <strong>@detalle.Vehiculo?.Modelo?.Marca @detalle.Vehiculo?.Modelo?.Nombre @detalle.Vehiculo?.Ano</strong>
+                                    <strong class="text-nowrap">RD$ @((detalle.Cantidad * detalle.Precio).ToString("N2"))</strong>
+                                </div>
+                                <div class="text-secondary small">Matrícula @detalle.Vehiculo?.Matricula · @detalle.Cantidad @(detalle.Cantidad == 1 ? "unidad" : "unidades") · RD$ @detalle.Precio.ToString("N2") c/u</div>
+                                @if (fotos.Count > 1)
+                                {
+                                    <div class="d-flex flex-wrap gap-2 mt-2" aria-label="Más fotos del vehículo">
+                                        @for (var i = 1; i < fotos.Count; i++)
+                                        {
+                                            <a href="@fotos[i]" target="_blank" rel="noopener" title="Abrir foto @(i + 1)">
+                                                <img src="@fotos[i]" alt="Foto @(i + 1)" class="rounded border" style="width: 64px; height: 48px; object-fit: cover;" />
+                                            </a>
+                                        }
+                                    </div>
+                                }
+                            </div>
                         </div>
                     }
                     <div class="text-end mt-3"><strong>Total: RD$ @venta.Total.ToString("N2")</strong></div>

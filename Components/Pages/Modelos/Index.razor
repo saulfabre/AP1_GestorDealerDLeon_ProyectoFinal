@@ -1,8 +1,10 @@
 @page "/Modelos/Index"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Modelos)]
 
 
 @implements IDisposable
 @inject ModelosServices ModeloService
+@inject ToastService ToastService
 @inject InventarioActualizadoNotifier InventarioNotifier
 
 <PageTitle>Modelos</PageTitle>
@@ -82,9 +84,9 @@
                                             @foreach (var vehiculo in context.Vehiculos)
                                             {
                                                 <div class="d-flex align-items-center gap-3 border-bottom py-2">
-                                                    @if (!string.IsNullOrWhiteSpace(vehiculo.Foto))
+                                                    @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(vehiculo.Foto)))
                                                     {
-                                                        <img src="@vehiculo.Foto" alt="@context.Marca @context.Nombre" class="rounded" style="width: 64px; height: 48px; object-fit: cover;" />
+                                                        <img src="@FotosVehiculo.Principal(vehiculo.Foto)" alt="@context.Marca @context.Nombre" class="rounded" style="width: 64px; height: 48px; object-fit: cover;" />
                                                     }
                                                     else
                                                     {
@@ -216,7 +218,10 @@
             return;
         }
 
-        await ModeloService.Guardar(ModeloNuevo);
+        if (!await ToastService.EjecutarAsync(() => ModeloService.Guardar(ModeloNuevo),
+                $"Modelo {ModeloNuevo.Marca} {ModeloNuevo.Nombre} creado.", "No se pudo crear el modelo."))
+            return;
+
         MostrarModalCrear = false;
         await CargarModelos();
     }

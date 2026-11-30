@@ -1,0 +1,129 @@
+@page "/Roles/Index"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = RolesSistema.Administrador)]
+@inject PermisosServices Permisos
+@inject UsuariosServices UsuarioService
+@inject ToastService ToastService
+
+<PageTitle>Roles y permisos</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="mb-0">Roles y permisos</h5>
+            <a href="/Usuarios/Create" class="btn btn-primary"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Asignar rol a un nuevo usuario</span></a>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">
+                El sistema solo maneja dos roles: <strong>Administrador</strong> y <strong>Empleado</strong>.
+                El administrador entra a todo; aquí decides a qué módulos puede entrar un empleado.
+            </p>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="rol-card">
+                        <div class="rol-icon admin"><i class="bi bi-person-gear" aria-hidden="true"></i></div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Administrador</h6>
+                            <small class="text-muted">Acceso total, incluye usuarios y roles</small>
+                        </div>
+                        <span class="badge rounded-pill text-bg-dark">@ContarUsuarios(RolesSistema.Administrador) usuarios</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="rol-card">
+                        <div class="rol-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Empleado</h6>
+                            <small class="text-muted">@Seleccionados.Count de @ModulosSistema.Todos.Count módulos permitidos</small>
+                        </div>
+                        <span class="badge rounded-pill rol-badge">@ContarUsuarios(RolesSistema.Empleado) usuarios</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h6 class="mb-0">Módulos del empleado</h6>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="MarcarTodos"><i class="bi bi-check2-all" aria-hidden="true"></i><span>Marcar todos</span></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Seleccionados.Clear()"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Quitar todos</span></button>
+                </div>
+            </div>
+
+            @foreach (var grupo in ModulosSistema.Todos.GroupBy(m => m.Grupo))
+            {
+                <p class="modulo-grupo">@grupo.Key</p>
+                <div class="modulos-grid mb-3">
+                    @foreach (var modulo in grupo)
+                    {
+                        var activo = Seleccionados.Contains(modulo.Clave);
+                        <label class="modulo-item @(activo ? "activo" : "")">
+                            <input type="checkbox" class="form-check-input" checked="@activo" @onchange="e => Cambiar(modulo.Clave, (bool)e.Value!)" />
+                            <i class="bi @modulo.Icono" aria-hidden="true"></i>
+                            <span>@modulo.Nombre</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted">Los cambios se aplican al momento para todos los empleados.</small>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary" @onclick="Cargar" disabled="@Guardando"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Deshacer</span></button>
+                <button type="button" class="btn btn-primary" @onclick="Guardar" disabled="@Guardando"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar permisos</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private HashSet<string> Seleccionados { get; set; } = new();
+    private List<UsuarioAdministrar> Usuarios { get; set; } = new();
+    private bool Guardando { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Usuarios = await UsuarioService.GetList();
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        Seleccionados = new HashSet<string>(await Permisos.ObtenerModulos(RolesSistema.Empleado));
+    }
+
+    private int ContarUsuarios(string rol) =>
+        Usuarios.Count(u => u.Rol.Split(", ").Contains(rol));
+
+    private void Cambiar(string modulo, bool activo)
+    {
+        if (activo) Seleccionados.Add(modulo);
+        else Seleccionados.Remove(modulo);
+    }
+
+    private void MarcarTodos()
+    {
+        Seleccionados = ModulosSistema.Todos.Select(m => m.Clave).ToHashSet();
+    }
+
+    private async Task Guardar()
+    {
+        Guardando = true;
+        try
+        {
+            if (await Permisos.Guardar(RolesSistema.Empleado, Seleccionados))
+                ToastService.ShowSuccess("Permisos del empleado guardados.");
+            else
+                ToastService.ShowError("No se encontró el rol Empleado.");
+        }
+        catch
+        {
+            ToastService.ShowError("No se pudieron guardar los permisos.");
+        }
+        finally
+        {
+            Guardando = false;
+        }
+    }
+}

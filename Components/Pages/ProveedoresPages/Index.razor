@@ -1,4 +1,5 @@
 @page "/Proveedores/Index"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Proveedores)]
 
 
 @inject ProveedoresServices ProveedorService

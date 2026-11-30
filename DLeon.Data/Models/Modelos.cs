@@ -8,11 +8,11 @@ public class Modelos
     public int ModeloId { get; set; }
 
     [Required(ErrorMessage = "La marca es obligatoria.")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "Máximo 50 caracteres.")]
     public string Marca { get; set; } = "";
 
     [Required(ErrorMessage = "El nombre del modelo es obligatorio.")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "Máximo 50 caracteres.")]
     public string Nombre { get; set; } = "";
 
     public bool Activo { get; set; } = true;

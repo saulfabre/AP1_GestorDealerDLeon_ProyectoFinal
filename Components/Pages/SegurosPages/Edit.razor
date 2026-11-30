@@ -1,9 +1,11 @@
 @page "/Seguros/Edit/{SeguroId:int}"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Seguros)]
 @rendermode InteractiveServer
 
 @inject SegurosServices SeguroService
 @inject VentasVehiculosServices VentaService
 @inject NavigationManager Navigation
+@inject ToastService ToastService
 
 <PageTitle>Editar Seguro</PageTitle>
 
@@ -35,9 +37,9 @@
                                     @foreach (var venta in Ventas)
                                     {
                                         <button type="button" class="dropdown-item d-flex align-items-center gap-2" @onclick="@(() => SeleccionarVenta(venta))">
-                                            @if (!string.IsNullOrWhiteSpace(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto))
+                                            @if (!string.IsNullOrWhiteSpace(FotosVehiculo.Principal(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)))
                                             {
-                                                <img src="@venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto" alt="" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" />
+                                                <img src="@FotosVehiculo.Principal(venta.Detalles?.FirstOrDefault()?.Vehiculo?.Foto)" alt="" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" />
                                             }
                                             <span>
                                                 <span class="d-block fw-semibold">@venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Marca @venta.Detalles?.FirstOrDefault()?.Vehiculo?.Modelo?.Nombre</span>
@@ -73,17 +75,17 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Monto</strong></label>
-                            <InputNumber class="form-control" @bind-Value="Seguro.Monto" placeholder="Ej: 1500" />
+                            <InputNumber ParsingErrorMessage="Ingrese un número válido." class="form-control" @bind-Value="Seguro.Monto" placeholder="Ej: 1500" />
                             <ValidationMessage For="@(() => Seguro.Monto)" />
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Fecha de inicio</strong></label>
-                            <InputDate class="form-control" @bind-Value="Seguro.FechaInicio" />
+                            <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Seguro.FechaInicio" />
                             <ValidationMessage For="@(() => Seguro.FechaInicio)" />
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Fecha de vencimiento</strong></label>
-                            <InputDate class="form-control" @bind-Value="Seguro.FechaFin" />
+                            <InputDate ParsingErrorMessage="Ingrese una fecha válida." class="form-control" @bind-Value="Seguro.FechaFin" />
                             <ValidationMessage For="@(() => Seguro.FechaFin)" />
                         </div>
                     </div>
@@ -153,14 +155,16 @@ else
             Seguro.Estado = Seguro.FechaFin < DateOnly.FromDateTime(DateTime.Today) ? "Vencido" : "Vigente";
         }
 
-        var resultado = await SeguroService.Guardar(Seguro);
-        if (resultado.IsSuccess) Navigation.NavigateTo("/Seguros/Index");
+        if (await ToastService.EjecutarAsync(() => SeguroService.Guardar(Seguro),
+                $"Seguro con póliza {Seguro.NumeroPoliza} actualizado.", "No se pudo actualizar el seguro."))
+            Navigation.NavigateTo("/Seguros/Index");
     }
 
     private async Task Eliminar()
     {
         if (Seguro == null) return;
-        var resultado = await SeguroService.Eliminar(Seguro.SeguroId);
-        if (resultado.IsSuccess) Navigation.NavigateTo("/Seguros/Index");
+        if (await ToastService.EjecutarAsync(() => SeguroService.Eliminar(Seguro.SeguroId),
+                $"Seguro con póliza {Seguro.NumeroPoliza} eliminado.", "No se pudo eliminar el seguro."))
+            Navigation.NavigateTo("/Seguros/Index");
     }
 }
