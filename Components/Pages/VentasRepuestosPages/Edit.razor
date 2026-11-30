@@ -8,7 +8,7 @@
 @inject ClientesServices ClienteService
 @inject RepuestosServices RepuestoService
 @inject NavigationManager Navigation
-@inject BlazorBootstrap.ToastService ToastService
+@inject ToastService toastService
 
 <PageTitle>Editar venta</PageTitle>
 
@@ -17,7 +17,6 @@
     <EditForm Model="Venta" OnValidSubmit="Modificar" FormName="EditarVentaRepuestos">
 
         <DataAnnotationsValidator />
-        <ToastValidation />
 
         @*Encabezado de la edición de ventas de repuestos*@
         <div class="container">
@@ -280,12 +279,12 @@ else
 
         if (repuesto == null)
         {
-            ToastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
+            toastService.ShowWarning("Seleccione un repuesto.", "Revisa los datos");
             return;
         }
         if (NuevaCantidad < 1 || NuevoPrecio <= 0)
         {
-            ToastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
+            toastService.ShowWarning("Indique una cantidad y un precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -316,12 +315,12 @@ else
 
         if (Clientes.FirstOrDefault(cliente => cliente.ClienteId == Venta.ClienteId && cliente.Activo) == null)
         {
-            ToastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
+            toastService.ShowWarning("Seleccione un cliente activo.", "Revisa los datos");
             return;
         }
         if (Venta.Detalles.Count == 0 || Venta.Detalles.Any(d => d.Cantidad < 1 || d.Precio <= 0))
         {
-            ToastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
+            toastService.ShowWarning("Agregue repuestos con cantidad y precio válidos.", "Revisa los datos");
             return;
         }
 
@@ -330,7 +329,7 @@ else
             var repuesto = Repuestos.FirstOrDefault(r => r.RepuestoId == detalle.RepuestoId);
             if (repuesto == null || !repuesto.Activo)
             {
-                ToastService.ShowWarning("Quite los repuestos inactivos de la venta.", "Revisa los datos");
+                toastService.ShowWarning("Quite los repuestos inactivos de la venta.", "Revisa los datos");
                 return;
             }
         }

@@ -131,6 +131,7 @@
 
     private bool EsUsuarioActual => usuario != null && usuario.Cuenta.Id == usuarioActualId;
 
+    // Carga el usuario solicitado al abrir o cambiar la ruta.
     protected override async Task OnParametersSetAsync()
     {
         if (AuthState != null)
@@ -140,6 +141,7 @@
         cargando = false;
     }
 
+    // Actualiza el rol asignado al usuario.
     private async Task GuardarRol()
     {
         if (EsUsuarioActual)
@@ -150,6 +152,7 @@
         await ActualizarUsuario();
     }
 
+    // Activa o desactiva la cuenta.
     private async Task CambiarEstado()
     {
         if (usuario == null || EsUsuarioActual)
@@ -161,6 +164,7 @@
         await ActualizarUsuario();
     }
 
+    // Cambia la contraseña de la cuenta.
     private async Task RestablecerContrasena()
     {
         var resultado = await UsuarioService.RestablecerContrasena(UsuarioId, contrasena.Nueva);
@@ -177,6 +181,7 @@
             ToastService.ShowSuccess(exito);
     }
 
+    // Actualiza los datos que aparecen en el formulario.
     private async Task ActualizarUsuario()
     {
         usuario = await UsuarioService.Buscar(UsuarioId);

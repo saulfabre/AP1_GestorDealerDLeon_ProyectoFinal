@@ -11,14 +11,6 @@
 <EditForm Model="Proveedor" OnValidSubmit="Guardar">
 
     <DataAnnotationsValidator />
-        <ToastValidation />
-
-    @if (!string.IsNullOrWhiteSpace(Mensaje))
-    {
-        <div class="container mt-3">
-            <div class="alert alert-danger mb-0" role="alert">@Mensaje</div>
-        </div>
-    }
 
     @*Encabezado de la creación de proveedores*@
     <div class="container">
@@ -94,8 +86,6 @@
 @code
 {
     public Proveedores Proveedor { get; set; } = new();
-    private string Mensaje { get; set; } = "";
-
     private async Task Guardar()
     {
         Mensaje = "";

@@ -8,11 +8,13 @@
 
 <div class="container">
     <div class="card shadow-lg">
+        @*Encabezado de la consulta de usuarios*@
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Consulta de Usuarios</h5>
             <a href="/Usuarios/Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Crear Usuario</a>
         </div>
         <div class="card-body">
+            @*Tabla para consultar los usuarios registrados*@
             <div class="quickgrid-wrap">
                 <QuickGrid Items="@usuarios.AsQueryable()" Class="table table-sm table-hover mt-3 align-middle">
                     <TemplateColumn Title="Correo electr&oacute;nico" Class="px-2 py-2">
@@ -29,6 +31,7 @@
                             <span class="badge bg-danger">Inactivo</span>
                         }
                     </TemplateColumn>
+                    @*Opciones para editar cada usuario*@
                     <TemplateColumn Title="Opciones" Class="px-3 py-2 text-nowrap">
                         <a href="@($"/Usuarios/Edit/{context.Cuenta.Id}")" class="btn btn-outline-warning" style="border-radius: .65rem;" title="Editar usuario" aria-label="Editar usuario"><i class="bi bi-pencil-square"></i></a>
                     </TemplateColumn>
@@ -43,8 +46,10 @@
 </div>
 
 @code {
+    // Lista de usuarios que se muestra en la tabla.
     private List<UsuarioAdministrar> usuarios = [];
 
+    // Carga los usuarios al abrir la página.
     protected override async Task OnInitializedAsync()
     {
         usuarios = await UsuarioService.GetList();

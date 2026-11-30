@@ -10,6 +10,7 @@
 <div class="container">
     <EditForm Model="nuevoUsuario" OnValidSubmit="CrearUsuario" FormName="crearUsuario">
         <DataAnnotationsValidator />
+        @*Formulario para crear un usuario y asignarle un rol*@
         <div class="card shadow-lg">
             <div class="card-header">
                 <h5 class="mb-0">Crear Usuario</h5>
@@ -61,6 +62,7 @@
                     </div>
                 </div>
             </div>
+            @*Acciones del formulario*@
             <div class="card-footer d-flex justify-content-start gap-2">
                 <button type="submit" class="btn btn-primary" disabled="@guardando"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Crear Usuario</span></button>
                 <a href="/Usuarios/Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Volver</span></a>
@@ -70,10 +72,12 @@
 </div>
 
 @code {
+    // Datos necesarios para crear la cuenta.
     private UsuarioNuevo nuevoUsuario = new();
     private List<string> errores = new();
     private bool guardando;
 
+    // Crea la cuenta y muestra el resultado de la operación.
     private async Task CrearUsuario()
     {
         guardando = true;
@@ -100,6 +104,7 @@
         }
     }
 
+    // Modelo del formulario con sus validaciones.
     private class UsuarioNuevo
     {
         [Required(ErrorMessage = "El correo electrónico es obligatorio.")]

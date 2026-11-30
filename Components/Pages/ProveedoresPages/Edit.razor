@@ -5,6 +5,7 @@
 @inject NavigationManager Navigation
 @inject ToastService ToastService
 @inject ProveedoresServices ProveedorService
+@inject ToastService toastService
 
 <PageTitle>Editar Proveedor</PageTitle>
 
@@ -13,7 +14,6 @@
     <EditForm Model="Proveedor" OnValidSubmit="Editar">
 
         <DataAnnotationsValidator />
-        <ToastValidation />
 
         @*Encabezado de la edición de proveedores*@
         <div class="container">

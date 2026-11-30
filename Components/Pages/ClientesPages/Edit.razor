@@ -6,6 +6,7 @@
 @inject NavigationManager Navigation
 @inject ToastService ToastService
 @inject ClientesServices ClienteService
+@inject ToastService toastService
 
 <PageTitle>Editar Cliente</PageTitle>
 
@@ -14,7 +15,6 @@
     <EditForm Model="Cliente" OnValidSubmit="Editar">
 
         <DataAnnotationsValidator />
-        <ToastValidation />
 
         @*Encabezado de la edición de clientes*@
         <div class="container">
