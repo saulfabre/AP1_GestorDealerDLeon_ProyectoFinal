@@ -1,0 +1,57 @@
+@*
+    Cierre de sesión del sistema:
+    - Formulario POST con token antiforgery que usan el botón del menú y el cierre por inactividad.
+    - Modal para confirmar antes de salir.
+    - Aviso de inactividad con cuenta regresiva (lo controla wwwroot/js/sesion-inactividad.js).
+*@
+<AuthorizeView>
+    <Authorized>
+        <form id="form-cerrar-sesion" method="post" action="/Account/Logout"
+              data-minutos-inactividad="@MinutosInactividad" data-segundos-aviso="@SegundosAviso" hidden>
+            <AntiforgeryToken />
+            <input type="hidden" name="motivo" value="salida" />
+        </form>
+
+        <div class="modal fade" id="modalCerrarSesion" tabindex="-1" aria-labelledby="modalCerrarSesionTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content sesion-modal">
+                    <div class="modal-body text-center p-4">
+                        <div class="sesion-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></div>
+                        <h2 class="h5 fw-bold mb-1" id="modalCerrarSesionTitulo">¿Cerrar sesión?</h2>
+                        <p class="text-muted small mb-4">Tendrás que volver a iniciar sesión para entrar al sistema.</p>
+                        <div class="d-grid gap-2">
+                            <button type="submit" form="form-cerrar-sesion" class="btn btn-dark">Cerrar sesión</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalInactividad" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false"
+             aria-labelledby="modalInactividadTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content sesion-modal">
+                    <div class="modal-body text-center p-4">
+                        <div class="sesion-modal-icono aviso"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+                        <h2 class="h5 fw-bold mb-1" id="modalInactividadTitulo">¿Sigues ahí?</h2>
+                        <p class="text-muted small mb-2">Por seguridad, tu sesión se cerrará por inactividad en</p>
+                        <p class="sesion-cuenta" aria-live="polite"><span id="sesion-cuenta-regresiva">1:00</span></p>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-dark" id="btn-seguir-conectado">Seguir conectado</button>
+                            <button type="submit" form="form-cerrar-sesion" class="btn btn-outline-secondary">Cerrar sesión ahora</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    /// <summary>Minutos sin actividad antes de cerrar la sesión.</summary>
+    public const int MinutosInactividad = 30;
+
+    /// <summary>Segundos antes del cierre en que aparece el aviso.</summary>
+    public const int SegundosAviso = 60;
+}
