@@ -17,6 +17,7 @@
         @if (!SinAcceso)
         {
             <div class="dash-hero-actions">
+                <a class="dash-pill dash-pill-ghost" href="/Mensajes"><i class="bi bi-chat-dots" aria-hidden="true"></i><span>Mensajes</span></a>
                 <a class="dash-pill dash-pill-light" href="/VentasVehiculos/Create"><i class="bi bi-receipt" aria-hidden="true"></i><span>Nueva venta</span></a>
                 <button type="button" class="dash-pill dash-pill-ghost" @onclick="Cargar" disabled="@Cargando" aria-label="Actualizar">
                     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Actualizar</span>

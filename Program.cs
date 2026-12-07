@@ -7,6 +7,10 @@ using DLeon.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.StaticFiles;
+using DLeon.Data.Models;
+using DLeon.Services.Chat;
+using SignalR.Messages;
+using SignalR.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +28,10 @@ builder.Services.AddScoped<VentasVehiculosServices>();
 builder.Services.AddScoped<GarantiasServices>();
 builder.Services.AddScoped<SegurosServices>();
 builder.Services.AddScoped<UsuariosServices>();
+builder.Services.AddScoped<PerfilImagenActualizador>();
 builder.Services.AddScoped<DashboardServices>();
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddSingleton<PresenceTracker>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<PermisosServices>();
 builder.Services.AddSingleton<IAuthorizationHandler, ModuloAuthorizationHandler>();
@@ -33,7 +40,7 @@ builder.Services.AddHostedService<DatabaseMigrationHostedService>();
 builder.Services.AddDbContextFactory<Contexto>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SqlConStr")));
 
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+builder.Services.AddIdentity<UsuarioAplicacion, IdentityRole>(options =>
     {
         options.User.RequireUniqueEmail = true;
         options.Lockout.AllowedForNewUsers = true;
@@ -85,6 +92,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets().AllowAnonymous();
 app.MapRazorPages();
+app.MapHub<MessagesHub>(MensajesSignalR.Ruta).RequireAuthorization();
 // El navegador lo llama mientras hay actividad para renovar la cookie de sesión.
 app.MapGet("/Account/MantenerSesion", () => Results.NoContent()).RequireAuthorization();
 app.MapRazorComponents<App>()

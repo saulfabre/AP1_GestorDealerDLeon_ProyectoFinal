@@ -170,6 +170,25 @@ body { color: #212529; }
 /* Usuario conectado y cierre de sesión */
 .usuario-panel { display: flex; align-items: center; gap: .7rem; margin: .5rem .75rem .75rem; padding: .65rem .7rem; border: 1px solid #e9ecef; border-radius: 12px; background: #fafbfc; }
 .usuario-avatar { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff2e8; color: #d96512; font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
+.usuario-avatar-imagen { object-fit: cover; }
+.perfil-foto-card { max-width: 760px; padding: .25rem 0 0; }
+.perfil-foto-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; color: #343a40; }
+.perfil-foto-heading > div { display: grid; gap: .15rem; }
+.perfil-foto-heading small { color: #6c757d; font-size: .82rem; }
+.perfil-foto-content { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: .9rem; }
+.perfil-foto-preview { display: grid; width: 88px; height: 88px; place-items: center; overflow: hidden; border-radius: 50%; background: #fff2e8; color: #d96512; font-size: 1.8rem; }
+.perfil-foto-preview img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-foto-uploader .bb-drag-and-drop-file-input,
+.perfil-foto-uploader .bb-drag-and-drop-file-input__content { min-height: 88px; height: 100%; }
+.perfil-foto-uploader .bb-drag-and-drop-file-input { border-width: 1px; border-radius: .6rem; background: #fff; }
+.perfil-foto-uploader .bb-drag-and-drop-file-input__content { padding: .5rem .75rem; }
+.perfil-foto-actions { display: flex; justify-content: flex-end; margin-top: .5rem; }
+@media (max-width: 575.98px) {
+    .perfil-foto-content { grid-template-columns: 72px minmax(0, 1fr); gap: .65rem; }
+    .perfil-foto-preview { width: 72px; height: 72px; }
+    .perfil-foto-uploader .bb-drag-and-drop-file-input,
+    .perfil-foto-uploader .bb-drag-and-drop-file-input__content { min-height: 88px; }
+}
 .usuario-datos { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.2; }
 .usuario-datos strong { overflow: hidden; color: #212529; font-size: .88rem; text-overflow: ellipsis; white-space: nowrap; }
 .usuario-rol { width: fit-content; margin-top: .2rem; padding: .05rem .45rem; border-radius: 999px; background: #e9ecef; color: #495057; font-size: .68rem; font-weight: 700; }

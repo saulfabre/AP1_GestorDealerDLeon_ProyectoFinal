@@ -83,7 +83,7 @@
                                         <span class="d-flex align-items-center gap-2">
                                             @if (!string.IsNullOrWhiteSpace(RepuestoSeleccionado.Imagen))
                                             {
-                                                <img src="@RepuestoSeleccionado.Imagen" alt="" class="rounded-circle"
+                                                <img src="@RepuestoSeleccionado.Imagen" alt="" class="rounded-2"
                                                      style="width: 32px; height: 32px; object-fit: cover;" />
                                             }
                                             <span>
@@ -106,7 +106,7 @@
                                                     @onclick="@(() => { NuevoRepuestoId = repuesto.RepuestoId; ListaRepuestosAbierta = false; })">
                                                 @if (!string.IsNullOrWhiteSpace(repuesto.Imagen))
                                                 {
-                                                    <img src="@repuesto.Imagen" alt="" class="rounded-circle"
+                                                    <img src="@repuesto.Imagen" alt="" class="rounded-2"
                                                          style="width: 36px; height: 36px; object-fit: cover;" />
                                                 }
                                                 <span>

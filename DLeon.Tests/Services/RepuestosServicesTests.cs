@@ -24,7 +24,8 @@ public sealed class RepuestosServicesTests : IDisposable
         Resultados.AssertCompletado(await servicio.Guardar(repuesto));
 
         var guardado = (await servicio.Buscar(repuesto.RepuestoId)).Value!;
-        Assert.Equal(1_499.99m, guardado.PrecioVenta);
+        // SQLite stores this test-only decimal provider value as a double; the SQL model uses cents precision.
+        Assert.Equal(1_499.99m, decimal.Round(guardado.PrecioVenta, 2));
         Assert.Equal(7, guardado.Existencia);
     }
 

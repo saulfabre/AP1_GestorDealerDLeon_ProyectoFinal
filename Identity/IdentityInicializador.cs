@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using DLeon.Data.Models;
 
 namespace AP1_GestorDealer_ProyectoFinal.Identity;
 
@@ -8,7 +9,7 @@ public static class IdentityInicializador
     {
         using var scope = servicios.CreateScope();
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        var usuarios = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var usuarios = scope.ServiceProvider.GetRequiredService<UserManager<UsuarioAplicacion>>();
 
         if (!await roles.RoleExistsAsync(RolesSistema.Administrador))
             await roles.CreateAsync(new IdentityRole(RolesSistema.Administrador));
@@ -24,7 +25,7 @@ public static class IdentityInicializador
         var administrador = await usuarios.FindByEmailAsync(correo);
         if (administrador == null)
         {
-            administrador = new IdentityUser { UserName = correo, Email = correo, EmailConfirmed = true };
+            administrador = new UsuarioAplicacion { UserName = correo, Email = correo, EmailConfirmed = true };
             var resultado = await usuarios.CreateAsync(administrador, contrasena);
             if (!resultado.Succeeded)
                 return;

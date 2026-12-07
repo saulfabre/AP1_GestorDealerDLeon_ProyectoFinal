@@ -1,4 +1,8 @@
 @using System.Security.Claims
+@implements IDisposable
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UsuariosServices UsuarioService
+@inject PerfilImagenActualizador PerfilImagenActualizador
 @* Tarjeta del usuario conectado al pie del menú, con el botón para cerrar sesión. *@
 <AuthorizeView>
     <Authorized>
@@ -8,7 +12,14 @@
             var rol = context.User.IsInRole(RolesSistema.Administrador) ? "Administrador" : "Empleado";
         }
         <div class="usuario-panel" onclick="event.stopPropagation()">
-            <div class="usuario-avatar" aria-hidden="true">@Iniciales(nombre)</div>
+            @if (!string.IsNullOrWhiteSpace(imagenPerfil))
+            {
+                <img class="usuario-avatar usuario-avatar-imagen" src="@imagenPerfil" alt="Foto de perfil de @nombre" />
+            }
+            else
+            {
+                <div class="usuario-avatar" aria-hidden="true">@Iniciales(nombre)</div>
+            }
             <div class="usuario-datos">
                 <strong title="@correo">@nombre</strong>
                 <span class="usuario-rol @(rol == "Administrador" ? "admin" : "")">@rol</span>
@@ -22,6 +33,43 @@
 </AuthorizeView>
 
 @code {
+    private string? imagenPerfil;
+
+    protected override async Task OnInitializedAsync()
+    {
+        PerfilImagenActualizador.ImagenCambiada += ActualizarImagen;
+        AuthenticationStateProvider.AuthenticationStateChanged += EstadoAutenticacionCambiado;
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId))
+            imagenPerfil = (await UsuarioService.Buscar(userId))?.Cuenta.ImagenPerfil;
+    }
+
+    private async void EstadoAutenticacionCambiado(Task<AuthenticationState> stateTask)
+    {
+        var state = await stateTask;
+        var userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        imagenPerfil = string.IsNullOrWhiteSpace(userId)
+            ? null
+            : (await UsuarioService.Buscar(userId))?.Cuenta.ImagenPerfil;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void ActualizarImagen(string? imagen)
+    {
+        _ = InvokeAsync(() =>
+        {
+            imagenPerfil = imagen;
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        PerfilImagenActualizador.ImagenCambiada -= ActualizarImagen;
+        AuthenticationStateProvider.AuthenticationStateChanged -= EstadoAutenticacionCambiado;
+    }
+
     private static string Iniciales(string nombre)
     {
         var partes = nombre.Split(['.', '_', '-', ' '], StringSplitOptions.RemoveEmptyEntries);
