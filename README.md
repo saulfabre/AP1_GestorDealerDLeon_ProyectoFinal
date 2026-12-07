@@ -35,8 +35,9 @@ La interfaz está hecha con Blazor Server y guarda sus datos en SQL Server media
 
 Completa estos campos con las credenciales que quieras entregar:
 
-| Usuario o correo |admin1@gmail.com|
-| Clave |Admin1.|
+| Usuario o correo | Clave |
+| --- | --- |
+| admin1@gmail.com | Admin1. |
 
 ## Requisitos y ejecución
 
@@ -66,6 +67,14 @@ dotnet run --project DLeon.Api/DLeon.Api.csproj
 ```
 
 La referencia de Scalar queda en `/scalar/v1` y el documento OpenAPI en `/openapi/v1.json`. La API necesita recibir también una cadena de conexión bajo `ConnectionStrings:SqlConStr`.
+
+## Diagrama de la base de datos
+
+![Diagrama de la base de datos](docs/diagrama-base-de-datos.png)
+
+## Video demostrativo
+
+[![Ver el video demostrativo en YouTube](https://img.youtube.com/vi/vWIa-K0tE8s/hqdefault.jpg)](https://www.youtube.com/watch?v=vWIa-K0tE8s)
 
 ## Proyectos incluidos
 
