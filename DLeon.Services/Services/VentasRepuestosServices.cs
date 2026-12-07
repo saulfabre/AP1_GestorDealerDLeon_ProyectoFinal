@@ -59,7 +59,8 @@ public class VentasRepuestosServices(IDbContextFactory<Contexto> contextFactory
         }
 
         venta.Total = venta.Detalles.Sum(d => d.Cantidad * d.Precio);
-        var generarFactura = string.IsNullOrWhiteSpace(venta.NumeroFactura);
+        var generarFactura = string.IsNullOrWhiteSpace(venta.NumeroFactura)
+            || string.Equals(venta.NumeroFactura, "Pendiente", StringComparison.OrdinalIgnoreCase);
         contexto.VentasRepuestos.Add(venta);
         await using var transaccion = await contexto.Database.BeginTransactionAsync();
         var insertada = await contexto.SaveChangesAsync() > 0;
