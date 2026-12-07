@@ -26,6 +26,17 @@ public sealed class MessagesHub(ChatService chat, PresenceTracker presence, ILog
             await Clients.User(userId).SendAsync(MensajesSignalR.RecibirMensaje, message, Context.ConnectionAborted);
     }
 
+    // Relays "is typing" to the other participants only; the sender must belong to the conversation.
+    public async Task Typing(int conversationId, bool isTyping)
+    {
+        var me = UserId;
+        var participants = await chat.GetConversationParticipantsAsync(conversationId, Context.ConnectionAborted);
+        if (!participants.Contains(me)) throw new HubException("No tienes acceso a esta conversación.");
+        var others = participants.Where(id => id != me).ToList();
+        if (others.Count > 0)
+            await Clients.Users(others).SendAsync(MensajesSignalR.Escribiendo, conversationId, me, isTyping, Context.ConnectionAborted);
+    }
+
     public Task MarkRead(int conversationId) => chat.MarkReadAsync(UserId, conversationId, Context.ConnectionAborted);
 
     public override async Task OnConnectedAsync()

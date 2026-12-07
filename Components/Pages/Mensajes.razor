@@ -17,7 +17,7 @@
             {
                 <p class="chat-empty-list">No hay otros usuarios disponibles.</p>
             }
-            @foreach (var contacto in Contactos)
+            @foreach (var contacto in ContactosOrdenados)
             {
                 <button class="chat-contact @(ContactoSeleccionado?.UsuarioId == contacto.UsuarioId ? "selected" : "")" @onclick="() => Abrir(contacto)">
                     <span class="chat-avatar-wrap">
@@ -25,7 +25,10 @@
                         else { <span class="chat-avatar chat-avatar-fallback">@contacto.Nombre[..1].ToUpperInvariant()</span> }
                         <span class="chat-presence @(contacto.Conectado ? "online" : "")"></span>
                     </span>
-                    <span class="chat-contact-copy"><strong>@contacto.Nombre</strong><small>@(contacto.Conectado ? "Conectado" : "Desconectado")</small></span>
+                    <span class="chat-contact-copy"><strong>@contacto.Nombre</strong>
+                        @if (Escribiendo.Contains(contacto.UsuarioId)) { <small class="chat-typing-text">escribiendo...</small> }
+                        else { <small>@(contacto.Conectado ? "Conectado" : "Desconectado")</small> }
+                    </span>
                     @if (contacto.NoLeidos > 0) { <span class="chat-unread">@(contacto.NoLeidos > 99 ? "99+" : contacto.NoLeidos)</span> }
                 </button>
             }
@@ -42,7 +45,10 @@
             <header class="chat-conversation-head">
                 @if (!string.IsNullOrWhiteSpace(ContactoSeleccionado.ImagenPerfil)) { <img class="chat-avatar" src="@ContactoSeleccionado.ImagenPerfil" alt="" /> }
                 else { <span class="chat-avatar chat-avatar-fallback">@ContactoSeleccionado.Nombre[..1].ToUpperInvariant()</span> }
-                <div><strong>@ContactoSeleccionado.Nombre</strong><small><span class="chat-online-dot @(ContactoSeleccionado.Conectado ? "" : "offline")"></span>@(ContactoSeleccionado.Conectado ? "Conectado" : "Desconectado")</small></div>
+                <div><strong>@ContactoSeleccionado.Nombre</strong>
+                    @if (ContactoEscribiendo) { <small class="chat-typing-text">escribiendo...</small> }
+                    else { <small><span class="chat-online-dot @(ContactoSeleccionado.Conectado ? "" : "offline")"></span>@(ContactoSeleccionado.Conectado ? "Conectado" : "Desconectado")</small> }
+                </div>
             </header>
             <div class="chat-conversation-body">
             <div class="chat-messages" role="log" aria-live="polite">
@@ -57,10 +63,16 @@
                         <div class="chat-bubble"><p>@mensaje.Contenido</p><time datetime="@mensaje.EnviadoEnUtc.ToString("O")">@mensaje.EnviadoEnUtc.ToLocalTime().ToString("dd MMM, HH:mm")</time></div>
                     </div>
                 }
+                @if (ContactoEscribiendo)
+                {
+                    <div class="chat-message-row chat-typing-row">
+                        <div class="chat-typing" role="status" aria-label="@ContactoSeleccionado.Nombre está escribiendo"><span></span><span></span><span></span></div>
+                    </div>
+                }
             </div>
             @if (!string.IsNullOrWhiteSpace(ErrorChat)) { <p class="chat-error" role="alert">@ErrorChat</p> }
             <div class="chat-compose">
-                <textarea id="chat-message" name="content" @bind="Borrador" @bind:event="oninput" placeholder="Escribe un mensaje..." aria-label="Escribe un mensaje" rows="1" maxlength="4000"></textarea>
+                <textarea id="chat-message" name="content" data-conversation-id="@ConversacionId" @bind="Borrador" @bind:event="oninput" placeholder="Escribe un mensaje..." aria-label="Escribe un mensaje" rows="1" maxlength="4000"></textarea>
                 <button type="button" class="chat-send" @onclick="Enviar" disabled="@(ConversacionId is null || string.IsNullOrWhiteSpace(Borrador))" aria-label="Enviar mensaje"><i class="bi bi-arrow-up"></i></button>
             </div>
             </div>
@@ -78,6 +90,16 @@
     private string Borrador { get; set; } = string.Empty;
     private string? ErrorChat { get; set; }
     private int? ConversacionId { get; set; }
+    private HashSet<string> Escribiendo { get; } = [];
+    private bool desplazarAlFinal;
+    private bool forzarDesplazamiento;
+
+    // Most recent conversation on top; contacts without messages keep alphabetical order below.
+    private IEnumerable<ContactoChatDto> ContactosOrdenados => Contactos
+        .OrderByDescending(item => item.UltimoMensajeUtc ?? DateTime.MinValue)
+        .ThenBy(item => item.Nombre, StringComparer.OrdinalIgnoreCase);
+
+    private bool ContactoEscribiendo => ContactoSeleccionado is not null && ConversacionId is not null && Escribiendo.Contains(ContactoSeleccionado.UsuarioId);
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
@@ -89,7 +111,16 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
+        if (!firstRender)
+        {
+            if (desplazarAlFinal && modulo is not null)
+            {
+                var forzar = forzarDesplazamiento;
+                desplazarAlFinal = forzarDesplazamiento = false;
+                try { await modulo.InvokeVoidAsync("scrollToBottom", forzar); } catch (JSDisconnectedException) { }
+            }
+            return;
+        }
         try
         {
             modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/mensajes.js");
@@ -108,12 +139,24 @@
         var activa = ConversacionId == mensaje.ConversacionId;
         await InvokeAsync(() =>
         {
-        if (activa) Historial.Add(mensaje);
+        Escribiendo.Remove(mensaje.RemitenteId);
+        // Move the conversation to the top for both the sender and the receiver.
+        var dueno = Contactos.FirstOrDefault(item => item.ConversacionId == mensaje.ConversacionId)
+            ?? (mensaje.RemitenteId != UsuarioActualId ? Contactos.FirstOrDefault(item => item.UsuarioId == mensaje.RemitenteId)
+                : activa ? Contactos.FirstOrDefault(item => item.UsuarioId == ContactoSeleccionado?.UsuarioId) : null);
+        if (dueno is not null)
+            Reemplazar(dueno with { ConversacionId = mensaje.ConversacionId, UltimoMensajeUtc = mensaje.EnviadoEnUtc });
+        if (activa)
+        {
+            Historial.Add(mensaje);
+            desplazarAlFinal = true;
+            forzarDesplazamiento = mensaje.RemitenteId == UsuarioActualId;
+        }
         else
         {
             var contacto = Contactos.FirstOrDefault(item => item.UsuarioId == mensaje.RemitenteId);
             if (contacto is not null && mensaje.RemitenteId != UsuarioActualId)
-                Contactos[Contactos.IndexOf(contacto)] = contacto with { NoLeidos = contacto.NoLeidos + 1 };
+                Reemplazar(contacto with { NoLeidos = contacto.NoLeidos + 1 });
         }
         StateHasChanged();
         });
@@ -121,10 +164,19 @@
     }
 
     [JSInvokable]
+    public Task CambiarEscribiendo(int? conversacionId, string userId, bool escribiendo) => InvokeAsync(() =>
+    {
+        var cambio = escribiendo ? Escribiendo.Add(userId) : Escribiendo.Remove(userId);
+        if (!cambio) return;
+        if (escribiendo && conversacionId == ConversacionId) desplazarAlFinal = true;
+        StateHasChanged();
+    });
+
+    [JSInvokable]
     public Task CambiarEstado(string userId, bool conectado) => InvokeAsync(() =>
     {
         var contacto = Contactos.FirstOrDefault(item => item.UsuarioId == userId);
-        if (contacto is not null) Contactos[Contactos.IndexOf(contacto)] = contacto with { Conectado = conectado };
+        if (contacto is not null) Reemplazar(contacto with { Conectado = conectado });
         if (ContactoSeleccionado?.UsuarioId == userId) ContactoSeleccionado = ContactoSeleccionado with { Conectado = conectado };
         StateHasChanged();
     });
@@ -145,7 +197,9 @@
             ContactoSeleccionado = conversacion.Contacto;
             ConversacionId = conversacion.ConversacionId;
             Historial = conversacion.Mensajes.ToList();
-            Contactos[Contactos.IndexOf(contacto)] = contacto with { NoLeidos = 0 };
+            var actual = Contactos.FirstOrDefault(item => item.UsuarioId == contacto.UsuarioId) ?? contacto;
+            Reemplazar(actual with { NoLeidos = 0, ConversacionId = conversacion.ConversacionId });
+            desplazarAlFinal = forzarDesplazamiento = true;
         }
         catch (JSException) { ErrorChat = "No se pudo cargar la conversación. Verifica que la base de datos tenga aplicadas las migraciones y vuelve a intentarlo."; }
     }
@@ -155,6 +209,12 @@
         if (modulo is null || ConversacionId is null || string.IsNullOrWhiteSpace(Borrador)) return;
         try { await modulo.InvokeVoidAsync("sendMessage", ConversacionId, Borrador); Borrador = string.Empty; ErrorChat = null; }
         catch (JSException) { ErrorChat = "No se pudo enviar el mensaje. Revisa tu conexión e inténtalo de nuevo."; }
+    }
+
+    private void Reemplazar(ContactoChatDto contacto)
+    {
+        var indice = Contactos.FindIndex(item => item.UsuarioId == contacto.UsuarioId);
+        if (indice >= 0) Contactos[indice] = contacto;
     }
 
     public async ValueTask DisposeAsync()

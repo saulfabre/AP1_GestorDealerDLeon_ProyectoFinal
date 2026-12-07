@@ -22,17 +22,35 @@ public sealed class ChatService(IDbContextFactory<Contexto> factory, UserManager
             .Select(participant => new { participant.ConversacionId, participant.LeidoHastaUtc,
                 OtherId = db.ParticipantesConversacion.Where(other => other.ConversacionId == participant.ConversacionId && other.UsuarioId != currentUserId).Select(other => other.UsuarioId).FirstOrDefault() })
             .ToListAsync(cancellationToken);
+        var conversationIds = conversations.Select(item => item.ConversacionId).ToList();
+        var lastByConversation = await db.MensajesChat.AsNoTracking()
+            .Where(message => conversationIds.Contains(message.ConversacionId))
+            .GroupBy(message => message.ConversacionId)
+            .Select(group => new { ConversacionId = group.Key, Ultimo = group.Max(message => message.EnviadoEnUtc) })
+            .ToDictionaryAsync(item => item.ConversacionId, item => item.Ultimo, cancellationToken);
+
         var unreadByUser = new Dictionary<string, int>();
+        var conversationByUser = new Dictionary<string, int>();
         foreach (var conversation in conversations.Where(item => item.OtherId != null))
         {
             var unread = await db.MensajesChat.AsNoTracking().CountAsync(message =>
                 message.ConversacionId == conversation.ConversacionId && message.RemitenteId == conversation.OtherId &&
                 (conversation.LeidoHastaUtc == null || message.EnviadoEnUtc > conversation.LeidoHastaUtc), cancellationToken);
             unreadByUser[conversation.OtherId!] = unread;
+            conversationByUser[conversation.OtherId!] = conversation.ConversacionId;
         }
 
-        return contacts.Select(user => new ContactoChatDto(user.Id, user.UserName ?? user.Email ?? "Usuario", user.ImagenPerfil,
-            isOnline(user.Id), unreadByUser.GetValueOrDefault(user.Id))).ToList();
+        // Most recent conversation first; people you have never written to go last, alphabetically.
+        return contacts.Select(user =>
+            {
+                int? conversationId = conversationByUser.TryGetValue(user.Id, out var id) ? id : null;
+                DateTime? last = conversationId is int cid && lastByConversation.TryGetValue(cid, out var at) ? at : null;
+                return new ContactoChatDto(user.Id, user.UserName ?? user.Email ?? "Usuario", user.ImagenPerfil,
+                    isOnline(user.Id), unreadByUser.GetValueOrDefault(user.Id), conversationId, last);
+            })
+            .OrderByDescending(contact => contact.UltimoMensajeUtc ?? DateTime.MinValue)
+            .ThenBy(contact => contact.Nombre, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     public async Task<ConversacionChatDto> OpenConversationAsync(string currentUserId, string otherUserId, Func<string, bool> isOnline, CancellationToken cancellationToken = default)
@@ -106,7 +124,8 @@ public sealed class ChatService(IDbContextFactory<Contexto> factory, UserManager
         var messages = await db.MensajesChat.AsNoTracking().Where(item => item.ConversacionId == conversation.ConversacionId)
             .OrderBy(item => item.EnviadoEnUtc).Select(item => new MensajeChatDto(item.MensajeChatId, item.ConversacionId, item.RemitenteId, item.Contenido, item.EnviadoEnUtc))
             .ToListAsync(cancellationToken);
-        var contact = new ContactoChatDto(other.Id, other.UserName ?? other.Email ?? "Usuario", other.ImagenPerfil, isOnline(other.Id), 0);
+        var contact = new ContactoChatDto(other.Id, other.UserName ?? other.Email ?? "Usuario", other.ImagenPerfil, isOnline(other.Id), 0,
+            conversation.ConversacionId, messages.Count == 0 ? null : messages[^1].EnviadoEnUtc);
         return new(conversation.ConversacionId, contact, messages);
     }
 }

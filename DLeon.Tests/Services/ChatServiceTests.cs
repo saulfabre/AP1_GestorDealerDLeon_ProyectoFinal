@@ -61,6 +61,31 @@ public sealed class ChatServiceTests : IDisposable
             chat.SendAsync(stranger.Id, conversation.ConversacionId, "Mensaje no permitido"));
     }
 
+    [Fact]
+    public async Task Contactos_OrdenadosPorMensajeMasReciente()
+    {
+        var me = await CreateUser("yo@dleon.test");
+        var ana = await CreateUser("ana@dleon.test");
+        var beto = await CreateUser("beto@dleon.test");
+        var carla = await CreateUser("carla@dleon.test");
+
+        var conAna = await chat.OpenConversationAsync(me.Id, ana.Id, _ => false);
+        var conBeto = await chat.OpenConversationAsync(me.Id, beto.Id, _ => false);
+        await chat.SendAsync(me.Id, conAna.ConversacionId, "Primero");
+        await Task.Delay(20);
+        await chat.SendAsync(beto.Id, conBeto.ConversacionId, "Segundo");
+
+        var contactos = await chat.GetContactsAsync(me.Id, _ => false);
+        Assert.Equal([beto.Id, ana.Id, carla.Id], contactos.Select(item => item.UsuarioId));
+        Assert.Equal(conBeto.ConversacionId, contactos[0].ConversacionId);
+        Assert.Null(contactos[2].UltimoMensajeUtc);
+
+        await Task.Delay(20);
+        await chat.SendAsync(me.Id, conAna.ConversacionId, "Tercero");
+        contactos = await chat.GetContactsAsync(me.Id, _ => false);
+        Assert.Equal(ana.Id, contactos[0].UsuarioId);
+    }
+
     private async Task<UsuarioAplicacion> CreateUser(string email)
     {
         var user = new UsuarioAplicacion { UserName = email, Email = email, EmailConfirmed = true };
