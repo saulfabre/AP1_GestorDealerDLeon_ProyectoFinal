@@ -70,7 +70,46 @@ La referencia de Scalar queda en `/scalar/v1` y el documento OpenAPI en `/openap
 
 ## Diagrama de la base de datos
 
-![Diagrama de la base de datos](docs/diagrama-base-de-datos.png)
+Vista general del esquema:
+
+![Vista general del diagrama de base de datos](docs/diagrama-bd/vista-general.png)
+
+<details>
+<summary>Operaciones de vehículos y repuestos</summary>
+
+**Parte 1**
+
+![Diagrama de operaciones, parte 1](docs/diagrama-bd/operaciones-parte-1.png)
+
+**Parte 2**
+
+![Diagrama de operaciones, parte 2](docs/diagrama-bd/operaciones-parte-2.png)
+
+**Parte 3**
+
+![Diagrama de operaciones, parte 3](docs/diagrama-bd/operaciones-parte-3.png)
+
+</details>
+
+<details>
+<summary>Usuarios, roles y chat</summary>
+
+**Usuarios y roles**
+
+![Tablas de usuarios y roles](docs/diagrama-bd/usuarios-roles.png)
+
+**Chat y participantes**
+
+![Tablas de chat y participantes](docs/diagrama-bd/chat-y-participantes.png)
+
+</details>
+
+<details>
+<summary>Historial de migraciones</summary>
+
+![Tabla del historial de migraciones](docs/diagrama-bd/migraciones.png)
+
+</details>
 
 ## Video demostrativo
 
