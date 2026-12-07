@@ -40,7 +40,7 @@ async function retry() {
             }
         }
     } catch (err) {
-        // We got an exception, server is currently unavailable
+        // Blazor can throw when the server is unavailable; keep the reconnect UI active and retry when the tab is visible.
         document.addEventListener("visibilitychange", retryWhenDocumentBecomesVisible);
     }
 }
@@ -52,6 +52,7 @@ async function resume() {
             location.reload();
         }
     } catch {
+        // A failed resume is shown in the reconnect modal so the user can retry.
         reconnectModal.classList.replace("components-reconnect-paused", "components-reconnect-resume-failed");
     }
 }

@@ -23,7 +23,7 @@
 }
 
 .landing-brand-name {
-    color: #d66a20;
+    color: #a9470b;
     font-size: 1.1rem;
     font-weight: 800;
 }
@@ -49,7 +49,7 @@
 
 .landing-nav-link:hover,
 .landing-nav-link.active {
-    color: #d66a20;
+    color: #963d08;
 }
 
 .landing-access {
@@ -66,7 +66,7 @@
 }
 
 .landing-access:hover {
-    background: #d66a20;
+    background: #963d08;
     color: #fff;
     transform: translateY(-1px);
 }
@@ -108,7 +108,7 @@
 
 .landing-eyebrow {
     margin: 0 0 14px;
-    color: #f0a36d;
+    color: #ffd0aa;
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -146,8 +146,20 @@
 
 .landing-cta:hover {
     transform: translateY(-1px);
-    background: #d66a20;
+    background: #963d08;
     color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-access,
+    .landing-cta {
+        transition: none;
+    }
+
+    .landing-access:hover,
+    .landing-cta:hover {
+        transform: none;
+    }
 }
 
 .landing-access:focus-visible,
