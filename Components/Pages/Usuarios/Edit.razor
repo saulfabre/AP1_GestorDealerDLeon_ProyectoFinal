@@ -4,6 +4,8 @@
 @attribute [Authorize(Roles = RolesSistema.Administrador)]
 @inject UsuariosServices UsuarioService
 @inject ToastService ToastService
+@inject IWebHostEnvironment Environment
+@inject PerfilImagenActualizador PerfilImagenActualizador
 
 <PageTitle>Editar Usuario</PageTitle>
 
@@ -81,6 +83,45 @@
                             <button type="submit" class="btn btn-primary"><i class="bi bi-key" aria-hidden="true"></i><span>Restablecer contraseña</span></button>
                         </EditForm>
                     </div>
+                    <div class="col-12">
+                        <EditForm Model="perfil" OnValidSubmit="GuardarImagenPerfil" FormName="formImagenPerfil" class="mt-4">
+                            <section class="perfil-foto-card">
+                                <div class="perfil-foto-heading">
+                                    <div>
+                                        <strong>Foto de perfil</strong>
+                                        <small>Opcional</small>
+                                    </div>
+                                </div>
+                                <div class="perfil-foto-content">
+                                    <div class="perfil-foto-preview">
+                                        @if (!string.IsNullOrWhiteSpace(ImagenVistaPrevia))
+                                        {
+                                            <img src="@ImagenVistaPrevia" alt="Vista previa de la foto de perfil" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-person" aria-hidden="true"></i>
+                                        }
+                                    </div>
+                                    <div class="perfil-foto-uploader">
+                                        <DragAndDropFileInput AllowedFileTypes="@tiposImagenPermitidos"
+                                                              MaxFileSize="5242880"
+                                                              FilesChanged="OnFilesChanged"
+                                                              HintText="JPG, PNG o WebP; max. 5 MB." />
+                                    </div>
+                                </div>
+                                <div class="perfil-foto-actions d-flex justify-content-end align-items-center gap-2 flex-wrap">
+                                    @if (!string.IsNullOrWhiteSpace(ImagenVistaPrevia))
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="QuitarImagen">
+                                            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Quitar foto
+                                        </button>
+                                    }
+                                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-floppy" aria-hidden="true"></i><span>Guardar imagen</span></button>
+                                </div>
+                            </section>
+                        </EditForm>
+                    </div>
                 </div>
             </div>
             <div class="card-footer d-flex justify-content-between gap-2 flex-wrap">
@@ -124,12 +165,59 @@
     private UsuarioAdministrar? usuario;
     private EdicionUsuario edicion = new();
     private NuevaContrasena contrasena = new();
+    private PerfilUsuario perfil = new();
     private string mensaje = string.Empty;
     private bool mensajeEsError;
     private bool cargando = true;
     private string? usuarioActualId;
+    private readonly string[] tiposImagenPermitidos = ["png", "jpg", "jpeg", "webp"];
+    private byte[]? imagenSeleccionada;
+    private string? extensionImagenSeleccionada;
+    private string? vistaPreviaSeleccionada;
 
     private bool EsUsuarioActual => usuario != null && usuario.Cuenta.Id == usuarioActualId;
+    private string? ImagenVistaPrevia => vistaPreviaSeleccionada ?? perfil.Imagen;
+
+    private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
+    {
+        var file = files.FirstOrDefault();
+        if (file is null) return;
+
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (extension is not ".png" and not ".jpg" and not ".jpeg" and not ".webp") return;
+
+        await using var stream = file.OpenReadStream(5 * 1024 * 1024);
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory);
+        imagenSeleccionada = memory.ToArray();
+        extensionImagenSeleccionada = extension;
+        vistaPreviaSeleccionada = $"data:{file.ContentType};base64,{Convert.ToBase64String(imagenSeleccionada)}";
+    }
+
+    private void QuitarImagen()
+    {
+        imagenSeleccionada = null;
+        extensionImagenSeleccionada = null;
+        vistaPreviaSeleccionada = null;
+        perfil.Imagen = string.Empty;
+    }
+
+    private async Task<string> GuardarImagenAsync()
+    {
+        var nombre = $"{Guid.NewGuid():N}{extensionImagenSeleccionada}";
+        var carpeta = Path.Combine(Environment.WebRootPath, "uploads", "perfiles");
+        Directory.CreateDirectory(carpeta);
+        await File.WriteAllBytesAsync(Path.Combine(carpeta, nombre), imagenSeleccionada!);
+        return $"/uploads/perfiles/{nombre}";
+    }
+
+    private void EliminarImagenLocal(string? imagen)
+    {
+        const string prefijo = "/uploads/perfiles/";
+        if (imagen?.StartsWith(prefijo, StringComparison.Ordinal) != true) return;
+        var archivo = Path.Combine(Environment.WebRootPath, "uploads", "perfiles", Path.GetFileName(imagen));
+        if (File.Exists(archivo)) File.Delete(archivo);
+    }
 
     // Carga el usuario solicitado al abrir o cambiar la ruta.
     protected override async Task OnParametersSetAsync()
@@ -173,6 +261,42 @@
             contrasena = new NuevaContrasena();
     }
 
+    private async Task GuardarImagenPerfil()
+    {
+        var imagenAnterior = usuario?.Cuenta.ImagenPerfil;
+        string? imagenNueva = null;
+        try
+        {
+            if (imagenSeleccionada is not null)
+                imagenNueva = await GuardarImagenAsync();
+
+            var referenciaImagen = imagenNueva ?? perfil.Imagen;
+            var resultado = await UsuarioService.CambiarImagenPerfil(UsuarioId, referenciaImagen);
+            Mostrar(resultado, "Imagen de perfil actualizada.");
+            if (resultado.Succeeded)
+            {
+                if (UsuarioId == usuarioActualId)
+                    PerfilImagenActualizador.NotificarCambio(referenciaImagen);
+                imagenSeleccionada = null;
+                extensionImagenSeleccionada = null;
+                vistaPreviaSeleccionada = null;
+                if (!string.Equals(imagenAnterior, referenciaImagen, StringComparison.Ordinal))
+                    EliminarImagenLocal(imagenAnterior);
+                await ActualizarUsuario();
+            }
+            else
+            {
+                EliminarImagenLocal(imagenNueva);
+            }
+        }
+        catch
+        {
+            EliminarImagenLocal(imagenNueva);
+            mensajeEsError = true;
+            mensaje = "No se pudo guardar la imagen de perfil.";
+        }
+    }
+
     private void Mostrar(Microsoft.AspNetCore.Identity.IdentityResult resultado, string exito)
     {
         // Éxito: solo el aviso (toast). Error: recuadro rojo dentro de la tarjeta para leerlo con calma.
@@ -191,6 +315,7 @@
 
         edicion.Rol = usuario.Rol.Split(", ").FirstOrDefault(r => r == RolesSistema.Administrador || r == RolesSistema.Empleado)
             ?? RolesSistema.Empleado;
+        perfil.Imagen = usuario.Cuenta.ImagenPerfil ?? string.Empty;
     }
 
     private class EdicionUsuario
@@ -208,5 +333,10 @@
         [Required(ErrorMessage = "Confirme la contraseña.")]
         [Compare(nameof(Nueva), ErrorMessage = "Las contraseñas no coinciden.")]
         public string Confirmacion { get; set; } = string.Empty;
+    }
+
+    private class PerfilUsuario
+    {
+        public string Imagen { get; set; } = string.Empty;
     }
 }

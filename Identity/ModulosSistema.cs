@@ -23,6 +23,7 @@ public static class ModulosSistema
     public const string Repuestos = "Repuestos";
     public const string ComprasRepuestos = "ComprasRepuestos";
     public const string VentasRepuestos = "VentasRepuestos";
+    public const string Mensajes = "Mensajes";
 
     public static readonly IReadOnlyList<ModuloSistema> Todos =
     [
@@ -38,5 +39,6 @@ public static class ModulosSistema
         new(Repuestos, "Repuestos", "bi-gear", "/Repuestos/Index", "Registros"),
         new(ComprasRepuestos, "Compras de repuestos", "bi-cart-plus", "/ComprasRepuestos/Index", "Repuestos"),
         new(VentasRepuestos, "Ventas de repuestos", "bi-cart-check", "/VentasRepuestos/Index", "Repuestos"),
+        new(Mensajes, "Mensajes", "bi-chat-dots", "/Mensajes", "General"),
     ];
 }

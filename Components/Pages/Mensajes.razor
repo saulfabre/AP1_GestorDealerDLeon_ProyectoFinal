@@ -1,0 +1,168 @@
+﻿@page "/Mensajes"
+@attribute [Authorize(Policy = ModulosSistema.Politica + ModulosSistema.Mensajes)]
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<PageTitle>Mensajes | D'Leon &amp; Asociados</PageTitle>
+
+<section class="chat-shell">
+    <aside class="chat-sidebar">
+        <header class="chat-sidebar-head">
+            <div><span class="chat-eyebrow">D'LEON &amp; ASOCIADOS</span><h1>Mensajes</h1></div>
+            <span class="chat-count">@Contactos.Count</span>
+        </header>
+        <div class="chat-contact-list">
+            @if (Contactos.Count == 0)
+            {
+                <p class="chat-empty-list">No hay otros usuarios disponibles.</p>
+            }
+            @foreach (var contacto in Contactos)
+            {
+                <button class="chat-contact @(ContactoSeleccionado?.UsuarioId == contacto.UsuarioId ? "selected" : "")" @onclick="() => Abrir(contacto)">
+                    <span class="chat-avatar-wrap">
+                        @if (!string.IsNullOrWhiteSpace(contacto.ImagenPerfil)) { <img class="chat-avatar" src="@contacto.ImagenPerfil" alt="" /> }
+                        else { <span class="chat-avatar chat-avatar-fallback">@contacto.Nombre[..1].ToUpperInvariant()</span> }
+                        <span class="chat-presence @(contacto.Conectado ? "online" : "")"></span>
+                    </span>
+                    <span class="chat-contact-copy"><strong>@contacto.Nombre</strong><small>@(contacto.Conectado ? "Conectado" : "Desconectado")</small></span>
+                    @if (contacto.NoLeidos > 0) { <span class="chat-unread">@(contacto.NoLeidos > 99 ? "99+" : contacto.NoLeidos)</span> }
+                </button>
+            }
+        </div>
+    </aside>
+
+    <main class="chat-main">
+        @if (ContactoSeleccionado is null)
+        {
+            <div class="chat-welcome"><span class="chat-welcome-icon"><i class="bi bi-chat-dots"></i></span><h2>Tu equipo, en contacto</h2><p>Selecciona una persona para abrir una conversación privada.</p>@if (!string.IsNullOrWhiteSpace(ErrorChat)) { <p class="chat-error" role="alert">@ErrorChat</p> }</div>
+        }
+        else
+        {
+            <header class="chat-conversation-head">
+                @if (!string.IsNullOrWhiteSpace(ContactoSeleccionado.ImagenPerfil)) { <img class="chat-avatar" src="@ContactoSeleccionado.ImagenPerfil" alt="" /> }
+                else { <span class="chat-avatar chat-avatar-fallback">@ContactoSeleccionado.Nombre[..1].ToUpperInvariant()</span> }
+                <div><strong>@ContactoSeleccionado.Nombre</strong><small><span class="chat-online-dot @(ContactoSeleccionado.Conectado ? "" : "offline")"></span>@(ContactoSeleccionado.Conectado ? "Conectado" : "Desconectado")</small></div>
+            </header>
+            <div class="chat-conversation-body">
+            <div class="chat-messages" role="log" aria-live="polite">
+                @if (Historial.Count == 0)
+                {
+                    <div class="chat-first-message">Esta conversación es privada. Envía un mensaje para comenzar.</div>
+                }
+                @foreach (var mensaje in Historial)
+                {
+                    var propio = mensaje.RemitenteId == UsuarioActualId;
+                    <div class="chat-message-row @(propio ? "outgoing" : "incoming")">
+                        <div class="chat-bubble"><p>@mensaje.Contenido</p><time datetime="@mensaje.EnviadoEnUtc.ToString("O")">@mensaje.EnviadoEnUtc.ToLocalTime().ToString("dd MMM, HH:mm")</time></div>
+                    </div>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(ErrorChat)) { <p class="chat-error" role="alert">@ErrorChat</p> }
+            <div class="chat-compose">
+                <textarea id="chat-message" name="content" @bind="Borrador" @bind:event="oninput" placeholder="Escribe un mensaje..." aria-label="Escribe un mensaje" rows="1" maxlength="4000"></textarea>
+                <button type="button" class="chat-send" @onclick="Enviar" disabled="@(ConversacionId is null || string.IsNullOrWhiteSpace(Borrador))" aria-label="Enviar mensaje"><i class="bi bi-arrow-up"></i></button>
+            </div>
+            </div>
+        }
+    </main>
+</section>
+
+@code {
+    private IJSObjectReference? modulo;
+    private DotNetObjectReference<Mensajes>? referencia;
+    private List<ContactoChatDto> Contactos { get; set; } = [];
+    private List<MensajeChatDto> Historial { get; set; } = [];
+    private ContactoChatDto? ContactoSeleccionado { get; set; }
+    private string UsuarioActualId { get; set; } = string.Empty;
+    private string Borrador { get; set; } = string.Empty;
+    private string? ErrorChat { get; set; }
+    private int? ConversacionId { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = AuthState is null ? null : await AuthState;
+        UsuarioActualId = state?.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/mensajes.js");
+            referencia = DotNetObjectReference.Create(this);
+            await modulo.InvokeVoidAsync("start", referencia);
+        }
+        catch (JSException) { ErrorChat = "No se pudo conectar al chat. Recarga la página e inténtalo de nuevo."; await InvokeAsync(StateHasChanged); }
+    }
+
+    [JSInvokable]
+    public Task RecibirContactos(List<ContactoChatDto> contactos) => InvokeAsync(() => { Contactos = contactos; StateHasChanged(); });
+
+    [JSInvokable]
+    public async Task<bool> RecibirMensaje(MensajeChatDto mensaje)
+    {
+        var activa = ConversacionId == mensaje.ConversacionId;
+        await InvokeAsync(() =>
+        {
+        if (activa) Historial.Add(mensaje);
+        else
+        {
+            var contacto = Contactos.FirstOrDefault(item => item.UsuarioId == mensaje.RemitenteId);
+            if (contacto is not null && mensaje.RemitenteId != UsuarioActualId)
+                Contactos[Contactos.IndexOf(contacto)] = contacto with { NoLeidos = contacto.NoLeidos + 1 };
+        }
+        StateHasChanged();
+        });
+        return activa;
+    }
+
+    [JSInvokable]
+    public Task CambiarEstado(string userId, bool conectado) => InvokeAsync(() =>
+    {
+        var contacto = Contactos.FirstOrDefault(item => item.UsuarioId == userId);
+        if (contacto is not null) Contactos[Contactos.IndexOf(contacto)] = contacto with { Conectado = conectado };
+        if (ContactoSeleccionado?.UsuarioId == userId) ContactoSeleccionado = ContactoSeleccionado with { Conectado = conectado };
+        StateHasChanged();
+    });
+
+    private async Task Abrir(ContactoChatDto contacto)
+    {
+        if (modulo is null) return;
+        // Show the selected contact even if the server cannot open its conversation.
+        ContactoSeleccionado = contacto;
+        ConversacionId = null;
+        Historial = [];
+        Borrador = string.Empty;
+        ErrorChat = null;
+        StateHasChanged();
+        try
+        {
+            var conversacion = await modulo.InvokeAsync<ConversacionChatDto>("openConversation", contacto.UsuarioId);
+            ContactoSeleccionado = conversacion.Contacto;
+            ConversacionId = conversacion.ConversacionId;
+            Historial = conversacion.Mensajes.ToList();
+            Contactos[Contactos.IndexOf(contacto)] = contacto with { NoLeidos = 0 };
+        }
+        catch (JSException) { ErrorChat = "No se pudo cargar la conversación. Verifica que la base de datos tenga aplicadas las migraciones y vuelve a intentarlo."; }
+    }
+
+    private async Task Enviar()
+    {
+        if (modulo is null || ConversacionId is null || string.IsNullOrWhiteSpace(Borrador)) return;
+        try { await modulo.InvokeVoidAsync("sendMessage", ConversacionId, Borrador); Borrador = string.Empty; ErrorChat = null; }
+        catch (JSException) { ErrorChat = "No se pudo enviar el mensaje. Revisa tu conexión e inténtalo de nuevo."; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (modulo is not null)
+        {
+            try { await modulo.InvokeVoidAsync("stop"); await modulo.DisposeAsync(); } catch (JSDisconnectedException) { }
+        }
+        referencia?.Dispose();
+    }
+}

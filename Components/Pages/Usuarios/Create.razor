@@ -4,6 +4,7 @@
 @inject UsuariosServices UsuarioService
 @inject NavigationManager Navigation
 @inject ToastService ToastService
+@inject IWebHostEnvironment Environment
 
 <PageTitle>Crear Usuario</PageTitle>
 
@@ -60,6 +61,42 @@
                     <div class="col-12">
                         <RequisitosContrasena Contrasena="@nuevoUsuario.Password" />
                     </div>
+                    <div class="col-12">
+                        <section class="perfil-foto-card">
+                            <div class="perfil-foto-heading">
+                                <div>
+                                    <strong>Foto de perfil</strong>
+                                    <small>Opcional</small>
+                                </div>
+                            </div>
+                            <div class="perfil-foto-content">
+                                <div class="perfil-foto-preview">
+                                    @if (!string.IsNullOrWhiteSpace(imagenVistaPrevia))
+                                    {
+                                        <img src="@imagenVistaPrevia" alt="Vista previa de la foto de perfil" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-person" aria-hidden="true"></i>
+                                    }
+                                </div>
+                                <div class="perfil-foto-uploader">
+                                    <DragAndDropFileInput AllowedFileTypes="@tiposImagenPermitidos"
+                                                          MaxFileSize="5242880"
+                                                          FilesChanged="OnFilesChanged"
+                                                          HintText="JPG, PNG o WebP; max. 5 MB." />
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(imagenVistaPrevia))
+                            {
+                                <div class="perfil-foto-actions">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="QuitarImagen">
+                                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Quitar foto
+                                    </button>
+                                </div>
+                            }
+                        </section>
+                    </div>
                 </div>
             </div>
             @*Acciones del formulario*@
@@ -76,17 +113,58 @@
     private UsuarioNuevo nuevoUsuario = new();
     private List<string> errores = new();
     private bool guardando;
+    private readonly string[] tiposImagenPermitidos = ["png", "jpg", "jpeg", "webp"];
+    private byte[]? imagenSeleccionada;
+    private string? extensionImagenSeleccionada;
+    private string? imagenVistaPrevia;
+
+    private async Task OnFilesChanged(IReadOnlyList<IBrowserFile> files)
+    {
+        var file = files.FirstOrDefault();
+        if (file is null) return;
+
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (extension is not ".png" and not ".jpg" and not ".jpeg" and not ".webp") return;
+
+        await using var stream = file.OpenReadStream(5 * 1024 * 1024);
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory);
+        imagenSeleccionada = memory.ToArray();
+        extensionImagenSeleccionada = extension;
+        imagenVistaPrevia = $"data:{file.ContentType};base64,{Convert.ToBase64String(imagenSeleccionada)}";
+    }
+
+    private void QuitarImagen()
+    {
+        imagenSeleccionada = null;
+        extensionImagenSeleccionada = null;
+        imagenVistaPrevia = null;
+    }
+
+    private async Task<string> GuardarImagenAsync()
+    {
+        var nombre = $"{Guid.NewGuid():N}{extensionImagenSeleccionada}";
+        var carpeta = Path.Combine(Environment.WebRootPath, "uploads", "perfiles");
+        Directory.CreateDirectory(carpeta);
+        await File.WriteAllBytesAsync(Path.Combine(carpeta, nombre), imagenSeleccionada!);
+        return $"/uploads/perfiles/{nombre}";
+    }
 
     // Crea la cuenta y muestra el resultado de la operación.
     private async Task CrearUsuario()
     {
         guardando = true;
         errores.Clear();
+        string? rutaImagenGuardada = null;
         try
         {
-            var resultado = await UsuarioService.Crear(nuevoUsuario.Email.Trim(), nuevoUsuario.Password, nuevoUsuario.Rol);
+            if (imagenSeleccionada is not null)
+                rutaImagenGuardada = await GuardarImagenAsync();
+
+            var resultado = await UsuarioService.Crear(nuevoUsuario.Email.Trim(), nuevoUsuario.Password, nuevoUsuario.Rol, rutaImagenGuardada);
             if (!resultado.Succeeded)
             {
+                EliminarImagenGuardada(rutaImagenGuardada);
                 errores = resultado.Errors.Select(error => error.Description).Distinct().ToList();
                 return;
             }
@@ -96,12 +174,20 @@
         }
         catch
         {
+            EliminarImagenGuardada(rutaImagenGuardada);
             errores = ["Ocurrió un error al guardar. Intente de nuevo."];
         }
         finally
         {
             guardando = false;
         }
+    }
+
+    private void EliminarImagenGuardada(string? ruta)
+    {
+        if (string.IsNullOrWhiteSpace(ruta)) return;
+        var archivo = Path.Combine(Environment.WebRootPath, "uploads", "perfiles", Path.GetFileName(ruta));
+        if (File.Exists(archivo)) File.Delete(archivo);
     }
 
     // Modelo del formulario con sus validaciones.

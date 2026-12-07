@@ -1,10 +1,25 @@
 using Microsoft.AspNetCore.Identity;
+using DLeon.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DLeon.Services;
 
-public class UsuariosServices(UserManager<IdentityUser> usuarios)
+public class UsuariosServices(UserManager<UsuarioAplicacion> usuarios)
 {
+    public async Task<IdentityResult> CambiarImagenPerfil(string userId, string? imagen)
+    {
+        imagen = string.IsNullOrWhiteSpace(imagen) ? null : imagen.Trim();
+        if (!ImagenValida(imagen))
+            return IdentityResult.Failed(new IdentityError { Description = "Ingrese una dirección de imagen HTTP o HTTPS de hasta 500 caracteres." });
+
+        var usuario = await usuarios.FindByIdAsync(userId);
+        if (usuario is null)
+            return IdentityResult.Failed(new IdentityError { Description = "No se encontró el usuario." });
+
+        usuario.ImagenPerfil = imagen;
+        return await usuarios.UpdateAsync(usuario);
+    }
+
     public async Task<List<UsuarioAdministrar>> GetList()
     {
         var lista = new List<UsuarioAdministrar>();
@@ -29,12 +44,12 @@ public class UsuariosServices(UserManager<IdentityUser> usuarios)
         return new UsuarioAdministrar(usuario, string.Join(", ", roles), activo);
     }
 
-    public async Task<IdentityResult> Crear(string correo, string contrasena, string rol)
+    public async Task<IdentityResult> Crear(string correo, string contrasena, string rol, string? imagenPerfil = null)
     {
         if (!RolValido(rol))
             return Error("Seleccione un rol válido.");
 
-        var usuario = new IdentityUser { UserName = correo, Email = correo, EmailConfirmed = true };
+        var usuario = new UsuarioAplicacion { UserName = correo, Email = correo, EmailConfirmed = true, ImagenPerfil = imagenPerfil };
         var resultado = await usuarios.CreateAsync(usuario, contrasena);
         if (!resultado.Succeeded)
             return resultado;
@@ -91,10 +106,24 @@ public class UsuariosServices(UserManager<IdentityUser> usuarios)
         return rol == "Administrador" || rol == "Empleado";
     }
 
+    private static bool ImagenValida(string? imagen)
+    {
+        if (string.IsNullOrWhiteSpace(imagen)) return true;
+        if (imagen.Length > 500) return false;
+        if (Uri.TryCreate(imagen, UriKind.Absolute, out var uri))
+            return uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp;
+
+        const string prefijo = "/uploads/perfiles/";
+        if (!imagen.StartsWith(prefijo, StringComparison.Ordinal)) return false;
+        var nombre = imagen[prefijo.Length..];
+        return nombre.Length > 0 && nombre == Path.GetFileName(nombre) &&
+               nombre.IndexOfAny(['/', '\\', '?', '#']) < 0 && nombre != "." && nombre != "..";
+    }
+
     private static IdentityResult Error(string mensaje)
     {
         return IdentityResult.Failed(new IdentityError { Description = mensaje });
     }
 }
 
-public record UsuarioAdministrar(IdentityUser Cuenta, string Rol, bool Activo);
+public record UsuarioAdministrar(UsuarioAplicacion Cuenta, string Rol, bool Activo);

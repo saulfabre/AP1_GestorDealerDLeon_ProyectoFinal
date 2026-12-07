@@ -1,4 +1,5 @@
 using DLeon.Data.Context;
+using DLeon.Data.Models;
 using DLeon.Services;
 using DLeon.Tests.Infraestructura;
 using Microsoft.AspNetCore.Identity;
@@ -13,7 +14,7 @@ public sealed class UsuariosServicesTests : IDisposable
     private readonly BaseDatosPrueba db = new();
     private readonly ServiceProvider proveedor;
     private readonly IServiceScope alcance;
-    private readonly UserManager<IdentityUser> usuarios;
+    private readonly UserManager<UsuarioAplicacion> usuarios;
     private readonly UsuariosServices servicio;
 
     public UsuariosServicesTests()
@@ -23,14 +24,14 @@ public sealed class UsuariosServicesTests : IDisposable
         var servicios = new ServiceCollection();
         servicios.AddLogging();
         servicios.AddScoped<Contexto>(_ => db.CreateDbContext());
-        servicios.AddIdentityCore<IdentityUser>(o => o.User.RequireUniqueEmail = true)
+        servicios.AddIdentityCore<UsuarioAplicacion>(o => o.User.RequireUniqueEmail = true)
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<Contexto>()
             .AddTokenProvider<TokenDePrueba>(TokenOptions.DefaultProvider);
 
         proveedor = servicios.BuildServiceProvider();
         alcance = proveedor.CreateScope();
-        usuarios = alcance.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        usuarios = alcance.ServiceProvider.GetRequiredService<UserManager<UsuarioAplicacion>>();
         servicio = new UsuariosServices(usuarios);
 
         var roles = alcance.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -223,15 +224,15 @@ public sealed class UsuariosServicesTests : IDisposable
     /// Proveedor de tokens mínimo para pruebas (el de la app necesita DataProtection de ASP.NET).
     /// Genera un token ligado al sello de seguridad del usuario, que es lo que importa aquí.
     /// </summary>
-    private sealed class TokenDePrueba : IUserTwoFactorTokenProvider<IdentityUser>
+    private sealed class TokenDePrueba : IUserTwoFactorTokenProvider<UsuarioAplicacion>
     {
-        public Task<string> GenerateAsync(string purpose, UserManager<IdentityUser> manager, IdentityUser user) =>
+        public Task<string> GenerateAsync(string purpose, UserManager<UsuarioAplicacion> manager, UsuarioAplicacion user) =>
             Task.FromResult($"{purpose}:{user.Id}:{user.SecurityStamp}");
 
-        public Task<bool> ValidateAsync(string purpose, string token, UserManager<IdentityUser> manager, IdentityUser user) =>
+        public Task<bool> ValidateAsync(string purpose, string token, UserManager<UsuarioAplicacion> manager, UsuarioAplicacion user) =>
             Task.FromResult(token == $"{purpose}:{user.Id}:{user.SecurityStamp}");
 
-        public Task<bool> CanGenerateTwoFactorTokenAsync(UserManager<IdentityUser> manager, IdentityUser user) =>
+        public Task<bool> CanGenerateTwoFactorTokenAsync(UserManager<UsuarioAplicacion> manager, UsuarioAplicacion user) =>
             Task.FromResult(false);
     }
 }

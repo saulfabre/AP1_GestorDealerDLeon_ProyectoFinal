@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using DLeon.Data.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -11,7 +12,7 @@ namespace AP1_GestorDealer_ProyectoFinal.Pages.Account;
 /// Es AllowAnonymous para que el cierre por inactividad funcione aunque la cookie ya haya vencido.
 /// </summary>
 [AllowAnonymous]
-public class LogoutModel(SignInManager<IdentityUser> signInManager) : PageModel
+public class LogoutModel(SignInManager<UsuarioAplicacion> signInManager) : PageModel
 {
     public async Task<IActionResult> OnPostAsync(string? motivo)
     {

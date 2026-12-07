@@ -5,8 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DLeon.Data.Context;
 
-public class Contexto(DbContextOptions<Contexto> options) : IdentityDbContext<IdentityUser>(options)
+public class Contexto(DbContextOptions<Contexto> options) : IdentityDbContext<UsuarioAplicacion>(options)
 {
+    public DbSet<Conversacion> Conversaciones { get; set; }
+    public DbSet<ParticipanteConversacion> ParticipantesConversacion { get; set; }
+    public DbSet<MensajeChat> MensajesChat { get; set; }
     public DbSet<Modelos> Modelos { get; set; }
     public DbSet<Vehiculos> Vehiculos { get; set; }
     public DbSet<Proveedores> Proveedores { get; set; }
@@ -26,6 +29,17 @@ public class Contexto(DbContextOptions<Contexto> options) : IdentityDbContext<Id
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<UsuarioAplicacion>().Property(usuario => usuario.ImagenPerfil).HasMaxLength(500);
+        modelBuilder.Entity<Conversacion>().HasIndex(conversacion => conversacion.ClavePrivada).IsUnique();
+        modelBuilder.Entity<Conversacion>().Property(conversacion => conversacion.ClavePrivada).HasMaxLength(450);
+        modelBuilder.Entity<ParticipanteConversacion>().HasIndex(participante => new { participante.ConversacionId, participante.UsuarioId }).IsUnique();
+        modelBuilder.Entity<ParticipanteConversacion>().HasOne(participante => participante.Conversacion).WithMany(conversacion => conversacion.Participantes).HasForeignKey(participante => participante.ConversacionId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ParticipanteConversacion>().HasOne<UsuarioAplicacion>().WithMany().HasForeignKey(participante => participante.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<MensajeChat>().HasIndex(mensaje => new { mensaje.ConversacionId, mensaje.EnviadoEnUtc });
+        modelBuilder.Entity<MensajeChat>().Property(mensaje => mensaje.Contenido).HasMaxLength(4000).IsRequired();
+        modelBuilder.Entity<MensajeChat>().HasOne(mensaje => mensaje.Conversacion).WithMany(conversacion => conversacion.Mensajes).HasForeignKey(mensaje => mensaje.ConversacionId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<MensajeChat>().HasOne<UsuarioAplicacion>().WithMany().HasForeignKey(mensaje => mensaje.RemitenteId).OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.HasSequence<long>("NumeroFacturaVehiculoSequence")
             .StartsAt(1)

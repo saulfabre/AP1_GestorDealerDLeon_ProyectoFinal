@@ -86,18 +86,34 @@ public class PermisosServices(IDbContextFactory<Contexto> contextFactory, IMemor
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         var rolId = await contexto.Roles.Where(r => r.Name == RolesSistema.Empleado).Select(r => r.Id).FirstOrDefaultAsync();
-        if (rolId is null || await contexto.RoleClaims.AnyAsync(c => c.RoleId == rolId && c.ClaimType == MarcaInicializado))
+        if (rolId is null)
             return;
 
+        var claimsCambiados = false;
+        // El chat es nuevo y debe estar disponible también para empleados de bases ya inicializadas.
+        if (!await contexto.RoleClaims.AnyAsync(c => c.RoleId == rolId && c.ClaimType == ModulosSistema.TipoClaim && c.ClaimValue == ModulosSistema.Mensajes))
+        {
+            contexto.RoleClaims.Add(new IdentityRoleClaim<string> { RoleId = rolId, ClaimType = ModulosSistema.TipoClaim, ClaimValue = ModulosSistema.Mensajes });
+            claimsCambiados = true;
+        }
+
+        if (await contexto.RoleClaims.AnyAsync(c => c.RoleId == rolId && c.ClaimType == MarcaInicializado))
+        {
+            if (claimsCambiados) await contexto.SaveChangesAsync();
+            if (claimsCambiados) cache.Remove(ClaveCache(RolesSistema.Empleado));
+            return;
+        }
+
         contexto.RoleClaims.Add(new IdentityRoleClaim<string> { RoleId = rolId, ClaimType = MarcaInicializado, ClaimValue = "1" });
-        if (!await contexto.RoleClaims.AnyAsync(c => c.RoleId == rolId && c.ClaimType == ModulosSistema.TipoClaim))
+        if (!await contexto.RoleClaims.AnyAsync(c => c.RoleId == rolId && c.ClaimType == ModulosSistema.TipoClaim && c.ClaimValue != ModulosSistema.Mensajes))
         {
             contexto.RoleClaims.AddRange(ModulosSistema.Todos
-                .Where(m => m.Clave != ModulosSistema.Dashboard)
+                .Where(m => m.Clave != ModulosSistema.Dashboard && m.Clave != ModulosSistema.Mensajes)
                 .Select(m => new IdentityRoleClaim<string> { RoleId = rolId, ClaimType = ModulosSistema.TipoClaim, ClaimValue = m.Clave }));
         }
 
         await contexto.SaveChangesAsync();
+        if (claimsCambiados) cache.Remove(ClaveCache(RolesSistema.Empleado));
     }
 }
 

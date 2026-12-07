@@ -3,7 +3,7 @@
 @attribute [ExcludeFromInteractiveRouting]
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
+@inject SignInManager<UsuarioAplicacion> SignInManager
 @inject NavigationManager Navigation
 @layout Layout.LoginLayout
 
@@ -43,7 +43,7 @@
             <div class="mb-3">
                 <label class="form-label login-label" for="password">Contrase&ntilde;a</label>
                 <div class="password-group">
-                    <InputText id="password" @bind-Value="credenciales!.Password" type="password" class="form-control login-input" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="current-password" />
+                    <InputText id="password" @bind-Value="credenciales!.Password" type="password" class="form-control login-input" autocomplete="current-password" />
                     <button class="password-toggle" type="button" onclick="const p=document.getElementById('password');p.type=p.type==='password'?'text':'password';this.querySelector('i').classList.toggle('bi-eye');this.querySelector('i').classList.toggle('bi-eye-slash')" aria-label="Mostrar u ocultar contrase&ntilde;a"><i class="bi bi-eye"></i></button>
                 </div>
                 <ValidationMessage For="@(() => credenciales!.Password)" />
